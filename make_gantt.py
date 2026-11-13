@@ -1,0 +1,108 @@
+#!/usr/bin/env python3
+"""표 형태의 일정 데이터 -> Gantt HTML 변환기 (명령줄 진입점)
+
+입력은 '소스 스펙' 하나로 지정한다. 접두어로 소스를 고르고, 접두어가 없으면 파일로 본다.
+  schedule.tsv                         CSV/TSV 파일
+  notion:415086dcd073805792a4d63bfdf5ce49   Notion 페이지(표 블록) 또는 데이터베이스
+  notion:https://www.notion.so/...     Notion URL
+  gsheet:<spreadsheet-id>              Google Spreadsheet (예정)
+  word:report.docx                     MS Word 표 (예정)
+
+사용 예
+  python make_gantt.py schedule.tsv
+  NOTION_TOKEN=ntn_xxx python make_gantt.py notion:415086dcd073805792a4d63bfdf5ce49 -o out/master.html
+  python make_gantt.py --list-sources
+
+폴더 구성
+  make_gantt.py                        진입점 (인자 처리만)
+  gantt/sources/                       데이터 소스 (file, notion, gsheet, word). 새 소스는 여기에 추가
+  gantt/table.py                       소스 공통 표 모델 (Table, 열 이름 느슨 비교)
+  gantt/checks.py                      열 검사, 날짜 보정 안내, 요약
+  gantt/build.py                       템플릿에 데이터 내장 (TEMPLATE_VERSION)
+  template/master-schedule-gantt.html  템플릿 (git 관리)
+  out/                                 결과물 (git 제외, -o 기본값 out/gantt.html)
+결과물은 데이터가 내장된 단일 HTML 파일이라 브라우저로 열기만 하면 됩니다.
+
+변경 이력
+  0.11.0 소스 플러그인 구조로 재편 (gantt/ 패키지). 입력을 소스 스펙 하나로 통일
+         Notion 데이터베이스 읽기 지원 (속성 -> 문자열), 페이지에 표가 없으면 child_database 사용
+         Google Spreadsheet / MS Word 소스 자리 마련 (미구현 안내)
+         필수 열(L1, Start Date, End Date) 누락 시 오류, 모르는 열은 안내
+         notion_to_gantt.py -> make_gantt.py 로 이름 변경 (--page-id 는 호환용으로 유지)
+  0.10.0 템플릿 0.10.0 필요 (변환 로직 변경 없음)
+         템플릿을 template/ 폴더로 이동, 결과물 기본 경로를 out/gantt.html로 변경(폴더 자동 생성)
+         (템플릿: L1/L2/L3 열 너비를 헤더 경계 드래그로 조절(더블클릭 초기화),
+          "데이터 입력" -> "Source Data", 차트 외곽선과 월 행 하단을 굵은 경계선으로 표시)
+  0.9.0  템플릿 0.9.0 필요 (변환 로직 변경 없음)
+         (템플릿: 기간이 겹치는 행은 의도된 입력으로 보고 겹침 경고 제거, 샘플 데이터를 최신 Notion 표로 갱신)
+  0.8.0  템플릿 0.8.0 필요 (변환 로직 변경 없음)
+         (템플릿: L1/L2 병합 셀 우측 상단의 작은 +/- 버튼으로 그룹 접기/펼치기,
+          접힌 그룹은 요약 행(전체 기간 막대 + 마일스톤 + 행 개수)으로 표시,
+          왼쪽 헤더 우측 상단 ⇕ 버튼으로 L1 전체 접기/펼치기)
+  0.7.0  템플릿 0.7.0 필요 (변환 로직 변경 없음, 입력 열 Color 선택 지원)
+         (템플릿: 마일스톤 도형과 기간 막대에 검은 얇은 경계선(-/= 선 제외),
+          기간 막대는 기본 3색 순환으로 이어진 구간 구분, Color 열(#hex 또는 색 이름)로 개별 지정 가능)
+  0.6.0  존재하지 않는 날짜(예: 2026-11-31)는 가장 가까운 전날(월말)로 보정된다는 안내 출력, 템플릿 0.6.0 필요
+         (템플릿: 존재하지 않는 날짜를 월말로 보정해서 그리고, 경고 목록에 보정 내용 표시)
+  0.5.0  템플릿 0.5.0 필요
+         (템플릿: 시간축 헤더를 2행으로 분리 - 위 행은 연도(병합), 아래 행은 월만 표시,
+          연도 경계는 헤더와 본문 전체에 걸친 굵은 선으로 표시)
+  0.4.0  요약 출력을 "행 N개 -> lane M개 (마일스톤 K개)"로 변경, 템플릿 0.4.0 필요
+         (템플릿: L1~L3 경로가 같은 항목(막대+마일스톤)은 모두 한 행에 표시,
+          L3 등 하위 레벨이 비면 상위 레벨 셀과 가로 병합)
+  0.3.0  템플릿 버전 확인(구버전 템플릿이면 경고)
+         (템플릿: Name이 - 인 행은 얇은 막대, = 인 행은 두꺼운 막대만 표시. 이름/날짜 글자 없음)
+  0.2.0  변환 시 마일스톤 개수와 lane(같은 L1~L3 경로) 개수 요약 출력, --version 추가
+         (템플릿: 마일스톤을 최대 깊이 레벨 기준 한 lane에 표시)
+  0.1.0  최초 버전 (CSV/TSV, Notion API 입력, 존재하지 않는 날짜 경고)
+"""
+import argparse
+import os
+import sys
+from pathlib import Path
+
+from gantt import __version__
+from gantt.build import TEMPLATE_VERSION, build
+from gantt.checks import check_columns, summarize, warn_bad_dates
+from gantt.sources import SourceError, describe, resolve
+
+HERE = Path(__file__).resolve().parent
+
+
+def main():
+    ap = argparse.ArgumentParser(
+        description="표 형태의 일정 데이터를 Gantt HTML로 변환",
+        epilog="입력 형식:\n" + describe(), formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
+    ap.add_argument("source", nargs="?", help="소스 스펙 (파일 경로, notion:<id>, gsheet:<id>, word:<path>)")
+    ap.add_argument("--page-id", help="(호환용) notion:<id> 와 같음")
+    ap.add_argument("--token", default=os.environ.get("NOTION_TOKEN"), help="Notion 통합 토큰 (기본: $NOTION_TOKEN)")
+    ap.add_argument("--template", default=str(HERE / "template" / "master-schedule-gantt.html"))
+    ap.add_argument("-o", "--output", default=str(HERE / "out" / "gantt.html"))
+    ap.add_argument("--list-sources", action="store_true", help="사용 가능한 소스 목록")
+    ap.add_argument("--version", action="version", version=f"%(prog)s {__version__} (템플릿 {TEMPLATE_VERSION})")
+    args = ap.parse_args()
+
+    if args.list_sources:
+        print(describe())
+        return
+    spec = args.source or (f"notion:{args.page_id}" if args.page_id else None)
+    if not spec:
+        ap.error("입력을 지정하세요. 예: schedule.tsv, notion:<page-id>  (--list-sources 로 형식 확인)")
+
+    try:
+        table = resolve(spec, {"token": args.token}).fetch()
+    except SourceError as e:
+        sys.exit(f"오류: {e}")
+    except ValueError as e:
+        sys.exit(f"오류: {e}")
+
+    check_columns(table)
+    warn_bad_dates(table)
+    summarize(table)
+    out = build(table, args.template, args.output)
+    print(f"완료: {out} (출처: {table.origin}, 데이터 {len(table.rows)}행)")
+
+
+if __name__ == "__main__":
+    main()

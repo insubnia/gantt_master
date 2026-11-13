@@ -1,0 +1,153 @@
+"""Notion 소스. 페이지 안의 표(table 블록) 또는 데이터베이스를 읽는다.
+
+spec 형식
+  notion:<id>            페이지 ID 또는 데이터베이스 ID (32자리 hex, 하이픈 유무 무관)
+  notion:<notion.so URL> URL 끝의 ID를 사용
+ID가 데이터베이스면 query로 모든 행을 읽고, 페이지면 첫 번째 table 블록을 읽는다.
+페이지에 table 블록이 없고 child_database 블록이 있으면 그 데이터베이스를 읽는다.
+
+데이터베이스 속성 -> 문자열 변환 (열 이름은 속성 이름 그대로)
+  title/rich_text 텍스트, date 시작일(종료일이 있으면 "시작 ~ 종료"), select/status 이름,
+  multi_select 쉼표 연결, number 숫자, checkbox "x"/"", people 이름, relation ID, formula/rollup 값
+"""
+import json
+import re
+import urllib.error
+import urllib.request
+
+from ..table import Table
+from .base import Source, SourceError
+
+API = "https://api.notion.com/v1"
+VERSION = "2022-06-28"
+
+
+class NotionSource(Source):
+    name = "notion"
+    prefix = "notion"
+    help = "notion:<페이지 또는 DB ID|URL>  (토큰: --token 또는 $NOTION_TOKEN)"
+
+    @classmethod
+    def accepts(cls, spec):
+        return super().accepts(spec) or "notion.so/" in spec or "notion.site/" in spec
+
+    # --- HTTP ---------------------------------------------------------------
+    def _req(self, method, path, body=None):
+        token = self.opts.get("token")
+        if not token:
+            raise SourceError("Notion 토큰이 없습니다. --token 또는 환경변수 NOTION_TOKEN을 지정하세요.")
+        req = urllib.request.Request(
+            API + path, method=method, data=json.dumps(body).encode() if body is not None else None,
+            headers={"Authorization": f"Bearer {token}", "Notion-Version": VERSION,
+                     "Content-Type": "application/json"},
+        )
+        try:
+            with urllib.request.urlopen(req) as res:
+                return json.load(res)
+        except urllib.error.HTTPError as e:
+            try:
+                msg = json.load(e)["message"]
+            except Exception:
+                msg = e.reason
+            if e.code == 404:
+                msg += " (페이지/DB가 통합에 연결되어 있는지 확인: 페이지 ··· → 연결)"
+            raise SourceError(f"Notion API {e.code}: {msg}") from None
+
+    def _paged(self, method, path, body=None):
+        cursor, out = None, []
+        while True:
+            if method == "GET":
+                data = self._req("GET", path + ("&" if "?" in path else "?") + "page_size=100"
+                                 + (f"&start_cursor={cursor}" if cursor else ""))
+            else:
+                data = self._req("POST", path, {**(body or {}), "page_size": 100,
+                                                **({"start_cursor": cursor} if cursor else {})})
+            out += data["results"]
+            if not data.get("has_more"):
+                return out
+            cursor = data["next_cursor"]
+
+    # --- 진입 ---------------------------------------------------------------
+    @staticmethod
+    def parse_id(spec):
+        m = re.findall(r"[0-9a-f]{32}|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", spec.lower())
+        if not m:
+            raise SourceError(f"Notion ID를 찾지 못했습니다: {spec}")
+        return m[-1].replace("-", "")
+
+    def fetch(self):
+        nid = self.parse_id(self.strip_prefix(self.spec))
+        # 1) 데이터베이스인지 먼저 확인 (페이지 ID면 400 "is a page", 미공유/없음이면 404)
+        try:
+            db = self._req("GET", f"/databases/{nid}")
+            return self._fetch_database(db)
+        except SourceError as e:
+            if not str(e).startswith(("Notion API 400", "Notion API 404")):
+                raise
+        # 2) 페이지: table 블록 → 없으면 child_database
+        blocks = self._paged("GET", f"/blocks/{nid}/children")
+        for b in blocks:
+            if b["type"] == "table":
+                return self._fetch_table_block(b["id"], nid)
+        for b in blocks:
+            if b["type"] == "child_database":
+                return self._fetch_database(self._req("GET", f"/databases/{b['id']}"))
+        raise SourceError("페이지에서 표(table) 블록이나 데이터베이스를 찾지 못했습니다. "
+                          "페이지 ID와 통합 연결 권한을 확인하세요.")
+
+    # --- 표 블록 --------------------------------------------------------------
+    def _fetch_table_block(self, block_id, page_id):
+        rows = [["".join(t.get("plain_text", "") for t in cell) for cell in r["table_row"]["cells"]]
+                for r in self._paged("GET", f"/blocks/{block_id}/children")]
+        return Table.from_rows(rows, origin=f"notion page {page_id} (table)")
+
+    # --- 데이터베이스 ----------------------------------------------------------
+    def _fetch_database(self, db):
+        title = "".join(t["plain_text"] for t in db.get("title", []))
+        header = list(db["properties"].keys())
+        pages = self._paged("POST", f"/databases/{db['id']}/query")
+        rows = [[self._prop_text(p["properties"].get(h)) for h in header] for p in pages]
+        t = Table.from_rows([header] + rows, origin=f"notion database '{title}'")
+        t.notes.append(f"Notion DB '{title}' 속성 {len(header)}개를 열로 사용: {', '.join(header)}")
+        return t
+
+    @classmethod
+    def _prop_text(cls, p):
+        if not p:
+            return ""
+        t = p["type"]
+        v = p.get(t)
+        if v is None:
+            return ""
+        if t in ("title", "rich_text"):
+            return "".join(x.get("plain_text", "") for x in v)
+        if t == "date":
+            return v["start"] + (f" ~ {v['end']}" if v.get("end") else "")
+        if t in ("select", "status"):
+            return v.get("name", "")
+        if t == "multi_select":
+            return ", ".join(x["name"] for x in v)
+        if t == "number":
+            return str(v)
+        if t == "checkbox":
+            return "x" if v else ""
+        if t in ("url", "email", "phone_number"):
+            return v
+        if t == "people":
+            return ", ".join(x.get("name", "") for x in v)
+        if t == "relation":
+            return ", ".join(x["id"].replace("-", "") for x in v)
+        if t == "unique_id":
+            return f"{v.get('prefix') or ''}{v.get('number', '')}"
+        if t == "formula":
+            return cls._prop_text({"type": v["type"], v["type"]: v.get(v["type"])})
+        if t == "rollup":
+            inner = v.get(v["type"])
+            if isinstance(inner, list):
+                return ", ".join(cls._prop_text(x) for x in inner)
+            return cls._prop_text({"type": v["type"], v["type"]: inner})
+        if t in ("created_time", "last_edited_time"):
+            return v[:10]
+        if t in ("created_by", "last_edited_by"):
+            return v.get("name", "")
+        return str(v)

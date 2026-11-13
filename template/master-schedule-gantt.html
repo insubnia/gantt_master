@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Master Schedule Gantt</title>
-<meta name="template-version" content="0.9.0">
+<meta name="template-version" content="0.10.0">
 <style>
 *{box-sizing:border-box}
 :root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
@@ -24,11 +24,13 @@ summary{cursor:pointer;font-weight:600}
 #chk ul{margin:6px 0 0;padding-left:20px;font-size:13px}
 #chk summary{color:var(--late)}
 textarea{width:100%;height:150px;margin-top:8px;font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;white-space:pre}
-#chart{overflow:auto;max-height:76vh;border:1px solid var(--line);border-radius:8px}
+#chart{overflow:auto;max-height:76vh;border:2px solid var(--yr);border-radius:8px}
 #inner{position:relative;display:flex}
 #left{position:sticky;left:0;z-index:6;flex:none;background:var(--bg);border-right:1px solid var(--line)}
 #right{position:relative;flex:none}
-.hd{position:sticky;top:0;z-index:4;height:44px;background:var(--bg);border-bottom:1px solid var(--line)}
+.hd{position:sticky;top:0;z-index:4;height:44px;background:var(--bg);border-bottom:2px solid var(--yr)}
+.rz{position:absolute;top:0;width:7px;height:100%;cursor:col-resize;z-index:2;touch-action:none}
+.rz:hover,.rz.on{background:var(--plan);opacity:.5}
 .hc{position:absolute;top:13px;font-size:12px;color:var(--mut)}
 .cs{position:relative}
 .c{position:absolute;display:flex;align-items:center;padding:0 8px;overflow:hidden;white-space:nowrap;border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--bg)}
@@ -37,14 +39,14 @@ textarea{width:100%;height:150px;margin-top:8px;font:12px/1.4 ui-monospace,Menlo
 .c.l1{background:color-mix(in srgb,var(--grp) 60%,var(--bg));font-weight:600}
 .c.l2{background:color-mix(in srgb,var(--grp) 30%,var(--bg))}
 .yr{position:absolute;top:0;height:22px;padding:2px 8px;border-left:2px solid var(--yr);border-bottom:1px solid var(--line);font-size:13px;font-weight:700;overflow:hidden;white-space:nowrap}
-.mo{position:absolute;top:22px;height:22px;padding:2px 0;border-left:1px solid var(--line);font-size:12px;color:var(--mut);text-align:center;overflow:hidden}
+.mo{position:absolute;top:22px;height:20px;padding:2px 0;border-left:1px solid var(--line);font-size:12px;color:var(--mut);text-align:center;overflow:hidden}
 .mo.jan{border-left:2px solid var(--yr)}
 .row{position:relative;height:48px;border-bottom:1px solid var(--line)}
 .pl{position:absolute;border-radius:3px;border:1px solid var(--bd);background:var(--b0);z-index:1;color:var(--bg);font-weight:600;padding:0 6px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .pl.ln{border:0;padding:0}
 .pl.c1{background:var(--b1)}.pl.c2{background:var(--b2)}.pl.done{background:var(--done)}.pl.late{background:var(--late)}
 .c.hb{padding-right:22px}
-.tg{position:absolute;top:2px;right:2px;width:16px;height:16px;padding:0;line-height:13px;font-size:13px;font-weight:700;border-radius:4px;border:1px solid var(--line);background:var(--bg);color:var(--fg);cursor:pointer;z-index:2}
+.tg{position:absolute;top:2px;right:2px;width:16px;height:16px;padding:0;line-height:13px;font-size:13px;font-weight:700;border-radius:4px;border:1px solid var(--line);background:var(--bg);color:var(--fg);cursor:pointer;z-index:3}
 .tg:hover{background:var(--grp)}
 .sm{position:absolute;top:20px;height:8px;border:1px solid var(--bd);border-radius:2px;background:color-mix(in srgb,var(--mut) 45%,var(--bg));z-index:1}
 .ms.sm2{width:8px;height:8px;top:20px}
@@ -65,7 +67,7 @@ svg.ov{position:absolute;left:0;top:44px;z-index:0;pointer-events:none}
 <div class="mut">Notion 표를 복사해 붙여넣거나 CSV 파일을 열면 Gantt 차트로 변환합니다.</div>
 
 <details>
-<summary>데이터 입력</summary>
+<summary>Source Data</summary>
 <div class="bar-ctl">
   <input type="file" id="file" accept=".csv,.tsv,.txt">
   <button id="go">Gantt 그리기</button>
@@ -77,6 +79,7 @@ svg.ov{position:absolute;left:0;top:44px;z-index:0;pointer-events:none}
 <div class="bar-ctl">
   <label>L1 <select id="l1"></select></label>
   <label>확대 <input type="range" id="zoom" min="1" max="12" value="3"></label>
+  <span class="mut">L1~L3 열 너비: 헤더 경계를 드래그 (더블클릭: 초기화)</span>
   <label><input type="checkbox" id="empty"> 일정 없는 행 표시</label>
   <span class="mut" id="info"></span>
 </div>
@@ -95,7 +98,7 @@ svg.ov{position:absolute;left:0;top:44px;z-index:0;pointer-events:none}
 <script id="data" type="text/plain"></script>
 <script>
 const D=864e5,RH=48,HH=44,$=id=>document.getElementById(id);
-const CW=[70,70,70],CX=[0,70,140],LW=210;
+const CW0=[70,70,70];let CW=[...CW0];const CXof=()=>[0,CW[0],CW[0]+CW[1]],LWof=()=>CW[0]+CW[1]+CW[2];
 const r=(a,b,c,n,s,e,sh,fz)=>["",a,b,c,n,s,e,sh||"","","","","","",fz||"","","",""];
 const SAMPLE=[["ID","L1","L2","L3","Name","Start Date","End Date","Shape","Description","Alias","Status","착수일","완료일","Font Size","Figure Size","Start Dependency","End Dependency"],
 r("HKMC","JX2","Dev","-","2027-01-15","2027-10-31","",10),r("HKMC","JX2","Dev","PROTO","","2027-01-15","()",10),
@@ -195,7 +198,7 @@ function render(){
   const a=new Date(Math.min(...all)*D),b=new Date(Math.max(...all)*D);
   const mn=Math.floor(Date.UTC(a.getUTCFullYear(),a.getUTCMonth(),1)/D);
   const mx=Math.floor(Date.UTC(b.getUTCFullYear(),b.getUTCMonth()+1,1)/D);
-  const W=(mx-mn)*ppd,X=d=>(d-mn)*ppd;
+  const W=(mx-mn)*ppd,X=d=>(d-mn)*ppd,CX=CXof(),LW=LWof();
   // 왼쪽: L1~L3 병합 셀
   const cell=(c,i,span,x,w,html,tip,btn="")=>`<div class="c l${c}${btn?" hb":""}" style="left:${x}px;top:${i*RH}px;width:${w}px;height:${span*RH}px" title="${esc(tip)}"><span>${html}</span>${btn}</div>`;
   let lc="";const cov=[[],[],[]];
@@ -209,7 +212,7 @@ function render(){
       const sm=out[i].sum&&out[i].lv===c&&j-i===1;
       const btn=p[c]&&(sm||j-i>1)?`<button class="tg" data-k="${esc(sm?out[i].key:gk(c,p))}" title="${sm?"펼치기":"접기"}">${sm?"+":"−"}</button>`:"";
       lc+=cell(p[c]?c:"b",i,j-i,CX[c],CW.slice(c,c+ext+1).reduce((x,y)=>x+y,0),esc(p[c]),p[c],btn);i=j}}
-  const hdr=["L1","L2","L3"].map((t,c)=>`<span class="hc" style="left:${CX[c]+8}px">${t}</span>`).join("")+`<button class="tg" data-k="*" title="전체 접기/펼치기">⇕</button>`;
+  const hdr=["L1","L2","L3"].map((t,c)=>`<span class="hc" style="left:${CX[c]+8}px">${t}</span><span class="rz" data-c="${c}" style="left:${CX[c]+CW[c]-3}px" title="${t} 열 너비 조절"></span>`).join("")+`<button class="tg" data-k="*" title="전체 접기/펼치기">⇕</button>`;
   // 오른쪽: 월 헤더 + 행
   let mo="",yr="",lines="",y=a.getUTCFullYear(),m=a.getUTCMonth(),ys=null,yy=y;
   const flush=end=>{if(ys!=null)yr+=`<div class="yr" style="left:${X(ys)}px;width:${X(end)-X(ys)}px">${yy}</div>`};
@@ -277,6 +280,15 @@ $("chart").addEventListener("click",e=>{const b=e.target.closest&&e.target.close
   else collapsed.has(k)?collapsed.delete(k):collapsed.add(k);
   render()});
 ["l1","zoom","empty"].forEach(id=>$(id).addEventListener("input",render));
+// L1~L3 열 너비: 헤더 경계 드래그로 조절, 더블클릭으로 초기화
+let rz=null;
+$("chart").addEventListener("pointerdown",e=>{const h=e.target.closest&&e.target.closest(".rz");if(!h)return;
+  rz={c:+h.dataset.c,x:e.clientX,w:CW[+h.dataset.c]};h.classList.add("on");h.setPointerCapture(e.pointerId);e.preventDefault()});
+$("chart").addEventListener("pointermove",e=>{if(!rz)return;
+  const w=Math.max(30,Math.min(400,Math.round(rz.w+e.clientX-rz.x)));if(w===CW[rz.c])return;CW[rz.c]=w;render();
+  const h=$("chart").querySelector(`.rz[data-c="${rz.c}"]`);if(h){h.classList.add("on");h.setPointerCapture(e.pointerId)}});
+["pointerup","pointercancel"].forEach(t=>$("chart").addEventListener(t,()=>{if(!rz)return;rz=null;$("chart").querySelectorAll(".rz.on").forEach(h=>h.classList.remove("on"))}));
+$("chart").addEventListener("dblclick",e=>{const h=e.target.closest&&e.target.closest(".rz");if(!h)return;CW[+h.dataset.c]=CW0[+h.dataset.c];render()});
 load($("src").value);
 </script>
 </body>
