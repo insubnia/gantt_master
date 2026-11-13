@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Master Schedule Gantt</title>
-<meta name="template-version" content="0.10.0">
+<meta name="template-version" content="0.13.0">
+<meta name="theme-default" content="system">
 <style>
 *{box-sizing:border-box}
 :root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
@@ -24,12 +25,25 @@ summary{cursor:pointer;font-weight:600}
 #chk ul{margin:6px 0 0;padding-left:20px;font-size:13px}
 #chk summary{color:var(--late)}
 textarea{width:100%;height:150px;margin-top:8px;font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;white-space:pre}
+#top{position:relative;padding-right:220px}
+#tools{position:absolute;top:0;right:0;display:flex;align-items:center;gap:10px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{position:static;width:auto;height:24px;padding:0 9px;font-size:12px;font-weight:600;line-height:22px;border:0;border-radius:0;background:var(--bg);color:var(--mut);cursor:pointer}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-checked="true"]{background:var(--plan);color:var(--bg)}
+.seg button:focus-visible{outline:2px solid var(--plan);outline-offset:-2px}
 #chart{overflow:auto;max-height:76vh;border:2px solid var(--yr);border-radius:8px}
+#chart:focus{outline:none}#chart:focus-visible{outline:2px solid var(--plan);outline-offset:2px}
+#helpbtn{position:static;width:24px;height:24px;line-height:20px;font-size:17px;border-radius:50%}
+#help{position:absolute;top:30px;right:0;z-index:8;min-width:260px;padding:10px 12px;background:var(--bg);border:1px solid var(--line);border-radius:8px;box-shadow:0 4px 16px rgb(0 0 0/.18);font-size:12px}
+#help h3{margin:0 0 6px;font-size:12px;color:var(--mut);font-weight:600}
+#help table{border-collapse:collapse}#help td{padding:3px 6px 3px 0;vertical-align:top}
+#help kbd{display:inline-block;padding:1px 6px;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;background:var(--grp);font:11px/1.4 ui-monospace,Menlo,Consolas,monospace;white-space:nowrap}
 #inner{position:relative;display:flex}
 #left{position:sticky;left:0;z-index:6;flex:none;background:var(--bg);border-right:1px solid var(--line)}
 #right{position:relative;flex:none}
 .hd{position:sticky;top:0;z-index:4;height:44px;background:var(--bg);border-bottom:2px solid var(--yr)}
-.rz{position:absolute;top:0;width:7px;height:100%;cursor:col-resize;z-index:2;touch-action:none}
+.rz{position:absolute;top:0;width:7px;height:100%;cursor:col-resize;z-index:5;touch-action:none}
 .rz:hover,.rz.on{background:var(--plan);opacity:.5}
 .hc{position:absolute;top:13px;font-size:12px;color:var(--mut)}
 .cs{position:relative}
@@ -38,6 +52,8 @@ textarea{width:100%;height:150px;margin-top:8px;font:12px/1.4 ui-monospace,Menlo
 .c.l0{background:var(--grp);font-weight:700}
 .c.l1{background:color-mix(in srgb,var(--grp) 60%,var(--bg));font-weight:600}
 .c.l2{background:color-mix(in srgb,var(--grp) 30%,var(--bg))}
+.c.l3{background:color-mix(in srgb,var(--grp) 15%,var(--bg))}
+.c.le{color:var(--mut);justify-content:center;padding:0}
 .yr{position:absolute;top:0;height:22px;padding:2px 8px;border-left:2px solid var(--yr);border-bottom:1px solid var(--line);font-size:13px;font-weight:700;overflow:hidden;white-space:nowrap}
 .mo{position:absolute;top:22px;height:20px;padding:2px 0;border-left:1px solid var(--line);font-size:12px;color:var(--mut);text-align:center;overflow:hidden}
 .mo.jan{border-left:2px solid var(--yr)}
@@ -63,8 +79,16 @@ svg.ov{position:absolute;left:0;top:44px;z-index:0;pointer-events:none}
 </style>
 </head>
 <body>
-<h1>Master Schedule Gantt</h1>
-<div class="mut">Notion 표를 복사해 붙여넣거나 CSV 파일을 열면 Gantt 차트로 변환합니다.</div>
+<div id="top">
+  <h1>Master Schedule Gantt</h1>
+  <div id="tools">
+    <div id="theme" class="seg" role="radiogroup" aria-label="테마">
+      <button data-t="system" title="시스템 테마를 따름">자동</button><button data-t="light" title="밝은 테마">밝게</button><button data-t="dark" title="어두운 테마">어둡게</button>
+    </div>
+    <button id="helpbtn" class="tg" title="단축키 도움말 (?)" aria-label="단축키 도움말">?</button>
+  </div>
+  <div id="help" hidden></div>
+</div>
 
 <details>
 <summary>Source Data</summary>
@@ -73,32 +97,37 @@ svg.ov{position:absolute;left:0;top:44px;z-index:0;pointer-events:none}
   <button id="go">Gantt 그리기</button>
 </div>
 <textarea id="src" spellcheck="false" aria-label="표 데이터"></textarea>
-<div class="mut">열 이름: ID, L1, L2, L3, Name, Start Date, End Date, Shape, Status, 착수일, 완료일, Font Size, Figure Size, Color(선택), Start Dependency, End Dependency (순서 무관). Shape: &lt;&gt; 마름모, ( ) 원, [ ] 네모</div>
+<div class="mut">열 이름: ID, L1~L5(값이 있는 깊이까지만 표시), Name, Start Date, End Date, Shape, Status, 착수일, 완료일, Font Size, Figure Size, Color(선택), Start Dependency, End Dependency (순서 무관). Shape: &lt;&gt; 마름모, ( ) 원, [ ] 네모</div>
 </details>
 
+<div id="chk"></div>
 <div class="bar-ctl">
-  <label>L1 <select id="l1"></select></label>
+  <label>필터 <select id="l1"></select></label>
   <label>확대 <input type="range" id="zoom" min="1" max="12" value="3"></label>
-  <span class="mut">L1~L3 열 너비: 헤더 경계를 드래그 (더블클릭: 초기화)</span>
   <label><input type="checkbox" id="empty"> 일정 없는 행 표시</label>
   <span class="mut" id="info"></span>
 </div>
-<div id="chk"></div>
-<div id="chart"></div>
+<div id="chart" tabindex="0" aria-label="Gantt 차트 (클릭하면 단축키 사용 가능)"></div>
 <div class="leg">
-  <span><i style="background:var(--b0);width:9px"></i><i style="background:var(--b1);width:9px"></i><i style="background:var(--b2);width:9px"></i>계획(막대 안: Name, 색 교차)</span>
   <span><i style="background:var(--done)"></i>완료</span>
   <span><i style="background:var(--late)"></i>지연</span>
-  <span><i style="background:var(--ms);transform:rotate(45deg);width:9px;height:9px"></i>&lt;&gt; 마일스톤</span>
-  <span><i style="background:var(--ms);border-radius:50%;width:10px;height:10px"></i>( ) 마일스톤</span>
-  <span><i style="background:var(--ms);width:10px;height:10px"></i>[ ] 마일스톤</span>
   <span><i style="background:var(--act);height:4px"></i>실적(착수일~완료일)</span>
 </div>
 
 <script id="data" type="text/plain"></script>
 <script>
 const D=864e5,RH=48,HH=44,$=id=>document.getElementById(id);
-const CW0=[70,70,70];let CW=[...CW0];const CXof=()=>[0,CW[0],CW[0]+CW[1]],LWof=()=>CW[0]+CW[1]+CW[2];
+// 레벨은 최대 MAXL(L1~L5)까지 입력받되, 실제로 값이 있는 최대 깊이 NL까지만 그린다
+const MAXL=5,CW0=Array(MAXL).fill(70);let CW=[...CW0],NL=3;
+const CXof=()=>CW.slice(0,NL).map((_,i)=>CW.slice(0,i).reduce((a,b)=>a+b,0)),LWof=()=>CW.slice(0,NL).reduce((a,b)=>a+b,0);
+const ELL="…"; // 접힌 그룹의 하위 레벨 셀 표시
+// 차트 단축키 목록. 새 단축키는 여기에 추가하면 ? 도움말에 자동으로 표시된다. [키 표시, 설명]
+const KEYS=[
+  ["Alt/Option + 휠","시간축 확대/축소 (마우스 위치 기준)"],
+  ["T","오늘 날짜로 이동"],
+  ["?","이 도움말 열기/닫기"],
+];
+let view=null; // 마지막 render의 좌표계 {mn, ppd, LW, today, W}
 const r=(a,b,c,n,s,e,sh,fz)=>["",a,b,c,n,s,e,sh||"","","","","","",fz||"","","",""];
 const SAMPLE=[["ID","L1","L2","L3","Name","Start Date","End Date","Shape","Description","Alias","Status","착수일","완료일","Font Size","Figure Size","Start Dependency","End Dependency"],
 r("HKMC","JX2","Dev","-","2027-01-15","2027-10-31","",10),r("HKMC","JX2","Dev","PROTO","","2027-01-15","()",10),
@@ -138,7 +167,8 @@ function model(rows){
   const H=rows[0].map(k);
   const g=(r,n)=>{const i=H.indexOf(n);return i<0?"":(r[i]||"").trim()};
   return rows.slice(1).map((r,i)=>{
-    const o={i,id:g(r,"id"),l1:g(r,"l1"),l2:g(r,"l2"),l3:g(r,"l3"),name:g(r,"name"),alias:g(r,"alias"),desc:g(r,"description"),
+    const p=Array.from({length:MAXL},(_,j)=>g(r,"l"+(j+1)));
+    const o={i,id:g(r,"id"),p,l1:p[0],name:g(r,"name"),alias:g(r,"alias"),desc:g(r,"description"),
       rs:g(r,"startdate"),re:g(r,"enddate"),s:pd(g(r,"startdate")),e:pd(g(r,"enddate")),as:pd(g(r,"착수일")),ae:pd(g(r,"완료일")),
       st:g(r,"status"),fz:Math.min(20,Math.max(8,parseFloat(g(r,"fontsize"))||12)),fs:Math.min(2,Math.max(.5,parseFloat(g(r,"figuresize"))||1)),
       sd:g(r,"startdependency"),ed:g(r,"enddependency")};
@@ -146,7 +176,7 @@ function model(rows){
     o.kind=/\(\)|○/.test(sh)?"ci":/\[\]|□/.test(sh)?"sq":"";
     o.ms=(o.s==null)!==(o.e==null)||(o.s!=null&&o.s===o.e);
     o.d=o.ms?(o.s??o.e):null;
-    o.text=o.name||o.l3||o.l2||o.l1;
+    o.text=o.name||[...p].reverse().find(Boolean)||"";
     o.color=g(r,"color")||g(r,"색상")||g(r,"색");
     o.line=/^[-–—]$/.test(o.name)?6:/^[=＝]$/.test(o.name)?14:0;
     return o});
@@ -156,10 +186,10 @@ const fmd=d=>{const t=new Date(d*D);return (t.getUTCMonth()+1)+"/"+t.getUTCDate(
 const cls=s=>/done|완료|complete/i.test(s)?"done":/delay|지연|late/i.test(s)?"late":"";
 const txt=c=>{const m=c.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);if(!m)return"#fff";let x=m[1];if(x.length==3)x=[...x].map(v=>v+v).join("");
   const v=[0,2,4].map(i=>parseInt(x.substr(i,2),16));return (.299*v[0]+.587*v[1]+.114*v[2])>160?"#14181e":"#fff"};
-const P=o=>[o.l1,o.l2,o.l3];
+const P=o=>o.p;
 
 function check(){
-  const w=[],ids={},nm=o=>`행 ${o.i+1} (${[o.l1,o.l2,o.l3,o.name].filter(Boolean).join("/")})`;
+  const w=[],ids={},nm=o=>`행 ${o.i+1} (${[...o.p.slice(0,NL),o.name].filter(Boolean).join("/")})`;
   M.forEach(o=>{
     if(o.id){if(ids[o.id])w.push("ID 중복: "+o.id);ids[o.id]=1}
     [["Start Date",o.rs],["End Date",o.re]].forEach(([k,v])=>{if(!okd(v))w.push(`${nm(o)}: ${k} ${v.trim()}는 존재하지 않는 날짜 → ${new Date(pd(v)*D).toISOString().slice(0,10)}로 보정해서 그림`)});
@@ -168,8 +198,8 @@ function check(){
     if(one&&!sh)w.push(nm(o)+": 날짜가 하나뿐인데 Shape가 비어 있음");
     if(sh&&o.s!=null&&o.e!=null&&o.s!==o.e)w.push(nm(o)+": Shape가 있는데 기간(막대) 날짜가 입력됨");
     if(o.ae!=null&&o.as==null)w.push(nm(o)+": 완료일만 있고 착수일 없음");
-    if(!o.name&&!o.l3)w.push(nm(o)+": Name과 L3가 모두 없음");
-    if(!o.l2&&o.l3)w.push(nm(o)+": L2가 비었는데 L3가 있음");
+    if(!o.name&&!o.p.slice(1).some(Boolean))w.push(nm(o)+": Name과 하위 레벨(L2~)이 모두 없음");
+    for(let c=1;c<MAXL;c++)if(!o.p[c-1]&&o.p[c]){w.push(nm(o)+`: L${c}가 비었는데 L${c+1}가 있음`);break}
   });
   M.forEach(o=>(o.sd+" "+o.ed).split(/[,\s;]+/).filter(Boolean).forEach(d=>{if(!ids[d])w.push(`행 ${o.i+1}: 존재하지 않는 의존성 ID ${d}`)}));
   $("chk").innerHTML=w.length?`<details open><summary>정합성 경고 ${w.length}건</summary><ul>${w.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></details>`:"";
@@ -182,15 +212,16 @@ function render(){
   const lanes0=[],lane={};
   sel.forEach(o=>{const key=P(o).join("\u0001");
     if(lane[key])lane[key].its.push(o);
-    else{lane[key]={i:o.i,l1:o.l1,l2:o.l2,l3:o.l3,its:[o]};lanes0.push(lane[key])}});
+    else{lane[key]={i:o.i,p:o.p,its:[o]};lanes0.push(lane[key])}});
   // 접힌 그룹은 요약 행 하나로 대체 (가장 바깥쪽 접힌 레벨 기준)
+  // 접힌 레벨 아래 셀은 병합하지 않고 ELL(…)로 표시해 접기 버튼 위치가 바뀌지 않게 한다
   const out=[],sums={};
   lanes0.forEach(l=>{const p=P(l);let g=null;
-    for(let c=0;c<3;c++){if(p[c]&&collapsed.has(gk(c,p))){g=c;break}}
+    for(let c=0;c<NL;c++){if(p[c]&&collapsed.has(gk(c,p))){g=c;break}}
     if(g==null){out.push(l);return}
     const key=gk(g,p);
     if(sums[key]){sums[key].its.push(...l.its);sums[key].cnt++}
-    else{sums[key]={i:l.i,sum:true,key,lv:g,cnt:1,its:[...l.its],l1:l.l1,l2:g>=1?l.l2:"",l3:g>=2?l.l3:""};out.push(sums[key])}});
+    else{sums[key]={i:l.i,sum:true,key,lv:g,cnt:1,its:[...l.its],p:p.map((v,c)=>c<=g?v:ELL)};out.push(sums[key])}});
   const all=[];sel.forEach(o=>[o.s,o.e,o.as,o.ae].forEach(v=>v!=null&&all.push(v)));
   $("info").textContent=out.length+"개 행";
   if(!all.length){root.innerHTML='<p class="mut" style="padding:12px">날짜가 있는 행이 없습니다. Start Date / End Date 열을 확인하세요.</p>';return}
@@ -199,20 +230,23 @@ function render(){
   const mn=Math.floor(Date.UTC(a.getUTCFullYear(),a.getUTCMonth(),1)/D);
   const mx=Math.floor(Date.UTC(b.getUTCFullYear(),b.getUTCMonth()+1,1)/D);
   const W=(mx-mn)*ppd,X=d=>(d-mn)*ppd,CX=CXof(),LW=LWof();
+  view={mn,mx,ppd,LW,W,today:Math.floor(Date.now()/D)};
   // 왼쪽: L1~L3 병합 셀
   const cell=(c,i,span,x,w,html,tip,btn="")=>`<div class="c l${c}${btn?" hb":""}" style="left:${x}px;top:${i*RH}px;width:${w}px;height:${span*RH}px" title="${esc(tip)}"><span>${html}</span>${btn}</div>`;
-  let lc="";const cov=[[],[],[]];
-  for(let c=0;c<3;c++){let i=0;
+  let lc="";const cov=Array.from({length:NL},()=>[]);
+  for(let c=0;c<NL;c++){let i=0;
     while(i<n){const p=P(out[i]),key=p.slice(0,c+1).join("\u0001");
       let j=i+1;while(j<n&&P(out[j]).slice(0,c+1).join("\u0001")===key)j++;
       if(cov[c][i]){i=j;continue}
       let ext=0;
-      while(c+ext<2&&out.slice(i,j).every(r=>!P(r)[c+ext+1]))ext++;
+      while(c+ext<NL-1&&out.slice(i,j).every(r=>!P(r)[c+ext+1]))ext++;
       for(let q=i;q<j;q++)for(let e=1;e<=ext;e++)cov[c+e][q]=1;
-      const sm=out[i].sum&&out[i].lv===c&&j-i===1;
-      const btn=p[c]&&(sm||j-i>1)?`<button class="tg" data-k="${esc(sm?out[i].key:gk(c,p))}" title="${sm?"펼치기":"접기"}">${sm?"+":"−"}</button>`:"";
-      lc+=cell(p[c]?c:"b",i,j-i,CX[c],CW.slice(c,c+ext+1).reduce((x,y)=>x+y,0),esc(p[c]),p[c],btn);i=j}}
-  const hdr=["L1","L2","L3"].map((t,c)=>`<span class="hc" style="left:${CX[c]+8}px">${t}</span><span class="rz" data-c="${c}" style="left:${CX[c]+CW[c]-3}px" title="${t} 열 너비 조절"></span>`).join("")+`<button class="tg" data-k="*" title="전체 접기/펼치기">⇕</button>`;
+      const sm=out[i].sum&&out[i].lv===c&&j-i===1,el=p[c]===ELL;
+      const btn=p[c]&&!el&&(sm||j-i>1)?`<button class="tg" data-k="${esc(sm?out[i].key:gk(c,p))}" title="${sm?"펼치기":"접기"}">${sm?"+":"−"}</button>`:"";
+      lc+=cell(el?"e":p[c]?c:"b",i,j-i,CX[c],CW.slice(c,c+ext+1).reduce((x,y)=>x+y,0),esc(p[c]),el?"접힘 (상위 레벨의 + 버튼으로 펼치기)":p[c],btn);i=j}}
+  const hdr=`<button class="tg" data-k="*" title="전체 접기/펼치기">⇕</button>`;
+  // 열 너비 조절 핸들: 왼쪽 패널 전체 높이(헤더+본문)에 걸침
+  const rzs=CX.map((x,c)=>`<span class="rz" data-c="${c}" style="left:${x+CW[c]-3}px" title="열 너비 조절 (더블클릭: 초기화)"></span>`).join("");
   // 오른쪽: 월 헤더 + 행
   let mo="",yr="",lines="",y=a.getUTCFullYear(),m=a.getUTCMonth(),ys=null,yy=y;
   const flush=end=>{if(ys!=null)yr+=`<div class="yr" style="left:${X(ys)}px;width:${X(end)-X(ys)}px">${yy}</div>`};
@@ -258,12 +292,14 @@ function render(){
         const x1=ends(p),y1=p.i*RH+RH/2,x2=fx({o}),y2=i*RH+RH/2;
         ov+=`<path d="M${x1} ${y1}H${x1+8}V${y2}H${x2}" fill="none" stroke="var(--mut)" stroke-width="1.2" marker-end="url(#ar)"/>`})})});
   const svg=`<svg class="ov" shape-rendering="crispEdges" width="${W}" height="${n*RH}"><defs><marker id="ar" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L6 3L0 6z" fill="var(--mut)"/></marker></defs>${ov}</svg>`;
-  root.innerHTML=`<div id="inner"><div id="left" style="width:${LW}px"><div class="hd">${hdr}</div><div class="cs" style="height:${n*RH}px">${lc}</div></div><div id="right" style="width:${W}px"><div class="hd">${yr}${mo}</div>${rows}${svg}</div></div>`;
+  root.innerHTML=`<div id="inner"><div id="left" style="width:${LW}px"><div class="hd">${hdr}</div><div class="cs" style="height:${n*RH}px">${lc}</div>${rzs}</div><div id="right" style="width:${W}px"><div class="hd">${yr}${mo}</div>${rows}${svg}</div></div>`;
 }
 
 function load(text){
   try{const rows=parse(text);if(rows.length<2)throw 0;M=model(rows)}
   catch(e){$("chart").innerHTML='<p class="mut" style="padding:12px">표를 읽지 못했습니다. 첫 줄에 열 이름이 있는 탭 또는 쉼표 구분 데이터를 붙여넣어 주세요.</p>';return}
+  // 실제 값이 있는 최대 깊이까지만 열을 그린다 (L4/L5가 비어 있으면 L3까지)
+  NL=Math.max(1,...M.map(o=>o.p.reduce((d,v,j)=>v?j+1:d,0)));
   const sel=$("l1"),prev=sel.value;
   sel.innerHTML='<option value="">전체</option>'+[...new Set(M.map(o=>o.l1).filter(Boolean))].map(v=>`<option>${esc(v)}</option>`).join("");
   if([...sel.options].some(x=>x.value===prev))sel.value=prev;
@@ -289,6 +325,41 @@ $("chart").addEventListener("pointermove",e=>{if(!rz)return;
   const h=$("chart").querySelector(`.rz[data-c="${rz.c}"]`);if(h){h.classList.add("on");h.setPointerCapture(e.pointerId)}});
 ["pointerup","pointercancel"].forEach(t=>$("chart").addEventListener(t,()=>{if(!rz)return;rz=null;$("chart").querySelectorAll(".rz.on").forEach(h=>h.classList.remove("on"))}));
 $("chart").addEventListener("dblclick",e=>{const h=e.target.closest&&e.target.closest(".rz");if(!h)return;CW[+h.dataset.c]=CW0[+h.dataset.c];render()});
+
+// ---- 차트 단축키 / 마우스 ----
+$("help").innerHTML=`<h3>단축키 (차트를 클릭해 포커스)</h3><table>${KEYS.map(([k,d])=>`<tr><td><kbd>${esc(k)}</kbd></td><td>${esc(d)}</td></tr>`).join("")}</table>`;
+const toggleHelp=on=>{$("help").hidden=on==null?!$("help").hidden:!on};
+$("helpbtn").onclick=()=>toggleHelp();
+// 시간축 확대/축소: 슬라이더 값을 바꾸고 다시 그린 뒤, 기준 날짜가 같은 화면 위치에 오도록 스크롤 보정
+function zoomTo(v,anchorDay,cx){const z=$("zoom");v=Math.max(+z.min,Math.min(+z.max,v));if(v===+z.value)return;
+  z.value=v;render();
+  if(anchorDay!=null&&view)$("chart").scrollLeft=view.LW+(anchorDay-view.mn)*view.ppd-cx}
+// 오늘 날짜가 차트 가로 중앙에 오도록 스크롤
+function goToday(){if(!view)return;const c=$("chart");
+  if(view.today<view.mn||view.today>=view.mx){$("info").textContent+=" · 오늘이 표시 범위 밖";return}
+  c.scrollTo({left:(view.today-view.mn)*view.ppd-(c.clientWidth-view.LW)/2,behavior:"smooth"})}
+$("chart").addEventListener("wheel",e=>{if(!e.altKey||!view)return;e.preventDefault();
+  const r=$("chart").getBoundingClientRect(),cx=e.clientX-r.left;
+  const day=view.mn+(cx-view.LW+$("chart").scrollLeft)/view.ppd;
+  zoomTo(+$("zoom").value+(e.deltaY<0?1:-1),day,cx)},{passive:false});
+$("chart").addEventListener("keydown",e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;
+  const k=e.key.toLowerCase();
+  if(k==="t"){goToday();e.preventDefault()}
+  else if(e.key==="?"){toggleHelp();e.preventDefault()}
+  else if(e.key==="Escape"&&!$("help").hidden){toggleHelp(false);e.preventDefault()}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("help").hidden)toggleHelp(false)});
+
+// ---- 테마: system(시스템 설정 따름) / light / dark ----
+// 우선순위: 사용자가 이 브라우저에서 고른 값(localStorage) > 변환 시 지정한 기본값(meta theme-default) > system
+const THEME_KEY="gantt-theme",THEMES=["system","light","dark"];
+function applyTheme(t,save){if(!THEMES.includes(t))t="system";
+  if(t==="system")delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t;
+  $("theme").querySelectorAll("button").forEach(b=>b.setAttribute("aria-checked",b.dataset.t===t));
+  if(save)try{localStorage.setItem(THEME_KEY,t)}catch(e){}}
+let th0=document.querySelector('meta[name="theme-default"]')?.content||"system";
+try{th0=localStorage.getItem(THEME_KEY)||th0}catch(e){}
+applyTheme(th0,false);
+$("theme").addEventListener("click",e=>{const b=e.target.closest("button");if(b)applyTheme(b.dataset.t,true)});
 load($("src").value);
 </script>
 </body>

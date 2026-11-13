@@ -11,6 +11,7 @@
 사용 예
   python make_gantt.py schedule.tsv
   NOTION_TOKEN=ntn_xxx python make_gantt.py notion:415086dcd073805792a4d63bfdf5ce49 -o out/master.html
+  python make_gantt.py schedule.tsv --theme dark -o out/gantt-dark.html
   python make_gantt.py --list-sources
 
 폴더 구성
@@ -24,6 +25,21 @@
 결과물은 데이터가 내장된 단일 HTML 파일이라 브라우저로 열기만 하면 됩니다.
 
 변경 이력
+  0.13.0 템플릿 0.13.0 필요. --theme system|light|dark 로 결과물 기본 테마 지정
+         (템플릿: 우측 상단 자동/밝게/어둡게 테마 전환 버튼, 선택은 브라우저(localStorage)에 기억.
+          ? 버튼을 페이지 최상단 우측으로 이동, 1.5배 확대)
+  0.12.1 템플릿 0.12.0 필요 (변환 로직 변경 없음)
+         (템플릿: 차트 우측 상단 ? 버튼으로 단축키 도움말, 차트 포커스 시
+          Alt/Option+휠 = 시간축 확대/축소(마우스 위치 기준), T = 오늘로 이동, ? = 도움말)
+  0.12.0 템플릿 0.11.0 필요. L4, L5 열 인식, 요약에 사용 깊이 표시
+         (템플릿: 레벨 L1~L5 입력 지원, 실제 값이 있는 최대 깊이까지만 열 표시(데이터 추가 시 자동 확장),
+          접힌 그룹의 하위 레벨 셀을 병합하지 않고 "…"로 표시해 접기/펼치기 버튼 위치 고정)
+  0.11.2 템플릿 0.10.2 필요 (변환 로직 변경 없음)
+         (템플릿: 왼쪽 헤더의 L1/L2/L3 글자 삭제, 필터 라벨 "L1" -> "필터",
+          열 너비 드래그 핸들을 헤더뿐 아니라 본문 셀 경계 전체 높이로 확장)
+  0.11.1 템플릿 0.10.1 필요 (변환 로직 변경 없음)
+         (템플릿: L1 선택·확대·일정 없는 행 표시 컨트롤을 정합성 경고 아래(차트 바로 위)로 이동,
+          열 너비 드래그 안내 문구 삭제)
   0.11.0 소스 플러그인 구조로 재편 (gantt/ 패키지). 입력을 소스 스펙 하나로 통일
          Notion 데이터베이스 읽기 지원 (속성 -> 문자열), 페이지에 표가 없으면 child_database 사용
          Google Spreadsheet / MS Word 소스 자리 마련 (미구현 안내)
@@ -62,7 +78,7 @@ import sys
 from pathlib import Path
 
 from gantt import __version__
-from gantt.build import TEMPLATE_VERSION, build
+from gantt.build import TEMPLATE_VERSION, THEMES, build
 from gantt.checks import check_columns, summarize, warn_bad_dates
 from gantt.sources import SourceError, describe, resolve
 
@@ -79,6 +95,8 @@ def main():
     ap.add_argument("--token", default=os.environ.get("NOTION_TOKEN"), help="Notion 통합 토큰 (기본: $NOTION_TOKEN)")
     ap.add_argument("--template", default=str(HERE / "template" / "master-schedule-gantt.html"))
     ap.add_argument("-o", "--output", default=str(HERE / "out" / "gantt.html"))
+    ap.add_argument("--theme", choices=THEMES, default="system",
+                    help="결과물 기본 테마 (system: OS 설정 따름). 화면의 자동/밝게/어둡게 버튼으로 바꿀 수 있음")
     ap.add_argument("--list-sources", action="store_true", help="사용 가능한 소스 목록")
     ap.add_argument("--version", action="version", version=f"%(prog)s {__version__} (템플릿 {TEMPLATE_VERSION})")
     args = ap.parse_args()
@@ -100,7 +118,7 @@ def main():
     check_columns(table)
     warn_bad_dates(table)
     summarize(table)
-    out = build(table, args.template, args.output)
+    out = build(table, args.template, args.output, theme=args.theme)
     print(f"완료: {out} (출처: {table.origin}, 데이터 {len(table.rows)}행)")
 
 

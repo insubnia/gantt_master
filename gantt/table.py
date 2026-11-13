@@ -9,7 +9,7 @@ from dataclasses import dataclass, field
 
 # 템플릿이 인식하는 열 이름(정규화 전). 소스가 이 이름을 그대로 쓰면 변환 없이 그려진다.
 KNOWN_COLUMNS = (
-    "ID", "L1", "L2", "L3", "Name", "Start Date", "End Date", "Shape", "Description", "Alias",
+    "ID", "L1", "L2", "L3", "L4", "L5", "Name", "Start Date", "End Date", "Shape", "Description", "Alias",
     "Status", "착수일", "완료일", "Font Size", "Figure Size", "Color", "Start Dependency", "End Dependency",
 )
 REQUIRED_COLUMNS = ("L1", "Start Date", "End Date")

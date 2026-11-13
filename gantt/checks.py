@@ -42,12 +42,17 @@ def warn_bad_dates(table):
                     warn(f"[경고] {i}행 {name}: 월 값이 잘못된 날짜 '{v}'")
 
 
+LEVELS = ("L1", "L2", "L3", "L4", "L5")
+
+
 def summarize(table):
-    """행 수, lane(같은 L1~L3 경로) 수, 마일스톤(날짜 하나뿐이거나 시작=종료) 수."""
-    lanes, ms = set(), 0
+    """행 수, 사용 깊이, lane(같은 L1~L5 경로) 수, 마일스톤(날짜 하나뿐이거나 시작=종료) 수."""
+    lanes, ms, depth = set(), 0, 0
     for r in table.rows:
         s, e = table.get(r, "Start Date"), table.get(r, "End Date")
         if bool(s) != bool(e) or (s and s == e):
             ms += 1
-        lanes.add(tuple(table.get(r, n) for n in ("L1", "L2", "L3")))
-    print(f"행 {len(table.rows)}개 -> lane {len(lanes)}개 (마일스톤 {ms}개)")
+        path = tuple(table.get(r, n) for n in LEVELS)
+        lanes.add(path)
+        depth = max(depth, max((j + 1 for j, v in enumerate(path) if v), default=0))
+    print(f"행 {len(table.rows)}개 -> lane {len(lanes)}개 (마일스톤 {ms}개, 깊이 L{depth}까지 사용)")
