@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Master Schedule Gantt</title>
-<meta name="template-version" content="0.13.0">
+<meta name="template-version" content="0.15.0">
 <meta name="theme-default" content="system">
 <style>
 *{box-sizing:border-box}
 :root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
---bg:#fbfbfa;--fg:#1d2430;--mut:#6a7383;--line:#e3e6ea;--grp:#e4e9ee;--plan:#2f6f73;--late:#c2412d;--done:#5b8a3c;--prog:#2f6f73;--none:#8a97a6;--ms:#d98e04;--act:#1d2430;--yr:#4a5565;--bd:#000;--b0:#2f6f73;--b1:#4f5fae;--b2:#8a5a9c;color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14181e;--fg:#e6e9ee;--mut:#97a1b0;--line:#2a313b;--grp:#232b36;--plan:#5fb3b6;--late:#ef7a66;--done:#8fc06a;--prog:#5fb3b6;--none:#7f8b9a;--ms:#f0b429;--act:#e6e9ee;--yr:#9aa6b6;--bd:#000;--b0:#5fb3b6;--b1:#8c97e0;--b2:#c493d4;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#14181e;--fg:#e6e9ee;--mut:#97a1b0;--line:#2a313b;--grp:#232b36;--plan:#5fb3b6;--late:#ef7a66;--done:#8fc06a;--prog:#5fb3b6;--none:#7f8b9a;--ms:#f0b429;--act:#e6e9ee;--yr:#9aa6b6;--bd:#000;--b0:#5fb3b6;--b1:#8c97e0;--b2:#c493d4;color-scheme:dark}
+--bg:#fbfbfa;--fg:#1d2430;--mut:#6a7383;--line:#e3e6ea;--grp:#e4e9ee;--plan:#2f6f73;--late:#c2412d;--done:#5b8a3c;--prog:#2f6f73;--none:#8a97a6;--ms:#d98e04;--act:#1d2430;--yr:#4a5565;--bd:#2a3340;--b0:#2f6f73;--b1:#4f5fae;--b2:#8a5a9c;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14181e;--fg:#e6e9ee;--mut:#97a1b0;--line:#2a313b;--grp:#232b36;--plan:#5fb3b6;--late:#ef7a66;--done:#8fc06a;--prog:#5fb3b6;--none:#7f8b9a;--ms:#f0b429;--act:#e6e9ee;--yr:#9aa6b6;--bd:#d5dbe4;--b0:#5fb3b6;--b1:#8c97e0;--b2:#c493d4;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14181e;--fg:#e6e9ee;--mut:#97a1b0;--line:#2a313b;--grp:#232b36;--plan:#5fb3b6;--late:#ef7a66;--done:#8fc06a;--prog:#5fb3b6;--none:#7f8b9a;--ms:#f0b429;--act:#e6e9ee;--yr:#9aa6b6;--bd:#d5dbe4;--b0:#5fb3b6;--b1:#8c97e0;--b2:#c493d4;color-scheme:dark}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;padding:16px;background:var(--bg);color:var(--fg);font:14px/1.45 "Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
 h1{font-size:20px;margin:0 0 4px}
@@ -25,8 +25,13 @@ summary{cursor:pointer;font-weight:600}
 #chk ul{margin:6px 0 0;padding-left:20px;font-size:13px}
 #chk summary{color:var(--late)}
 textarea{width:100%;height:150px;margin-top:8px;font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;white-space:pre}
-#top{position:relative;padding-right:220px}
+#top{position:relative;padding-right:380px}
 #tools{position:absolute;top:0;right:0;display:flex;align-items:center;gap:10px}
+#conv{display:flex;align-items:center;gap:6px;margin-right:6px;font-size:12px}
+.ib{width:28px;height:28px;padding:3px;border-radius:6px;background:#fff;border:1px solid var(--line);display:inline-flex;align-items:center;justify-content:center}
+.ib:hover:not(:disabled){border-color:var(--plan);box-shadow:0 0 0 2px color-mix(in srgb,var(--plan) 30%,transparent)}
+.ib:disabled{opacity:.4;cursor:not-allowed}
+.ib svg{display:block}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
 .seg button{position:static;width:auto;height:24px;padding:0 9px;font-size:12px;font-weight:600;line-height:22px;border:0;border-radius:0;background:var(--bg);color:var(--mut);cursor:pointer}
 .seg button+button{border-left:1px solid var(--line)}
@@ -64,16 +69,19 @@ textarea{width:100%;height:150px;margin-top:8px;font:12px/1.4 ui-monospace,Menlo
 .c.hb{padding-right:22px}
 .tg{position:absolute;top:2px;right:2px;width:16px;height:16px;padding:0;line-height:13px;font-size:13px;font-weight:700;border-radius:4px;border:1px solid var(--line);background:var(--bg);color:var(--fg);cursor:pointer;z-index:3}
 .tg:hover{background:var(--grp)}
-.sm{position:absolute;top:20px;height:8px;border:1px solid var(--bd);border-radius:2px;background:color-mix(in srgb,var(--mut) 45%,var(--bg));z-index:1}
+.sm{position:absolute;top:20px;height:8px;border:1.5px solid var(--bd);border-radius:2px;background:color-mix(in srgb,var(--mut) 45%,var(--bg));z-index:1}
 .ms.sm2{width:8px;height:8px;top:20px}
 .act{position:absolute;height:4px;border-radius:2px;background:var(--act);z-index:2;box-shadow:0 0 0 1px var(--bg)}
-.ms{position:absolute;width:12px;height:12px;top:20px;transform:rotate(45deg);background:var(--ms);border:1px solid var(--bd);z-index:1}
+.ms{position:absolute;width:12px;height:12px;top:20px;transform:rotate(45deg);background:var(--ms);border:1.5px solid var(--bd);z-index:1}
 .ms.ci{border-radius:50%;transform:none}
 .ms.sq{border-radius:2px;transform:none}
 .mn{position:absolute;top:3px;transform:translateX(-50%);line-height:14px;font-weight:600;white-space:nowrap;z-index:1}
 .dt{position:absolute;top:34px;transform:translateX(-50%);font-size:11px;line-height:13px;color:var(--mut);white-space:nowrap;z-index:1}
 .dr{position:absolute;top:17px;font-size:11px;line-height:14px;color:var(--mut);white-space:nowrap;z-index:1}
+.dr b{color:var(--fg)}
 svg.ov{position:absolute;left:0;top:44px;z-index:0;pointer-events:none}
+.cur{position:absolute;top:0;bottom:0;width:0;border-left:1px dashed var(--mut);z-index:3;pointer-events:none}
+#tip{position:fixed;z-index:20;padding:2px 7px;border-radius:4px;background:var(--fg);color:var(--bg);font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;pointer-events:none;white-space:nowrap}
 .leg{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--mut);margin-top:8px}
 .leg i{display:inline-block;width:14px;height:8px;border-radius:2px;margin-right:5px;vertical-align:middle;border:1px solid var(--bd)}
 </style>
@@ -82,6 +90,17 @@ svg.ov{position:absolute;left:0;top:44px;z-index:0;pointer-events:none}
 <div id="top">
   <h1>Master Schedule Gantt</h1>
   <div id="tools">
+    <div id="conv" aria-label="변환">
+      <span class="mut">convert into</span>
+      <button id="drawio" class="ib" title="draw.io: 현재 차트를 draw.io 도형(XML)으로 클립보드에 복사하고 app.diagrams.net 을 엽니다" aria-label="draw.io로 변환">
+        <!-- draw.io 공식 로고 (app.diagrams.net/images/drawlogo.svg) -->
+        <svg viewBox="0 0 250 250" width="20" height="20" aria-hidden="true"><path fill="#1F1F1F" d="M237.5,227.9c0,5.3-4.3,9.6-9.5,9.6H22.1c-5.3,0-9.6-4.3-9.6-9.5V22.1c0-5.3,4.3-9.6,9.5-9.6h205.9c5.3,0,9.6,4.3,9.6,9.5V227.9z"/><path fill="#000" d="M237.5,227.9c0,5.3-4.3,9.6-9.5,9.6H89.6L44.8,192l27.9-45.5l82.7-102.7l82.1,84.5V227.9z"/><path fill="#FFF" d="M197.1,138.3h-23.7l-25-42.7c5.7-1.2,9.8-6.2,9.7-12V51.5c0-6.8-5.4-12.3-12.2-12.3h-41.8c-6.8,0-12.3,5.4-12.3,12.2v32.2c0,5.8,4,10.8,9.7,12l-25,42.7H52.9c-6.8,0-12.3,5.4-12.3,12.2v32.2c0,6.8,5.4,12.3,12.2,12.3h41.8c6.8,0,12.3-5.4,12.3-12.2v-32.2c0-6.8-5.4-12.3-12.2-12.3h-4.1l24.8-42.4h19.3l24.9,42.4h-4.1c-6.8,0-12.3,5.4-12.3,12.2v32.2c0,6.8,5.4,12.3,12.2,12.3h41.8c6.8,0,12.3-5.4,12.3-12.2v-32.2c0-6.8-5.4-12.3-12.2-12.3z"/></svg>
+      </button>
+      <button id="pptx" class="ib" title="PowerPoint 변환 (준비 중)" aria-label="PowerPoint로 변환 (준비 중)" disabled>
+        <!-- PowerPoint 자리 (자체 제작 아이콘, 추후 구현) -->
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="3" fill="#C43E1C"/><path fill="#FFF" d="M8 6h4.6c2.4 0 3.9 1.4 3.9 3.5S15 13 12.6 13H10.3v5H8V6zm2.3 2v3h2.1c1.1 0 1.8-.5 1.8-1.5S13.5 8 12.4 8h-2.1z"/></svg>
+      </button>
+    </div>
     <div id="theme" class="seg" role="radiogroup" aria-label="테마">
       <button data-t="system" title="시스템 테마를 따름">자동</button><button data-t="light" title="밝은 테마">밝게</button><button data-t="dark" title="어두운 테마">어둡게</button>
     </div>
@@ -108,6 +127,7 @@ svg.ov{position:absolute;left:0;top:44px;z-index:0;pointer-events:none}
   <span class="mut" id="info"></span>
 </div>
 <div id="chart" tabindex="0" aria-label="Gantt 차트 (클릭하면 단축키 사용 가능)"></div>
+<div id="tip" hidden aria-hidden="true"></div>
 <div class="leg">
   <span><i style="background:var(--done)"></i>완료</span>
   <span><i style="background:var(--late)"></i>지연</span>
@@ -121,6 +141,13 @@ const D=864e5,RH=48,HH=44,$=id=>document.getElementById(id);
 const MAXL=5,CW0=Array(MAXL).fill(70);let CW=[...CW0],NL=3;
 const CXof=()=>CW.slice(0,NL).map((_,i)=>CW.slice(0,i).reduce((a,b)=>a+b,0)),LWof=()=>CW.slice(0,NL).reduce((a,b)=>a+b,0);
 const ELL="…"; // 접힌 그룹의 하위 레벨 셀 표시
+// 열 너비 초기값: 각 레벨의 가장 긴 텍스트에 맞춤 (셀 패딩 16 + 접기 버튼 자리 20, 50~240px). 데이터를 새로 읽을 때마다 계산
+const FONT='"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif';
+function fitWidths(){const cv=document.createElement("canvas").getContext("2d");
+  for(let c=0;c<MAXL;c++){cv.font=`${c==0?700:c==1?600:400} 14px ${FONT}`;let w=0;
+    M.forEach(o=>{if(o.p[c])w=Math.max(w,cv.measureText(o.p[c]).width)});
+    CW0[c]=w?Math.min(240,Math.max(50,Math.ceil(w)+36)):70}
+  CW=[...CW0]}
 // 차트 단축키 목록. 새 단축키는 여기에 추가하면 ? 도움말에 자동으로 표시된다. [키 표시, 설명]
 const KEYS=[
   ["Alt/Option + 휠","시간축 확대/축소 (마우스 위치 기준)"],
@@ -183,6 +210,9 @@ function model(rows){
 }
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const fmd=d=>{const t=new Date(d*D);return (t.getUTCMonth()+1)+"/"+t.getUTCDate()};
+// 개략 기간: 한 달(30일) 이하는 일수 "ND", 그 이상은 0.5개월 단위로 반올림한 "N.5M" (평균 월 30.44일 기준)
+const dur=(s,e)=>{const d=e-s+1;if(d<=30)return d+"D";const m=Math.max(1,Math.round(d/30.4375*2)/2);return (m%1?m.toFixed(1):m)+"M"};
+const span=(s,e)=>`<b>${dur(s,e)}</b> (${fmd(s)} ~ ${fmd(e)})`;
 const cls=s=>/done|완료|complete/i.test(s)?"done":/delay|지연|late/i.test(s)?"late":"";
 const txt=c=>{const m=c.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);if(!m)return"#fff";let x=m[1];if(x.length==3)x=[...x].map(v=>v+v).join("");
   const v=[0,2,4].map(i=>parseInt(x.substr(i,2),16));return (.299*v[0]+.587*v[1]+.114*v[2])>160?"#14181e":"#fff"};
@@ -204,6 +234,22 @@ function check(){
   M.forEach(o=>(o.sd+" "+o.ed).split(/[,\s;]+/).filter(Boolean).forEach(d=>{if(!ids[d])w.push(`행 ${o.i+1}: 존재하지 않는 의존성 ID ${d}`)}));
   $("chk").innerHTML=w.length?`<details open><summary>정합성 경고 ${w.length}건</summary><ul>${w.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></details>`:"";
 }
+
+// 왼쪽 레벨 셀 배치: 같은 경로가 이어지는 행은 세로 병합, 하위 레벨이 비면 가로 병합.
+// HTML 렌더와 draw.io 내보내기가 같이 쓴다. 반환: {c, i, span, x, w, text, el, btn, sm, key}
+function layoutLeft(out,CX){const n=out.length,cells=[],cov=Array.from({length:NL},()=>[]);
+  for(let c=0;c<NL;c++){let i=0;
+    while(i<n){const p=P(out[i]),key=p.slice(0,c+1).join("\u0001");
+      let j=i+1;while(j<n&&P(out[j]).slice(0,c+1).join("\u0001")===key)j++;
+      if(cov[c][i]){i=j;continue}
+      let ext=0;
+      while(c+ext<NL-1&&out.slice(i,j).every(r=>!P(r)[c+ext+1]))ext++;
+      for(let q=i;q<j;q++)for(let e=1;e<=ext;e++)cov[c+e][q]=1;
+      const sm=out[i].sum&&out[i].lv===c&&j-i===1,el=p[c]===ELL;
+      // 접기 버튼: 여러 행을 묶는 셀, 또는 한 행이라도 하위 레벨 값이 있는 셀(ext==0)에 표시
+      cells.push({c,i,span:j-i,x:CX[c],w:CW.slice(c,c+ext+1).reduce((x,y)=>x+y,0),text:p[c],el,sm,
+        btn:!!(p[c]&&!el&&(sm||j-i>1||(ext===0&&c<NL-1))),key:sm?out[i].key:gk(c,p)});i=j}}
+  return cells}
 
 function render(){
   const L1=$("l1").value,showE=$("empty").checked,ppd=+$("zoom").value,root=$("chart");
@@ -230,20 +276,12 @@ function render(){
   const mn=Math.floor(Date.UTC(a.getUTCFullYear(),a.getUTCMonth(),1)/D);
   const mx=Math.floor(Date.UTC(b.getUTCFullYear(),b.getUTCMonth()+1,1)/D);
   const W=(mx-mn)*ppd,X=d=>(d-mn)*ppd,CX=CXof(),LW=LWof();
-  view={mn,mx,ppd,LW,W,today:Math.floor(Date.now()/D)};
+  view={mn,mx,ppd,LW,W,CX,out,today:Math.floor(Date.now()/D)};
   // 왼쪽: L1~L3 병합 셀
   const cell=(c,i,span,x,w,html,tip,btn="")=>`<div class="c l${c}${btn?" hb":""}" style="left:${x}px;top:${i*RH}px;width:${w}px;height:${span*RH}px" title="${esc(tip)}"><span>${html}</span>${btn}</div>`;
-  let lc="";const cov=Array.from({length:NL},()=>[]);
-  for(let c=0;c<NL;c++){let i=0;
-    while(i<n){const p=P(out[i]),key=p.slice(0,c+1).join("\u0001");
-      let j=i+1;while(j<n&&P(out[j]).slice(0,c+1).join("\u0001")===key)j++;
-      if(cov[c][i]){i=j;continue}
-      let ext=0;
-      while(c+ext<NL-1&&out.slice(i,j).every(r=>!P(r)[c+ext+1]))ext++;
-      for(let q=i;q<j;q++)for(let e=1;e<=ext;e++)cov[c+e][q]=1;
-      const sm=out[i].sum&&out[i].lv===c&&j-i===1,el=p[c]===ELL;
-      const btn=p[c]&&!el&&(sm||j-i>1)?`<button class="tg" data-k="${esc(sm?out[i].key:gk(c,p))}" title="${sm?"펼치기":"접기"}">${sm?"+":"−"}</button>`:"";
-      lc+=cell(el?"e":p[c]?c:"b",i,j-i,CX[c],CW.slice(c,c+ext+1).reduce((x,y)=>x+y,0),esc(p[c]),el?"접힘 (상위 레벨의 + 버튼으로 펼치기)":p[c],btn);i=j}}
+  let lc="";
+  layoutLeft(out,CX).forEach(k=>{const btn=k.btn?`<button class="tg" data-k="${esc(k.key)}" title="${k.sm?"펼치기":"접기"}">${k.sm?"+":"−"}</button>`:"";
+    lc+=cell(k.el?"e":k.text?k.c:"b",k.i,k.span,k.x,k.w,esc(k.text),k.el?"접힘 (상위 레벨의 + 버튼으로 펼치기)":k.text,btn)});
   const hdr=`<button class="tg" data-k="*" title="전체 접기/펼치기">⇕</button>`;
   // 열 너비 조절 핸들: 왼쪽 패널 전체 높이(헤더+본문)에 걸침
   const rzs=CX.map((x,c)=>`<span class="rz" data-c="${c}" style="left:${x+CW[c]-3}px" title="열 너비 조절 (더블클릭: 초기화)"></span>`).join("");
@@ -263,7 +301,7 @@ function render(){
     let tl="",tb="",tm="",bi=0;
     if(row.sum){let a0=null,b0=null;
       row.its.forEach(o=>[o.ms?o.d:o.s,o.ms?o.d:o.e].forEach(v=>{if(v!=null){a0=a0==null?v:Math.min(a0,v);b0=b0==null?v:Math.max(b0,v)}}));
-      if(a0!=null){tl+=`<div class="sm" style="left:${X(a0)}px;width:${Math.max(2,(b0-a0+1)*ppd)}px"></div><span class="dr" style="left:${X(b0+1)+6}px">${row.cnt}개 행 · ${fmd(a0)} ~ ${fmd(b0)}</span>`}
+      if(a0!=null){tl+=`<div class="sm" style="left:${X(a0)}px;width:${Math.max(2,(b0-a0+1)*ppd)}px"></div><span class="dr" style="left:${X(b0+1)+6}px">${row.cnt}개 행 · ${span(a0,b0)}</span>`}
       row.its.forEach(o=>{if(o.ms)tm+=`<div class="ms sm2 ${o.kind}" style="left:${X(o.d)-4}px" title="${esc(o.text)} ${fmd(o.d)}"></div>`});
       rows+=`<div class="row">${tl}${tm}</div>`;return}
     row.its.forEach(o=>{flat.push({o,i});const tip=tipOf(o);
@@ -276,7 +314,7 @@ function render(){
         const cc=!o.line&&o.color&&/^(#[0-9a-f]{3,8}|[a-z]{3,20})$/i.test(o.color)?`;background:${o.color};color:${txt(o.color)}`:"";
         const bar=`<div class="pl ${pc}${o.line?" ln":""}" style="left:${X(o.s)}px;width:${Math.max(2,(o.e-o.s+1)*ppd)}px;height:${bh}px;top:${bt}px;line-height:${o.line?bh:bh-2}px;font-size:${o.fz}px${cc}" title="${tip}">${o.line?"":esc(o.text)}</div>`;
         if(o.line)tl+=bar;
-        else tb+=bar+`<span class="dr" style="left:${X(o.s)}px;top:${bt+bh+2}px">${fmd(o.s)} ~ ${fmd(o.e)}</span>`}
+        else tb+=bar+`<span class="dr" style="left:${X(o.s)}px;top:${bt+bh+2}px">${span(o.s,o.e)}</span>`}
       else if(o.as==null)tb+=`<span class="dr" style="left:8px">${esc(o.text)} (일정 없음)</span>`;
       if(o.as!=null){const ae=o.ae??today;
         tb+=`<div class="act" style="left:${X(o.as)}px;width:${Math.max(2,(ae-o.as+1)*ppd)}px;top:${hasPl&&!o.line?bt+bh-5:38}px"></div>`}
@@ -292,7 +330,7 @@ function render(){
         const x1=ends(p),y1=p.i*RH+RH/2,x2=fx({o}),y2=i*RH+RH/2;
         ov+=`<path d="M${x1} ${y1}H${x1+8}V${y2}H${x2}" fill="none" stroke="var(--mut)" stroke-width="1.2" marker-end="url(#ar)"/>`})})});
   const svg=`<svg class="ov" shape-rendering="crispEdges" width="${W}" height="${n*RH}"><defs><marker id="ar" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L6 3L0 6z" fill="var(--mut)"/></marker></defs>${ov}</svg>`;
-  root.innerHTML=`<div id="inner"><div id="left" style="width:${LW}px"><div class="hd">${hdr}</div><div class="cs" style="height:${n*RH}px">${lc}</div>${rzs}</div><div id="right" style="width:${W}px"><div class="hd">${yr}${mo}</div>${rows}${svg}</div></div>`;
+  root.innerHTML=`<div id="inner"><div id="left" style="width:${LW}px"><div class="hd">${hdr}</div><div class="cs" style="height:${n*RH}px">${lc}</div>${rzs}</div><div id="right" style="width:${W}px"><div class="hd">${yr}${mo}</div>${rows}${svg}<div class="cur" id="cur" hidden></div></div></div>`;
 }
 
 function load(text){
@@ -300,6 +338,7 @@ function load(text){
   catch(e){$("chart").innerHTML='<p class="mut" style="padding:12px">표를 읽지 못했습니다. 첫 줄에 열 이름이 있는 탭 또는 쉼표 구분 데이터를 붙여넣어 주세요.</p>';return}
   // 실제 값이 있는 최대 깊이까지만 열을 그린다 (L4/L5가 비어 있으면 L3까지)
   NL=Math.max(1,...M.map(o=>o.p.reduce((d,v,j)=>v?j+1:d,0)));
+  fitWidths();
   const sel=$("l1"),prev=sel.value;
   sel.innerHTML='<option value="">전체</option>'+[...new Set(M.map(o=>o.l1).filter(Boolean))].map(v=>`<option>${esc(v)}</option>`).join("");
   if([...sel.options].some(x=>x.value===prev))sel.value=prev;
@@ -348,6 +387,79 @@ $("chart").addEventListener("keydown",e=>{if(e.ctrlKey||e.metaKey||e.altKey)retu
   else if(e.key==="?"){toggleHelp();e.preventDefault()}
   else if(e.key==="Escape"&&!$("help").hidden){toggleHelp(false);e.preventDefault()}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("help").hidden)toggleHelp(false)});
+
+// ---- 커서 위치의 날짜 표시 (YY-MM-DD) + 세로 안내선 ----
+const fmy=d=>{const t=new Date(d*D);return String(t.getUTCFullYear()).slice(2)+"-"+String(t.getUTCMonth()+1).padStart(2,"0")+"-"+String(t.getUTCDate()).padStart(2,"0")};
+function hideCur(){$("tip").hidden=true;const c=$("cur");if(c)c.hidden=true}
+$("chart").addEventListener("mousemove",e=>{if(!view||rz)return hideCur();
+  const ch=$("chart"),r=ch.getBoundingClientRect(),cx=e.clientX-r.left,x=cx-view.LW+ch.scrollLeft;
+  if(cx<view.LW||x<0||x>=view.W||cx>ch.clientWidth||e.clientY-r.top>ch.clientHeight)return hideCur();
+  const day=view.mn+Math.floor(x/view.ppd),cur=$("cur");
+  if(cur){cur.style.left=(day-view.mn)*view.ppd+"px";cur.hidden=false}
+  const t=$("tip");t.textContent=fmy(day);t.hidden=false;
+  t.style.left=Math.min(e.clientX+14,innerWidth-t.offsetWidth-8)+"px";t.style.top=(e.clientY+16)+"px"});
+["mouseleave","wheel","scroll"].forEach(t=>$("chart").addEventListener(t,hideCur));
+
+// ---- draw.io 내보내기: 화면에 그려진 상태(필터·접힘·확대·열 너비)를 같은 좌표로 mxGraphModel XML로 만든다 ----
+function toDrawio(){if(!view)return"";
+  const {mn,mx,ppd,LW,W,CX,out,today}=view,n=out.length,X=d=>(d-mn)*ppd,H=HH+n*RH;
+  const K={grp:["#E4E9EE","#F0F3F5","#F7F9FA","#FBFCFC","#FDFDFD"],line:"#E3E6EA",yr:"#4A5565",bd:"#2A3340",fg:"#1D2430",mut:"#6A7383",
+    b:["#2F6F73","#4F5FAE","#8A5A9C"],done:"#5B8A3C",late:"#C2412D",ms:"#D98E04",act:"#1D2430",sm:"#B9C0C9"};
+  const r2=v=>Math.round(v*100)/100;let id=2;const cells=[];
+  const rect=(x,y,w,h,v,st)=>{const i="c"+(id++);cells.push(`<mxCell id="${i}" value="${esc(v||"")}" style="${st}" vertex="1" parent="1"><mxGeometry x="${r2(x)}" y="${r2(y)}" width="${r2(w)}" height="${r2(h)}" as="geometry"/></mxCell>`);return i};
+  const line=(x1,y1,x2,y2,st)=>cells.push(`<mxCell id="c${id++}" style="endArrow=none;html=0;${st}" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="${r2(x1)}" y="${r2(y1)}" as="sourcePoint"/><mxPoint x="${r2(x2)}" y="${r2(y2)}" as="targetPoint"/></mxGeometry></mxCell>`);
+  const text=(x,y,w,h,v,st)=>rect(x,y,w,h,v,`text;html=0;strokeColor=none;fillColor=none;${st}`);
+  const box=`rounded=0;html=0;strokeColor=${K.line};fontColor=${K.fg};`;
+  // 왼쪽 레벨 셀
+  layoutLeft(out,CX).forEach(k=>rect(k.x,HH+k.i*RH,k.w,k.span*RH,k.text,box+`fillColor=${K.grp[Math.min(k.c,4)]};align=left;spacingLeft=6;verticalAlign=middle;fontStyle=${k.c==0?1:0};`+(k.el?`fontColor=${K.mut};align=center;spacingLeft=0;`:"")));
+  rect(0,0,LW,HH,"",box+"fillColor=#FFFFFF;");
+  // 시간축 헤더(연/월) + 세로 구분선
+  let y=new Date(mn*D).getUTCFullYear(),m=new Date(mn*D).getUTCMonth(),ys=null,yy=y;
+  const flush=end=>{if(ys!=null)rect(LW+X(ys),0,X(end)-X(ys),22,String(yy),box+`fillColor=#FFFFFF;align=left;spacingLeft=6;fontStyle=1;strokeColor=${K.yr};`)};
+  for(;;){const s=Math.floor(Date.UTC(y,m,1)/D);if(s>=mx)break;const e=Math.floor(Date.UTC(y,m+1,1)/D),jan=m==0||ys==null;
+    if(jan){flush(s);ys=s;yy=y}
+    rect(LW+X(s),22,(e-s)*ppd,22,String(m+1),box+`fillColor=#FFFFFF;fontColor=${K.mut};fontSize=11;`);
+    line(LW+X(s),HH,LW+X(s),H,`strokeColor=${jan?K.yr:K.line};strokeWidth=${jan?2:1};`);
+    if(++m>11){m=0;y++}}
+  flush(mx);
+  for(let i=0;i<=n;i++)line(LW,HH+i*RH,LW+W,HH+i*RH,`strokeColor=${K.line};`);
+  if(today>=mn&&today<mx)line(LW+X(today),HH,LW+X(today),H,`strokeColor=${K.late};dashed=1;`);
+  // 행 내용
+  const pos={},flat=[];
+  out.forEach((row,i)=>{const top=HH+i*RH;
+    if(row.sum){let a0=null,b0=null;
+      row.its.forEach(o=>[o.ms?o.d:o.s,o.ms?o.d:o.e].forEach(v=>{if(v!=null){a0=a0==null?v:Math.min(a0,v);b0=b0==null?v:Math.max(b0,v)}}));
+      if(a0!=null){rect(LW+X(a0),top+20,Math.max(2,(b0-a0+1)*ppd),8,"",`rounded=1;html=0;fillColor=${K.sm};strokeColor=${K.bd};`);
+        text(LW+X(b0+1)+4,top+14,200,20,`${row.cnt}개 행 · ${dur(a0,b0)} (${fmd(a0)} ~ ${fmd(b0)})`,`fontSize=10;fontColor=${K.mut};align=left;`)}
+      row.its.forEach(o=>{if(o.ms)rect(LW+X(o.d)-4,top+20,8,8,"",`${o.kind=="ci"?"ellipse":"rounded=0"};html=0;fillColor=${K.ms};strokeColor=${K.bd};`)});
+      return}
+    let bi=0;
+    row.its.forEach(o=>{
+      const bh=Math.round((o.line||24)*o.fs),bt=o.line?Math.round(26-bh/2):Math.round((RH-14-bh)/2),hasPl=!o.ms&&o.s!=null&&o.e!=null;
+      if(o.ms){const x=LW+X(o.d),sz=12,st=o.kind=="ci"?"ellipse;":o.kind=="sq"?"rounded=0;":"rhombus;";
+        const cid=rect(x-sz/2,top+20,sz,sz,"",`${st}html=0;fillColor=${K.ms};strokeColor=${K.bd};`);
+        text(x-100,top+1,200,16,o.text,`fontSize=${o.fz};fontStyle=1;align=center;fontColor=${K.fg};`);
+        text(x-50,top+33,100,14,fmd(o.d),`fontSize=9;fontColor=${K.mut};align=center;`);
+        flat.push({o,i,cid})}
+      else if(hasPl){const st=cls(o.st),fill=st?K[st]:o.line?K.b[0]:(/^#[0-9a-f]{3,8}$/i.test(o.color)?o.color:K.b[bi++%3]);
+        const cid=rect(LW+X(o.s),top+bt,Math.max(2,(o.e-o.s+1)*ppd),bh,o.line?"":o.text,`rounded=${o.line?0:1};arcSize=30;html=0;fillColor=${fill};strokeColor=${o.line?"none":K.bd};fontColor=${txt(fill)};fontStyle=1;fontSize=${o.fz};align=left;spacingLeft=4;whiteSpace=wrap;overflow=hidden;`);
+        if(!o.line)text(LW+X(o.s)-4,top+bt+bh,260,14,`${dur(o.s,o.e)} (${fmd(o.s)} ~ ${fmd(o.e)})`,`fontSize=9;fontColor=${K.mut};align=left;`);
+        flat.push({o,i,cid})}
+      if(o.as!=null){const ae=o.ae??today;rect(LW+X(o.as),top+(hasPl&&!o.line?bt+bh-5:38),Math.max(2,(ae-o.as+1)*ppd),4,"",`rounded=1;html=0;fillColor=${K.act};strokeColor=none;`)}
+    })});
+  // 의존성 화살표
+  flat.forEach(f=>{pos[f.o.id||("#"+f.o.i)]=f});
+  flat.forEach(({o,cid})=>[[o.sd,"entryX=0;entryY=0.5;"],[o.ed,"entryX=1;entryY=0.5;"]].forEach(([v,ent])=>
+    (v||"").split(/[,\s;]+/).filter(Boolean).forEach(d=>{const p=pos[d];if(!p)return;
+      cells.push(`<mxCell id="c${id++}" style="edgeStyle=orthogonalEdgeStyle;html=0;endArrow=block;endFill=1;strokeColor=${K.mut};exitX=1;exitY=0.5;${ent}" edge="1" parent="1" source="${p.cid}" target="${cid}"><mxGeometry relative="1" as="geometry"/></mxCell>`)})));
+  return `<mxGraphModel dx="0" dy="0" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="${r2(LW+W)}" pageHeight="${r2(H)}" background="#FFFFFF"><root><mxCell id="0"/><mxCell id="1" parent="0"/>${cells.join("")}</root></mxGraphModel>`;
+}
+$("drawio").onclick=()=>{const xml=toDrawio();if(!xml)return;
+  // 팝업 차단을 피하려면 window.open 이 클릭 핸들러 안에서 동기적으로 먼저 호출되어야 한다
+  const w=window.open("https://app.diagrams.net/#R"+encodeURIComponent(xml),"_blank");
+  const note=w?"draw.io 열림":"팝업이 차단됨 — 허용 후 다시 누르세요";
+  navigator.clipboard?.writeText(xml).then(()=>{$("info").textContent=`${note} · XML 클립보드 복사됨 (draw.io 캔버스에서 Ctrl+V 로도 붙여넣기 가능)`},
+    ()=>{$("info").textContent=`${note} · 클립보드 복사 실패`})};
 
 // ---- 테마: system(시스템 설정 따름) / light / dark ----
 // 우선순위: 사용자가 이 브라우저에서 고른 값(localStorage) > 변환 시 지정한 기본값(meta theme-default) > system
