@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Master Schedule Gantt</title>
+<meta name="template-version" content="0.9.0">
+<style>
+*{box-sizing:border-box}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#fbfbfa;--fg:#1d2430;--mut:#6a7383;--line:#e3e6ea;--grp:#e4e9ee;--plan:#2f6f73;--late:#c2412d;--done:#5b8a3c;--prog:#2f6f73;--none:#8a97a6;--ms:#d98e04;--act:#1d2430;--yr:#4a5565;--bd:#000;--b0:#2f6f73;--b1:#4f5fae;--b2:#8a5a9c;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14181e;--fg:#e6e9ee;--mut:#97a1b0;--line:#2a313b;--grp:#232b36;--plan:#5fb3b6;--late:#ef7a66;--done:#8fc06a;--prog:#5fb3b6;--none:#7f8b9a;--ms:#f0b429;--act:#e6e9ee;--yr:#9aa6b6;--bd:#000;--b0:#5fb3b6;--b1:#8c97e0;--b2:#c493d4;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14181e;--fg:#e6e9ee;--mut:#97a1b0;--line:#2a313b;--grp:#232b36;--plan:#5fb3b6;--late:#ef7a66;--done:#8fc06a;--prog:#5fb3b6;--none:#7f8b9a;--ms:#f0b429;--act:#e6e9ee;--yr:#9aa6b6;--bd:#000;--b0:#5fb3b6;--b1:#8c97e0;--b2:#c493d4;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;padding:16px;background:var(--bg);color:var(--fg);font:14px/1.45 "Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
+h1{font-size:20px;margin:0 0 4px}
+.mut{color:var(--mut)}
+.bar-ctl{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:12px 0}
+select,button,textarea,input[type=file]{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:5px 9px}
+button{cursor:pointer;background:var(--plan);color:var(--bg);border-color:var(--plan);font-weight:600}
+button:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px solid var(--plan);outline-offset:2px}
+details{margin:8px 0}
+summary{cursor:pointer;font-weight:600}
+#chk ul{margin:6px 0 0;padding-left:20px;font-size:13px}
+#chk summary{color:var(--late)}
+textarea{width:100%;height:150px;margin-top:8px;font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;white-space:pre}
+#chart{overflow:auto;max-height:76vh;border:1px solid var(--line);border-radius:8px}
+#inner{position:relative;display:flex}
+#left{position:sticky;left:0;z-index:6;flex:none;background:var(--bg);border-right:1px solid var(--line)}
+#right{position:relative;flex:none}
+.hd{position:sticky;top:0;z-index:4;height:44px;background:var(--bg);border-bottom:1px solid var(--line)}
+.hc{position:absolute;top:13px;font-size:12px;color:var(--mut)}
+.cs{position:relative}
+.c{position:absolute;display:flex;align-items:center;padding:0 8px;overflow:hidden;white-space:nowrap;border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--bg)}
+.c span{overflow:hidden;text-overflow:ellipsis}
+.c.l0{background:var(--grp);font-weight:700}
+.c.l1{background:color-mix(in srgb,var(--grp) 60%,var(--bg));font-weight:600}
+.c.l2{background:color-mix(in srgb,var(--grp) 30%,var(--bg))}
+.yr{position:absolute;top:0;height:22px;padding:2px 8px;border-left:2px solid var(--yr);border-bottom:1px solid var(--line);font-size:13px;font-weight:700;overflow:hidden;white-space:nowrap}
+.mo{position:absolute;top:22px;height:22px;padding:2px 0;border-left:1px solid var(--line);font-size:12px;color:var(--mut);text-align:center;overflow:hidden}
+.mo.jan{border-left:2px solid var(--yr)}
+.row{position:relative;height:48px;border-bottom:1px solid var(--line)}
+.pl{position:absolute;border-radius:3px;border:1px solid var(--bd);background:var(--b0);z-index:1;color:var(--bg);font-weight:600;padding:0 6px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.pl.ln{border:0;padding:0}
+.pl.c1{background:var(--b1)}.pl.c2{background:var(--b2)}.pl.done{background:var(--done)}.pl.late{background:var(--late)}
+.c.hb{padding-right:22px}
+.tg{position:absolute;top:2px;right:2px;width:16px;height:16px;padding:0;line-height:13px;font-size:13px;font-weight:700;border-radius:4px;border:1px solid var(--line);background:var(--bg);color:var(--fg);cursor:pointer;z-index:2}
+.tg:hover{background:var(--grp)}
+.sm{position:absolute;top:20px;height:8px;border:1px solid var(--bd);border-radius:2px;background:color-mix(in srgb,var(--mut) 45%,var(--bg));z-index:1}
+.ms.sm2{width:8px;height:8px;top:20px}
+.act{position:absolute;height:4px;border-radius:2px;background:var(--act);z-index:2;box-shadow:0 0 0 1px var(--bg)}
+.ms{position:absolute;width:12px;height:12px;top:20px;transform:rotate(45deg);background:var(--ms);border:1px solid var(--bd);z-index:1}
+.ms.ci{border-radius:50%;transform:none}
+.ms.sq{border-radius:2px;transform:none}
+.mn{position:absolute;top:3px;transform:translateX(-50%);line-height:14px;font-weight:600;white-space:nowrap;z-index:1}
+.dt{position:absolute;top:34px;transform:translateX(-50%);font-size:11px;line-height:13px;color:var(--mut);white-space:nowrap;z-index:1}
+.dr{position:absolute;top:17px;font-size:11px;line-height:14px;color:var(--mut);white-space:nowrap;z-index:1}
+svg.ov{position:absolute;left:0;top:44px;z-index:0;pointer-events:none}
+.leg{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--mut);margin-top:8px}
+.leg i{display:inline-block;width:14px;height:8px;border-radius:2px;margin-right:5px;vertical-align:middle;border:1px solid var(--bd)}
+</style>
+</head>
+<body>
+<h1>Master Schedule Gantt</h1>
+<div class="mut">Notion 표를 복사해 붙여넣거나 CSV 파일을 열면 Gantt 차트로 변환합니다.</div>
+
+<details>
+<summary>데이터 입력</summary>
+<div class="bar-ctl">
+  <input type="file" id="file" accept=".csv,.tsv,.txt">
+  <button id="go">Gantt 그리기</button>
+</div>
+<textarea id="src" spellcheck="false" aria-label="표 데이터"></textarea>
+<div class="mut">열 이름: ID, L1, L2, L3, Name, Start Date, End Date, Shape, Status, 착수일, 완료일, Font Size, Figure Size, Color(선택), Start Dependency, End Dependency (순서 무관). Shape: &lt;&gt; 마름모, ( ) 원, [ ] 네모</div>
+</details>
+
+<div class="bar-ctl">
+  <label>L1 <select id="l1"></select></label>
+  <label>확대 <input type="range" id="zoom" min="1" max="12" value="3"></label>
+  <label><input type="checkbox" id="empty"> 일정 없는 행 표시</label>
+  <span class="mut" id="info"></span>
+</div>
+<div id="chk"></div>
+<div id="chart"></div>
+<div class="leg">
+  <span><i style="background:var(--b0);width:9px"></i><i style="background:var(--b1);width:9px"></i><i style="background:var(--b2);width:9px"></i>계획(막대 안: Name, 색 교차)</span>
+  <span><i style="background:var(--done)"></i>완료</span>
+  <span><i style="background:var(--late)"></i>지연</span>
+  <span><i style="background:var(--ms);transform:rotate(45deg);width:9px;height:9px"></i>&lt;&gt; 마일스톤</span>
+  <span><i style="background:var(--ms);border-radius:50%;width:10px;height:10px"></i>( ) 마일스톤</span>
+  <span><i style="background:var(--ms);width:10px;height:10px"></i>[ ] 마일스톤</span>
+  <span><i style="background:var(--act);height:4px"></i>실적(착수일~완료일)</span>
+</div>
+
+<script id="data" type="text/plain"></script>
+<script>
+const D=864e5,RH=48,HH=44,$=id=>document.getElementById(id);
+const CW=[70,70,70],CX=[0,70,140],LW=210;
+const r=(a,b,c,n,s,e,sh,fz)=>["",a,b,c,n,s,e,sh||"","","","","","",fz||"","","",""];
+const SAMPLE=[["ID","L1","L2","L3","Name","Start Date","End Date","Shape","Description","Alias","Status","착수일","완료일","Font Size","Figure Size","Start Dependency","End Dependency"],
+r("HKMC","JX2","Dev","-","2027-01-15","2027-10-31","",10),r("HKMC","JX2","Dev","PROTO","","2027-01-15","()",10),
+r("HKMC","JX2","Dev","M/Car","","2027-09-30","()"),r("HKMC","JX2","Dev","P1","","2028-01-15","()"),r("HKMC","JX2","Dev","P2","","2028-04-15","()"),
+r("HKMC","JX2","V&V","PROTO V&V","2027-05-15","2027-10-31"),
+r("HKMC","LX3 PE","Dev","PROTO","","2027-02-15","()"),r("HKMC","LX3 PE","Dev","=","2027-02-15","2027-07-30"),
+r("Mobis","CCPLEX","BSP","","2026-11-11","2026-11-25"),r("Mobis","CCPLEX","VAF","","2026-10-15","2026-12-31"),r("Mobis","CCPLEX","RoV","","2026-12-15","2027-03-02"),
+r("Mobis","FSI","BSW","","2026-11-11","2026-11-31"),r("Mobis","FSI","USS","","2026-11-11","2026-11-25"),r("Mobis","FSI","비기능","","2026-12-01","2026-12-31"),
+r("Mobis","SMCU","BSW","","2026-11-11","2026-11-25"),r("Mobis","SMCU","비기능","","2026-11-26","2026-12-15"),
+r("NVIDIA","","","No NDAS","","2027-05-15","<>"),r("NVIDIA","","","L2","","2027-06-30","<>"),
+r("NVIDIA","","","L2+","","2027-07-30","()"),r("NVIDIA","","","L2++","","2027-08-30","[]"),
+r("NVIDIA","Dev","","2) Feature Complete","2027-05-15","2027-09-30"),r("NVIDIA","Dev","","3) Perf. Optimization","2027-10-01","2027-11-15"),
+r("NVIDIA","Dev","","4) Tuning & Bug-fix","2027-11-15","2028-04-01")];
+let M=[];const collapsed=new Set(),gk=(c,p)=>c+"›"+p.slice(0,c+1).join("›");
+
+function parse(t){
+  t=t.replace(/\r/g,"");const d=t.includes("\t")?"\t":",";
+  const rows=[];let row=[],f="",q=false;
+  for(let i=0;i<t.length;i++){const c=t[i];
+    if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}
+    else if(c=='"'&&f==="")q=true;
+    else if(c==d){row.push(f);f=""}
+    else if(c=="\n"){row.push(f);rows.push(row);row=[];f=""}
+    else f+=c}
+  row.push(f);rows.push(row);
+  return rows.filter(x=>x.some(v=>v.trim()));
+}
+const k=s=>(s||"").toLowerCase().replace(/[\s_]/g,"");
+function pd(s){s=(s||"").trim();if(!s)return null;
+  const m=s.match(/(\d{4})[-./](\d{1,2})[-./](\d{1,2})/);
+  if(m){const y=+m[1],mo=+m[2]-1,last=new Date(Date.UTC(y,mo+1,0)).getUTCDate();
+    return Math.floor(Date.UTC(y,mo,Math.min(+m[3],last))/D)} // 없는 날짜는 가장 가까운 전날(월말)로 보정
+  const t=Date.parse(s+" UTC");return isNaN(t)?null:Math.floor(t/D)}
+const okd=s=>{const m=(s||"").match(/(\d{4})[-./](\d{1,2})[-./](\d{1,2})/);if(!m)return true;
+  const t=new Date(Date.UTC(+m[1],m[2]-1,+m[3]));return t.getUTCMonth()==m[2]-1&&t.getUTCDate()==+m[3]};
+function model(rows){
+  const H=rows[0].map(k);
+  const g=(r,n)=>{const i=H.indexOf(n);return i<0?"":(r[i]||"").trim()};
+  return rows.slice(1).map((r,i)=>{
+    const o={i,id:g(r,"id"),l1:g(r,"l1"),l2:g(r,"l2"),l3:g(r,"l3"),name:g(r,"name"),alias:g(r,"alias"),desc:g(r,"description"),
+      rs:g(r,"startdate"),re:g(r,"enddate"),s:pd(g(r,"startdate")),e:pd(g(r,"enddate")),as:pd(g(r,"착수일")),ae:pd(g(r,"완료일")),
+      st:g(r,"status"),fz:Math.min(20,Math.max(8,parseFloat(g(r,"fontsize"))||12)),fs:Math.min(2,Math.max(.5,parseFloat(g(r,"figuresize"))||1)),
+      sd:g(r,"startdependency"),ed:g(r,"enddependency")};
+    const sh=g(r,"shape").replace(/[\\\s]/g,"");o.sh=sh;
+    o.kind=/\(\)|○/.test(sh)?"ci":/\[\]|□/.test(sh)?"sq":"";
+    o.ms=(o.s==null)!==(o.e==null)||(o.s!=null&&o.s===o.e);
+    o.d=o.ms?(o.s??o.e):null;
+    o.text=o.name||o.l3||o.l2||o.l1;
+    o.color=g(r,"color")||g(r,"색상")||g(r,"색");
+    o.line=/^[-–—]$/.test(o.name)?6:/^[=＝]$/.test(o.name)?14:0;
+    return o});
+}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmd=d=>{const t=new Date(d*D);return (t.getUTCMonth()+1)+"/"+t.getUTCDate()};
+const cls=s=>/done|완료|complete/i.test(s)?"done":/delay|지연|late/i.test(s)?"late":"";
+const txt=c=>{const m=c.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);if(!m)return"#fff";let x=m[1];if(x.length==3)x=[...x].map(v=>v+v).join("");
+  const v=[0,2,4].map(i=>parseInt(x.substr(i,2),16));return (.299*v[0]+.587*v[1]+.114*v[2])>160?"#14181e":"#fff"};
+const P=o=>[o.l1,o.l2,o.l3];
+
+function check(){
+  const w=[],ids={},nm=o=>`행 ${o.i+1} (${[o.l1,o.l2,o.l3,o.name].filter(Boolean).join("/")})`;
+  M.forEach(o=>{
+    if(o.id){if(ids[o.id])w.push("ID 중복: "+o.id);ids[o.id]=1}
+    [["Start Date",o.rs],["End Date",o.re]].forEach(([k,v])=>{if(!okd(v))w.push(`${nm(o)}: ${k} ${v.trim()}는 존재하지 않는 날짜 → ${new Date(pd(v)*D).toISOString().slice(0,10)}로 보정해서 그림`)});
+    if(o.s!=null&&o.e!=null&&o.s>o.e)w.push(nm(o)+": Start Date가 End Date보다 늦음");
+    const sh=/<>|\(\)|\[\]/.test(o.sh),one=(o.s==null)!==(o.e==null);
+    if(one&&!sh)w.push(nm(o)+": 날짜가 하나뿐인데 Shape가 비어 있음");
+    if(sh&&o.s!=null&&o.e!=null&&o.s!==o.e)w.push(nm(o)+": Shape가 있는데 기간(막대) 날짜가 입력됨");
+    if(o.ae!=null&&o.as==null)w.push(nm(o)+": 완료일만 있고 착수일 없음");
+    if(!o.name&&!o.l3)w.push(nm(o)+": Name과 L3가 모두 없음");
+    if(!o.l2&&o.l3)w.push(nm(o)+": L2가 비었는데 L3가 있음");
+  });
+  M.forEach(o=>(o.sd+" "+o.ed).split(/[,\s;]+/).filter(Boolean).forEach(d=>{if(!ids[d])w.push(`행 ${o.i+1}: 존재하지 않는 의존성 ID ${d}`)}));
+  $("chk").innerHTML=w.length?`<details open><summary>정합성 경고 ${w.length}건</summary><ul>${w.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></details>`:"";
+}
+
+function render(){
+  const L1=$("l1").value,showE=$("empty").checked,ppd=+$("zoom").value,root=$("chart");
+  const sel=M.filter(o=>(!L1||o.l1===L1)&&(showE||[o.s,o.e,o.as,o.ae].some(v=>v!=null)));
+  // 같은 L1~L3 경로의 항목(막대·마일스톤)은 모두 하나의 lane(row)에 모은다
+  const lanes0=[],lane={};
+  sel.forEach(o=>{const key=P(o).join("\u0001");
+    if(lane[key])lane[key].its.push(o);
+    else{lane[key]={i:o.i,l1:o.l1,l2:o.l2,l3:o.l3,its:[o]};lanes0.push(lane[key])}});
+  // 접힌 그룹은 요약 행 하나로 대체 (가장 바깥쪽 접힌 레벨 기준)
+  const out=[],sums={};
+  lanes0.forEach(l=>{const p=P(l);let g=null;
+    for(let c=0;c<3;c++){if(p[c]&&collapsed.has(gk(c,p))){g=c;break}}
+    if(g==null){out.push(l);return}
+    const key=gk(g,p);
+    if(sums[key]){sums[key].its.push(...l.its);sums[key].cnt++}
+    else{sums[key]={i:l.i,sum:true,key,lv:g,cnt:1,its:[...l.its],l1:l.l1,l2:g>=1?l.l2:"",l3:g>=2?l.l3:""};out.push(sums[key])}});
+  const all=[];sel.forEach(o=>[o.s,o.e,o.as,o.ae].forEach(v=>v!=null&&all.push(v)));
+  $("info").textContent=out.length+"개 행";
+  if(!all.length){root.innerHTML='<p class="mut" style="padding:12px">날짜가 있는 행이 없습니다. Start Date / End Date 열을 확인하세요.</p>';return}
+  const today=Math.floor(Date.now()/D),n=out.length;
+  const a=new Date(Math.min(...all)*D),b=new Date(Math.max(...all)*D);
+  const mn=Math.floor(Date.UTC(a.getUTCFullYear(),a.getUTCMonth(),1)/D);
+  const mx=Math.floor(Date.UTC(b.getUTCFullYear(),b.getUTCMonth()+1,1)/D);
+  const W=(mx-mn)*ppd,X=d=>(d-mn)*ppd;
+  // 왼쪽: L1~L3 병합 셀
+  const cell=(c,i,span,x,w,html,tip,btn="")=>`<div class="c l${c}${btn?" hb":""}" style="left:${x}px;top:${i*RH}px;width:${w}px;height:${span*RH}px" title="${esc(tip)}"><span>${html}</span>${btn}</div>`;
+  let lc="";const cov=[[],[],[]];
+  for(let c=0;c<3;c++){let i=0;
+    while(i<n){const p=P(out[i]),key=p.slice(0,c+1).join("\u0001");
+      let j=i+1;while(j<n&&P(out[j]).slice(0,c+1).join("\u0001")===key)j++;
+      if(cov[c][i]){i=j;continue}
+      let ext=0;
+      while(c+ext<2&&out.slice(i,j).every(r=>!P(r)[c+ext+1]))ext++;
+      for(let q=i;q<j;q++)for(let e=1;e<=ext;e++)cov[c+e][q]=1;
+      const sm=out[i].sum&&out[i].lv===c&&j-i===1;
+      const btn=p[c]&&(sm||j-i>1)?`<button class="tg" data-k="${esc(sm?out[i].key:gk(c,p))}" title="${sm?"펼치기":"접기"}">${sm?"+":"−"}</button>`:"";
+      lc+=cell(p[c]?c:"b",i,j-i,CX[c],CW.slice(c,c+ext+1).reduce((x,y)=>x+y,0),esc(p[c]),p[c],btn);i=j}}
+  const hdr=["L1","L2","L3"].map((t,c)=>`<span class="hc" style="left:${CX[c]+8}px">${t}</span>`).join("")+`<button class="tg" data-k="*" title="전체 접기/펼치기">⇕</button>`;
+  // 오른쪽: 월 헤더 + 행
+  let mo="",yr="",lines="",y=a.getUTCFullYear(),m=a.getUTCMonth(),ys=null,yy=y;
+  const flush=end=>{if(ys!=null)yr+=`<div class="yr" style="left:${X(ys)}px;width:${X(end)-X(ys)}px">${yy}</div>`};
+  for(;;){const s=Math.floor(Date.UTC(y,m,1)/D);if(s>=mx)break;
+    const e=Math.floor(Date.UTC(y,m+1,1)/D),jan=m==0||ys==null;
+    if(jan){flush(s);ys=s;yy=y}
+    mo+=`<div class="mo${jan?" jan":""}" style="left:${X(s)}px;width:${(e-s)*ppd}px">${m+1}</div>`;
+    lines+=jan?`<line x1="${X(s)+1}" x2="${X(s)+1}" y1="0" y2="${n*RH}" stroke="var(--yr)" stroke-width="2"/>`:`<line x1="${X(s)+.5}" x2="${X(s)+.5}" y1="0" y2="${n*RH}" stroke="var(--line)"/>`;
+    if(++m>11){m=0;y++}}
+  flush(mx);
+  let rows="";const flat=[];
+  const tipOf=o=>esc([o.id,o.text,o.alias,o.desc,o.st].filter(Boolean).join(" | "));
+  out.forEach((row,i)=>{
+    let tl="",tb="",tm="",bi=0;
+    if(row.sum){let a0=null,b0=null;
+      row.its.forEach(o=>[o.ms?o.d:o.s,o.ms?o.d:o.e].forEach(v=>{if(v!=null){a0=a0==null?v:Math.min(a0,v);b0=b0==null?v:Math.max(b0,v)}}));
+      if(a0!=null){tl+=`<div class="sm" style="left:${X(a0)}px;width:${Math.max(2,(b0-a0+1)*ppd)}px"></div><span class="dr" style="left:${X(b0+1)+6}px">${row.cnt}개 행 · ${fmd(a0)} ~ ${fmd(b0)}</span>`}
+      row.its.forEach(o=>{if(o.ms)tm+=`<div class="ms sm2 ${o.kind}" style="left:${X(o.d)-4}px" title="${esc(o.text)} ${fmd(o.d)}"></div>`});
+      rows+=`<div class="row">${tl}${tm}</div>`;return}
+    row.its.forEach(o=>{flat.push({o,i});const tip=tipOf(o);
+      const bh=Math.round((o.line||24)*o.fs),bt=o.line?Math.round(26-bh/2):Math.round((RH-14-bh)/2);
+      const hasPl=!o.ms&&o.s!=null&&o.e!=null;
+      if(o.ms){const x=X(o.d);
+        tm+=`<span class="mn" style="left:${x}px;font-size:${o.fz}px" title="${tip}">${esc(o.text)}</span><div class="ms ${o.kind}" style="left:${x-6}px" title="${tip}"></div><span class="dt" style="left:${x}px">${fmd(o.d)}</span>`}
+      else if(hasPl){
+        const st=cls(o.st),pc=st||(o.line?"":"c"+(bi++%3));
+        const cc=!o.line&&o.color&&/^(#[0-9a-f]{3,8}|[a-z]{3,20})$/i.test(o.color)?`;background:${o.color};color:${txt(o.color)}`:"";
+        const bar=`<div class="pl ${pc}${o.line?" ln":""}" style="left:${X(o.s)}px;width:${Math.max(2,(o.e-o.s+1)*ppd)}px;height:${bh}px;top:${bt}px;line-height:${o.line?bh:bh-2}px;font-size:${o.fz}px${cc}" title="${tip}">${o.line?"":esc(o.text)}</div>`;
+        if(o.line)tl+=bar;
+        else tb+=bar+`<span class="dr" style="left:${X(o.s)}px;top:${bt+bh+2}px">${fmd(o.s)} ~ ${fmd(o.e)}</span>`}
+      else if(o.as==null)tb+=`<span class="dr" style="left:8px">${esc(o.text)} (일정 없음)</span>`;
+      if(o.as!=null){const ae=o.ae??today;
+        tb+=`<div class="act" style="left:${X(o.as)}px;width:${Math.max(2,(ae-o.as+1)*ppd)}px;top:${hasPl&&!o.line?bt+bh-5:38}px"></div>`}
+    });
+    rows+=`<div class="row">${tl}${tb}${tm}</div>`});
+  let ov=lines;
+  if(today>=mn&&today<mx)ov+=`<line x1="${X(today)}" x2="${X(today)}" y1="0" y2="${n*RH}" stroke="var(--late)" stroke-dasharray="4 3"/>`;
+  const pos={};flat.forEach(f=>{pos[f.o.id||("#"+f.o.i)]=f});
+  const ends=p=>p.o.ms?X(p.o.d):X(p.o.e+1),begs=p=>p.o.ms?X(p.o.d):X(p.o.s);
+  flat.forEach(({o,i})=>{if(o.s==null&&o.e==null)return;
+    [[o.sd,begs],[o.ed,ends]].forEach(([v,fx])=>{
+      (v||"").split(/[,\s;]+/).filter(Boolean).forEach(id=>{const p=pos[id];if(!p||(p.o.s==null&&p.o.e==null))return;
+        const x1=ends(p),y1=p.i*RH+RH/2,x2=fx({o}),y2=i*RH+RH/2;
+        ov+=`<path d="M${x1} ${y1}H${x1+8}V${y2}H${x2}" fill="none" stroke="var(--mut)" stroke-width="1.2" marker-end="url(#ar)"/>`})})});
+  const svg=`<svg class="ov" shape-rendering="crispEdges" width="${W}" height="${n*RH}"><defs><marker id="ar" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L6 3L0 6z" fill="var(--mut)"/></marker></defs>${ov}</svg>`;
+  root.innerHTML=`<div id="inner"><div id="left" style="width:${LW}px"><div class="hd">${hdr}</div><div class="cs" style="height:${n*RH}px">${lc}</div></div><div id="right" style="width:${W}px"><div class="hd">${yr}${mo}</div>${rows}${svg}</div></div>`;
+}
+
+function load(text){
+  try{const rows=parse(text);if(rows.length<2)throw 0;M=model(rows)}
+  catch(e){$("chart").innerHTML='<p class="mut" style="padding:12px">표를 읽지 못했습니다. 첫 줄에 열 이름이 있는 탭 또는 쉼표 구분 데이터를 붙여넣어 주세요.</p>';return}
+  const sel=$("l1"),prev=sel.value;
+  sel.innerHTML='<option value="">전체</option>'+[...new Set(M.map(o=>o.l1).filter(Boolean))].map(v=>`<option>${esc(v)}</option>`).join("");
+  if([...sel.options].some(x=>x.value===prev))sel.value=prev;
+  collapsed.clear();check();render();
+}
+const emb=($("data")?.textContent||"").trim();
+$("src").value=emb||SAMPLE.map(r=>r.join("\t")).join("\n");
+$("go").onclick=()=>load($("src").value);
+$("file").onchange=e=>{const f=e.target.files[0];if(!f)return;const fr=new FileReader();fr.onload=()=>{$("src").value=fr.result;load(fr.result)};fr.readAsText(f)};
+$("chart").addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("button.tg");if(!b)return;
+  const k=b.dataset.k;
+  if(k==="*"){const ks=[...new Set(M.filter(o=>o.l1).map(o=>gk(0,[o.l1])))],all=ks.every(x=>collapsed.has(x));
+    ks.forEach(x=>all?collapsed.delete(x):collapsed.add(x))}
+  else collapsed.has(k)?collapsed.delete(k):collapsed.add(k);
+  render()});
+["l1","zoom","empty"].forEach(id=>$(id).addEventListener("input",render));
+load($("src").value);
+</script>
+</body>
+</html>
