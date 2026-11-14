@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Master Schedule Gantt</title>
-<meta name="template-version" content="0.15.0">
+<meta name="template-version" content="0.16.1">
 <meta name="theme-default" content="system">
 <style>
 *{box-sizing:border-box}
@@ -21,7 +21,8 @@ select,button,textarea,input[type=file]{font:inherit;color:var(--fg);background:
 button{cursor:pointer;background:var(--plan);color:var(--bg);border-color:var(--plan);font-weight:600}
 button:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px solid var(--plan);outline-offset:2px}
 details{margin:8px 0}
-summary{cursor:pointer;font-weight:600}
+/* summary 는 기본이 가로 전체를 차지해 멀리서도 눌리므로, 글자 폭만큼만 클릭되도록 줄인다 */
+summary{cursor:pointer;font-weight:600;width:fit-content;max-width:100%;padding:2px 6px 2px 0}
 #chk ul{margin:6px 0 0;padding-left:20px;font-size:13px}
 #chk summary{color:var(--late)}
 textarea{width:100%;height:150px;margin-top:8px;font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;white-space:pre}
@@ -70,11 +71,15 @@ textarea{width:100%;height:150px;margin-top:8px;font:12px/1.4 ui-monospace,Menlo
 .tg{position:absolute;top:2px;right:2px;width:16px;height:16px;padding:0;line-height:13px;font-size:13px;font-weight:700;border-radius:4px;border:1px solid var(--line);background:var(--bg);color:var(--fg);cursor:pointer;z-index:3}
 .tg:hover{background:var(--grp)}
 .sm{position:absolute;top:20px;height:8px;border:1.5px solid var(--bd);border-radius:2px;background:color-mix(in srgb,var(--mut) 45%,var(--bg));z-index:1}
-.ms.sm2{width:8px;height:8px;top:20px}
 .act{position:absolute;height:4px;border-radius:2px;background:var(--act);z-index:2;box-shadow:0 0 0 1px var(--bg)}
 .ms{position:absolute;width:12px;height:12px;top:20px;transform:rotate(45deg);background:var(--ms);border:1.5px solid var(--bd);z-index:1}
+/* 마름모는 12px 정사각형을 45° 회전(대각선 ≈17px). 원·네모는 시각적 균형을 위해 18px, 중심선(26px)은 동일 */
 .ms.ci{border-radius:50%;transform:none}
 .ms.sq{border-radius:2px;transform:none}
+.ms.tri{transform:none;background:none;border:0;overflow:visible}
+.ms.tri polygon{fill:var(--ms);stroke:var(--bd);stroke-width:1.5;stroke-linejoin:round}
+.ms.sm2{width:8px;height:8px;top:20px}
+.ms.tri.sm2{width:8px;height:8px}
 .mn{position:absolute;top:3px;transform:translateX(-50%);line-height:14px;font-weight:600;white-space:nowrap;z-index:1}
 .dt{position:absolute;top:34px;transform:translateX(-50%);font-size:11px;line-height:13px;color:var(--mut);white-space:nowrap;z-index:1}
 .dr{position:absolute;top:17px;font-size:11px;line-height:14px;color:var(--mut);white-space:nowrap;z-index:1}
@@ -116,7 +121,7 @@ svg.ov{position:absolute;left:0;top:44px;z-index:0;pointer-events:none}
   <button id="go">Gantt 그리기</button>
 </div>
 <textarea id="src" spellcheck="false" aria-label="표 데이터"></textarea>
-<div class="mut">열 이름: ID, L1~L5(값이 있는 깊이까지만 표시), Name, Start Date, End Date, Shape, Status, 착수일, 완료일, Font Size, Figure Size, Color(선택), Start Dependency, End Dependency (순서 무관). Shape: &lt;&gt; 마름모, ( ) 원, [ ] 네모</div>
+<div class="mut">열 이름: ID, L1~L5(값이 있는 깊이까지만 표시), Name, Start Date, End Date, Shape, Status, 착수일, 완료일, Font Size, Figure Size, Color(선택), Start Dependency, End Dependency (순서 무관). Shape: &lt;&gt; 마름모, ( ) 원, [ ] 네모, ^ 위쪽 삼각형, v 아래쪽 삼각형</div>
 </details>
 
 <div id="chk"></div>
@@ -200,7 +205,7 @@ function model(rows){
       st:g(r,"status"),fz:Math.min(20,Math.max(8,parseFloat(g(r,"fontsize"))||12)),fs:Math.min(2,Math.max(.5,parseFloat(g(r,"figuresize"))||1)),
       sd:g(r,"startdependency"),ed:g(r,"enddependency")};
     const sh=g(r,"shape").replace(/[\\\s]/g,"");o.sh=sh;
-    o.kind=/\(\)|○/.test(sh)?"ci":/\[\]|□/.test(sh)?"sq":"";
+    o.kind=/\(\)|○/.test(sh)?"ci":/\[\]|□/.test(sh)?"sq":/\^|▲/.test(sh)?"up":/v|▼/i.test(sh)?"dn":"";
     o.ms=(o.s==null)!==(o.e==null)||(o.s!=null&&o.s===o.e);
     o.d=o.ms?(o.s??o.e):null;
     o.text=o.name||[...p].reverse().find(Boolean)||"";
@@ -217,6 +222,19 @@ const cls=s=>/done|완료|complete/i.test(s)?"done":/delay|지연|late/i.test(s)
 const txt=c=>{const m=c.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);if(!m)return"#fff";let x=m[1];if(x.length==3)x=[...x].map(v=>v+v).join("");
   const v=[0,2,4].map(i=>parseInt(x.substr(i,2),16));return (.299*v[0]+.587*v[1]+.114*v[2])>160?"#14181e":"#fff"};
 const P=o=>o.p;
+// 마일스톤 도형 크기: 원·네모·삼각형은 세로(높이) 기본 17px, 마름모는 대각선 17px(회전 전 한 변 12px).
+// Figure Size 열에 값이 있을 때만 배율(o.fs, 0.5~2)이 적용되고, 없으면 fs=1 이라 기본 크기 그대로다.
+const MS_BASE=17,MS_C=26; // MS_C: 행 안에서 도형 중심선(y)
+const msSize=o=>{const s=Math.round(MS_BASE*o.fs);return {s,d:Math.round(s/Math.SQRT2)}}; // s: 높이/대각선, d: 마름모 한 변
+// cx는 도형 중심 x. 접힌 요약(sm2)은 8px 고정
+const msEl=(o,cx,extra,tip)=>{const t=o.kind==="up"||o.kind==="dn",ttl=tip?` title="${tip}"`:"";
+  if(extra.includes("sm2"))return t?`<svg class="ms tri sm2" style="left:${cx-4}px" viewBox="0 0 20 18"${ttl}><polygon points="${o.kind==="up"?"10,1 19,17 1,17":"10,17 19,1 1,1"}"/></svg>`
+    :`<div class="ms sm2 ${o.kind}" style="left:${cx-4}px"${ttl}></div>`;
+  const {s,d}=msSize(o);
+  if(t){const w=Math.round(s*1.12),pts=o.kind==="up"?`${w/2},1 ${w-1},${s-1} 1,${s-1}`:`${w/2},${s-1} ${w-1},1 1,1`;
+    return `<svg class="ms tri ${extra}" style="left:${cx-w/2}px;top:${MS_C-s/2}px;width:${w}px;height:${s}px" viewBox="0 0 ${w} ${s}"${ttl}><polygon points="${pts}"/></svg>`}
+  const q=o.kind?s:d;
+  return `<div class="ms ${extra} ${o.kind}" style="left:${cx-q/2}px;top:${MS_C-q/2}px;width:${q}px;height:${q}px"${ttl}></div>`};
 
 function check(){
   const w=[],ids={},nm=o=>`행 ${o.i+1} (${[...o.p.slice(0,NL),o.name].filter(Boolean).join("/")})`;
@@ -224,7 +242,7 @@ function check(){
     if(o.id){if(ids[o.id])w.push("ID 중복: "+o.id);ids[o.id]=1}
     [["Start Date",o.rs],["End Date",o.re]].forEach(([k,v])=>{if(!okd(v))w.push(`${nm(o)}: ${k} ${v.trim()}는 존재하지 않는 날짜 → ${new Date(pd(v)*D).toISOString().slice(0,10)}로 보정해서 그림`)});
     if(o.s!=null&&o.e!=null&&o.s>o.e)w.push(nm(o)+": Start Date가 End Date보다 늦음");
-    const sh=/<>|\(\)|\[\]/.test(o.sh),one=(o.s==null)!==(o.e==null);
+    const sh=/<>|\(\)|\[\]|\^|▲|v|▼/i.test(o.sh),one=(o.s==null)!==(o.e==null);
     if(one&&!sh)w.push(nm(o)+": 날짜가 하나뿐인데 Shape가 비어 있음");
     if(sh&&o.s!=null&&o.e!=null&&o.s!==o.e)w.push(nm(o)+": Shape가 있는데 기간(막대) 날짜가 입력됨");
     if(o.ae!=null&&o.as==null)w.push(nm(o)+": 완료일만 있고 착수일 없음");
@@ -302,13 +320,13 @@ function render(){
     if(row.sum){let a0=null,b0=null;
       row.its.forEach(o=>[o.ms?o.d:o.s,o.ms?o.d:o.e].forEach(v=>{if(v!=null){a0=a0==null?v:Math.min(a0,v);b0=b0==null?v:Math.max(b0,v)}}));
       if(a0!=null){tl+=`<div class="sm" style="left:${X(a0)}px;width:${Math.max(2,(b0-a0+1)*ppd)}px"></div><span class="dr" style="left:${X(b0+1)+6}px">${row.cnt}개 행 · ${span(a0,b0)}</span>`}
-      row.its.forEach(o=>{if(o.ms)tm+=`<div class="ms sm2 ${o.kind}" style="left:${X(o.d)-4}px" title="${esc(o.text)} ${fmd(o.d)}"></div>`});
+      row.its.forEach(o=>{if(o.ms)tm+=msEl(o,X(o.d),"sm2",`${esc(o.text)} ${fmd(o.d)}`)});
       rows+=`<div class="row">${tl}${tm}</div>`;return}
     row.its.forEach(o=>{flat.push({o,i});const tip=tipOf(o);
       const bh=Math.round((o.line||24)*o.fs),bt=o.line?Math.round(26-bh/2):Math.round((RH-14-bh)/2);
       const hasPl=!o.ms&&o.s!=null&&o.e!=null;
       if(o.ms){const x=X(o.d);
-        tm+=`<span class="mn" style="left:${x}px;font-size:${o.fz}px" title="${tip}">${esc(o.text)}</span><div class="ms ${o.kind}" style="left:${x-6}px" title="${tip}"></div><span class="dt" style="left:${x}px">${fmd(o.d)}</span>`}
+        tm+=`<span class="mn" style="left:${x}px;font-size:${o.fz}px" title="${tip}">${esc(o.text)}</span>${msEl(o,x,"",tip)}<span class="dt" style="left:${x}px">${fmd(o.d)}</span>`}
       else if(hasPl){
         const st=cls(o.st),pc=st||(o.line?"":"c"+(bi++%3));
         const cc=!o.line&&o.color&&/^(#[0-9a-f]{3,8}|[a-z]{3,20})$/i.test(o.color)?`;background:${o.color};color:${txt(o.color)}`:"";
@@ -401,6 +419,7 @@ $("chart").addEventListener("mousemove",e=>{if(!view||rz)return hideCur();
 ["mouseleave","wheel","scroll"].forEach(t=>$("chart").addEventListener(t,hideCur));
 
 // ---- draw.io 내보내기: 화면에 그려진 상태(필터·접힘·확대·열 너비)를 같은 좌표로 mxGraphModel XML로 만든다 ----
+const shapeSt=k=>k=="ci"?"ellipse;":k=="sq"?"rounded=0;":k=="up"?"triangle;direction=north;":k=="dn"?"triangle;direction=south;":"rhombus;";
 function toDrawio(){if(!view)return"";
   const {mn,mx,ppd,LW,W,CX,out,today}=view,n=out.length,X=d=>(d-mn)*ppd,H=HH+n*RH;
   const K={grp:["#E4E9EE","#F0F3F5","#F7F9FA","#FBFCFC","#FDFDFD"],line:"#E3E6EA",yr:"#4A5565",bd:"#2A3340",fg:"#1D2430",mut:"#6A7383",
@@ -431,13 +450,13 @@ function toDrawio(){if(!view)return"";
       row.its.forEach(o=>[o.ms?o.d:o.s,o.ms?o.d:o.e].forEach(v=>{if(v!=null){a0=a0==null?v:Math.min(a0,v);b0=b0==null?v:Math.max(b0,v)}}));
       if(a0!=null){rect(LW+X(a0),top+20,Math.max(2,(b0-a0+1)*ppd),8,"",`rounded=1;html=0;fillColor=${K.sm};strokeColor=${K.bd};`);
         text(LW+X(b0+1)+4,top+14,200,20,`${row.cnt}개 행 · ${dur(a0,b0)} (${fmd(a0)} ~ ${fmd(b0)})`,`fontSize=10;fontColor=${K.mut};align=left;`)}
-      row.its.forEach(o=>{if(o.ms)rect(LW+X(o.d)-4,top+20,8,8,"",`${o.kind=="ci"?"ellipse":"rounded=0"};html=0;fillColor=${K.ms};strokeColor=${K.bd};`)});
+      row.its.forEach(o=>{if(o.ms)rect(LW+X(o.d)-4,top+20,8,8,"",`${shapeSt(o.kind)}html=0;fillColor=${K.ms};strokeColor=${K.bd};`)});
       return}
     let bi=0;
     row.its.forEach(o=>{
       const bh=Math.round((o.line||24)*o.fs),bt=o.line?Math.round(26-bh/2):Math.round((RH-14-bh)/2),hasPl=!o.ms&&o.s!=null&&o.e!=null;
-      if(o.ms){const x=LW+X(o.d),sz=12,st=o.kind=="ci"?"ellipse;":o.kind=="sq"?"rounded=0;":"rhombus;";
-        const cid=rect(x-sz/2,top+20,sz,sz,"",`${st}html=0;fillColor=${K.ms};strokeColor=${K.bd};`);
+      if(o.ms){const x=LW+X(o.d),tri=o.kind=="up"||o.kind=="dn",{s,d}=msSize(o),sw=tri?Math.round(s*1.12):o.kind?s:s,sh=s,st=shapeSt(o.kind); // 화면과 같은 크기: 높이/대각선 17px×Figure Size
+        const cid=rect(x-sw/2,top+MS_C-sh/2,sw,sh,"",`${st}html=0;fillColor=${K.ms};strokeColor=${K.bd};`);
         text(x-100,top+1,200,16,o.text,`fontSize=${o.fz};fontStyle=1;align=center;fontColor=${K.fg};`);
         text(x-50,top+33,100,14,fmd(o.d),`fontSize=9;fontColor=${K.mut};align=center;`);
         flat.push({o,i,cid})}

@@ -3,7 +3,7 @@ import re
 import sys
 from pathlib import Path
 
-TEMPLATE_VERSION = "0.15.0"  # 정확히 이 버전의 템플릿이 필요
+TEMPLATE_VERSION = "0.16.1"  # 정확히 이 버전의 템플릿이 필요
 MARKER = '<script id="data" type="text/plain"></script>'
 THEMES = ("system", "light", "dark")
 THEME_META = '<meta name="theme-default" content="system">'
