@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Master Schedule Gantt</title>
-<meta name="template-version" content="0.19.1">
+<meta name="template-version" content="0.19.2">
 <meta name="theme-default" content="system">
 <style>
 *{box-sizing:border-box}
@@ -60,7 +60,8 @@ textarea{width:100%;height:150px;margin-top:8px;font:12px/1.4 ui-monospace,Menlo
 .c.l2{background:color-mix(in srgb,var(--grp) 30%,var(--bg))}
 .c.l3{background:color-mix(in srgb,var(--grp) 15%,var(--bg))}
 .c.le{color:var(--mut);justify-content:center;padding:0}
-.yr{position:absolute;top:0;height:22px;padding:2px 8px;border-left:2px solid var(--yr);border-bottom:1px solid var(--line);font-size:13px;font-weight:700;overflow:hidden;white-space:nowrap}
+.yr{position:absolute;top:0;height:22px;display:flex;border-left:2px solid var(--yr);border-bottom:1px solid var(--line);font-size:13px;font-weight:700;white-space:nowrap}
+.yr span{position:sticky;padding:2px 8px;line-height:18px} /* left 는 렌더 때 왼쪽 패널 폭으로 지정 */
 .mo{position:absolute;top:22px;height:20px;padding:2px 0;border-left:1px solid var(--line);font-size:12px;color:var(--mut);text-align:center;overflow:hidden}
 .mo.jan{border-left:2px solid var(--yr)}
 .row{position:relative;height:48px;border-bottom:1px solid var(--line)}
@@ -101,7 +102,7 @@ svg.ov{position:absolute;left:0;top:44px;z-index:0;pointer-events:none}
   <h1>Master Schedule Gantt</h1>
   <div id="tools">
     <div id="conv" aria-label="변환">
-      <span class="mut">convert into</span>
+      <span class="mut">export to</span>
       <button id="drawio" class="ib" title="draw.io: 현재 차트를 draw.io 도형(XML)으로 클립보드에 복사하고 app.diagrams.net 을 엽니다" aria-label="draw.io로 변환">
         <!-- draw.io 공식 로고 (app.diagrams.net/images/drawlogo.svg) -->
         <svg viewBox="0 0 250 250" width="20" height="20" aria-hidden="true"><path fill="#1F1F1F" d="M237.5,227.9c0,5.3-4.3,9.6-9.5,9.6H22.1c-5.3,0-9.6-4.3-9.6-9.5V22.1c0-5.3,4.3-9.6,9.5-9.6h205.9c5.3,0,9.6,4.3,9.6,9.5V227.9z"/><path fill="#000" d="M237.5,227.9c0,5.3-4.3,9.6-9.5,9.6H89.6L44.8,192l27.9-45.5l82.7-102.7l82.1,84.5V227.9z"/><path fill="#FFF" d="M197.1,138.3h-23.7l-25-42.7c5.7-1.2,9.8-6.2,9.7-12V51.5c0-6.8-5.4-12.3-12.2-12.3h-41.8c-6.8,0-12.3,5.4-12.3,12.2v32.2c0,5.8,4,10.8,9.7,12l-25,42.7H52.9c-6.8,0-12.3,5.4-12.3,12.2v32.2c0,6.8,5.4,12.3,12.2,12.3h41.8c6.8,0,12.3-5.4,12.3-12.2v-32.2c0-6.8-5.4-12.3-12.2-12.3h-4.1l24.8-42.4h19.3l24.9,42.4h-4.1c-6.8,0-12.3,5.4-12.3,12.2v32.2c0,6.8,5.4,12.3,12.2,12.3h41.8c6.8,0,12.3-5.4,12.3-12.2v-32.2c0-6.8-5.4-12.3-12.2-12.3z"/></svg>
@@ -333,7 +334,7 @@ function render(){
   const rzs=CX.map((x,c)=>`<span class="rz" data-c="${c}" style="left:${x+CW[c]-3}px" title="열 너비 조절 (더블클릭: 초기화)"></span>`).join("");
   // 오른쪽: 월 헤더 + 행
   let mo="",yr="",lines="",y=a.getUTCFullYear(),m=a.getUTCMonth(),ys=null,yy=y;
-  const flush=end=>{if(ys!=null)yr+=`<div class="yr" style="left:${X(ys)}px;width:${X(end)-X(ys)}px">${yy}</div>`};
+  const flush=end=>{if(ys!=null)yr+=`<div class="yr" style="left:${X(ys)}px;width:${X(end)-X(ys)}px"><span style="left:${LW}px">${yy}</span></div>`};
   for(;;){const s=Math.floor(Date.UTC(y,m,1)/D);if(s>=mx)break;
     const e=Math.floor(Date.UTC(y,m+1,1)/D),jan=m==0||ys==null;
     if(jan){flush(s);ys=s;yy=y}
