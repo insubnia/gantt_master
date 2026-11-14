@@ -11,6 +11,7 @@ from dataclasses import dataclass, field
 KNOWN_COLUMNS = (
     "ID", "L1", "L2", "L3", "L4", "L5", "Name", "Start Date", "End Date", "Shape", "Description", "Alias",
     "Status", "착수일", "완료일", "Font Size", "Figure Size", "Color", "Start Dependency", "End Dependency",
+    "순서",  # Notion DB 행 정렬용 (소스에서 소비, 템플릿은 사용 안 함)
 )
 REQUIRED_COLUMNS = ("L1", "Start Date", "End Date")
 

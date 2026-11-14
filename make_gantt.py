@@ -2,13 +2,15 @@
 """표 형태의 일정 데이터 -> Gantt HTML 변환기 (명령줄 진입점)
 
 입력은 '소스 스펙' 하나로 지정한다. 접두어로 소스를 고르고, 접두어가 없으면 파일로 본다.
+  (생략)                               DEFAULT_SOURCE = Notion DB "APCU Master Schedule"
   schedule.tsv                         CSV/TSV 파일
-  notion:415086dcd073805792a4d63bfdf5ce49   Notion 페이지(표 블록) 또는 데이터베이스
+  notion:418086dcd073805eaf83e15dcaddbbbf   Notion 데이터베이스 또는 페이지(표 블록)
   notion:https://www.notion.so/...     Notion URL
   gsheet:<spreadsheet-id>              Google Spreadsheet (예정)
   word:report.docx                     MS Word 표 (예정)
 
 사용 예
+  NOTION_TOKEN=ntn_xxx python make_gantt.py          # 기본 소스(APCU Master Schedule DB) -> out/gantt.html
   python make_gantt.py schedule.tsv
   NOTION_TOKEN=ntn_xxx python make_gantt.py notion:415086dcd073805792a4d63bfdf5ce49 -o out/master.html
   python make_gantt.py schedule.tsv --theme dark -o out/gantt-dark.html
@@ -25,6 +27,10 @@
 결과물은 데이터가 내장된 단일 HTML 파일이라 브라우저로 열기만 하면 됩니다.
 
 변경 이력
+  0.20.0 템플릿 0.20.0 필요. 기본 소스를 Notion DB "APCU Master Schedule"로 지정(인자 생략 시 사용)
+         Notion DB 행을 '순서'(number) 속성으로 정렬(없으면 생성 시각순). '순서' 열은 알려진 열로 등록
+         (템플릿: Shape 열에 문자 표기 외에 실제 도형 글리프(○●□■◇◆▲△▼▽│ 등)도 인식)
+         Notion URL 의 ?v=<뷰 ID> 를 DB ID 로 잘못 잡던 문제 수정 (쿼리스트링 제외하고 경로에서 ID 추출)
   0.19.2 템플릿 0.19.2 필요 (변환 로직 변경 없음)
          (템플릿: 가로 스크롤 중에도 헤더의 연도 글자가 보이도록 연도 셀 안에서 sticky 로 고정,
           우측 상단 "convert into" -> "export to")
@@ -130,6 +136,8 @@ from gantt.checks import check_columns, summarize, warn_bad_dates
 from gantt.sources import SourceError, describe, resolve
 
 HERE = Path(__file__).resolve().parent
+# 인자를 주지 않으면 읽는 소스. 현재는 Notion 데이터베이스 "APCU Master Schedule"
+DEFAULT_SOURCE = "notion:418086dcd073805eaf83e15dcaddbbbf"
 
 
 def main():
@@ -137,7 +145,7 @@ def main():
         description="표 형태의 일정 데이터를 Gantt HTML로 변환",
         epilog="입력 형식:\n" + describe(), formatter_class=argparse.RawDescriptionHelpFormatter,
     )
-    ap.add_argument("source", nargs="?", help="소스 스펙 (파일 경로, notion:<id>, gsheet:<id>, word:<path>)")
+    ap.add_argument("source", nargs="?", help=f"소스 스펙 (파일 경로, notion:<id>, gsheet:<id>, word:<path>). 생략하면 {DEFAULT_SOURCE}")
     ap.add_argument("--page-id", help="(호환용) notion:<id> 와 같음")
     ap.add_argument("--token", default=os.environ.get("NOTION_TOKEN"), help="Notion 통합 토큰 (기본: $NOTION_TOKEN)")
     ap.add_argument("--template", default=str(HERE / "template" / "master-schedule-gantt.html"))
@@ -151,9 +159,9 @@ def main():
     if args.list_sources:
         print(describe())
         return
-    spec = args.source or (f"notion:{args.page_id}" if args.page_id else None)
-    if not spec:
-        ap.error("입력을 지정하세요. 예: schedule.tsv, notion:<page-id>  (--list-sources 로 형식 확인)")
+    spec = args.source or (f"notion:{args.page_id}" if args.page_id else DEFAULT_SOURCE)
+    if spec == DEFAULT_SOURCE and not args.source:
+        print(f"[안내] 입력이 없어 기본 소스를 사용합니다: {spec}", file=sys.stderr)
 
     try:
         table = resolve(spec, {"token": args.token}).fetch()

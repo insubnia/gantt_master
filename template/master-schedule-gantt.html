@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Master Schedule Gantt</title>
-<meta name="template-version" content="0.19.2">
+<meta name="template-version" content="0.20.0">
 <meta name="theme-default" content="system">
 <style>
 *{box-sizing:border-box}
@@ -127,7 +127,7 @@ svg.ov{position:absolute;left:0;top:44px;z-index:0;pointer-events:none}
   <button id="go">Gantt 그리기</button>
 </div>
 <textarea id="src" spellcheck="false" aria-label="표 데이터"></textarea>
-<div class="mut">열 이름: ID, L1~L5(값이 있는 깊이까지만 표시), Name, Start Date, End Date, Shape, Status, 착수일, 완료일, Font Size, Figure Size, Color(선택), Start Dependency, End Dependency (순서 무관). Shape: &lt;&gt; 마름모, ( ) 원, [ ] 네모, ^ 위쪽 삼각형, v 아래쪽 삼각형, | 그룹 전체 세로선</div>
+<div class="mut">열 이름: ID, L1~L5(값이 있는 깊이까지만 표시), Name, Start Date, End Date, Shape, Status, 착수일, 완료일, Font Size, Figure Size, Color(선택), Start Dependency, End Dependency (순서 무관). Shape: &lt;&gt;/◇/◆ 마름모, ( )/○/● 원, [ ]/□/■ 네모, ^/▲/△ 위쪽 삼각형, v/▼/▽ 아래쪽 삼각형, |/│ 그룹 전체 세로선 (문자·도형 글리프 모두 인식)</div>
 </details>
 
 <div id="chk"></div>
@@ -222,8 +222,8 @@ function model(rows){
       st:g(r,"status"),fz:Math.min(20,Math.max(8,parseFloat(g(r,"fontsize"))||12)),fs:Math.min(2,Math.max(.5,parseFloat(g(r,"figuresize"))||1)),
       sd:g(r,"startdependency"),ed:g(r,"enddependency")};
     const sh=g(r,"shape").replace(/[\\\s]/g,"");o.sh=sh;
-    o.vl=/\|/.test(sh); // Shape "|" : 해당 그룹의 모든 행에 걸친 세로선
-    o.kind=/\(\)|○/.test(sh)?"ci":/\[\]|□/.test(sh)?"sq":/\^|▲/.test(sh)?"up":/v|▼/i.test(sh)?"dn":"";
+    o.vl=SH.vl.test(sh); // Shape "|" : 해당 그룹의 모든 행에 걸친 세로선
+    o.kind=shapeKind(sh);
     o.ms=(o.s==null)!==(o.e==null)||(o.s!=null&&o.s===o.e);
     o.d=o.ms?(o.s??o.e):null;
     o.text=o.name||[...p].reverse().find(Boolean)||"";
@@ -240,6 +240,17 @@ const cls=s=>/done|완료|complete/i.test(s)?"done":/delay|지연|late/i.test(s)
 const txt=c=>{const m=c.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);if(!m)return"#fff";let x=m[1];if(x.length==3)x=[...x].map(v=>v+v).join("");
   const v=[0,2,4].map(i=>parseInt(x.substr(i,2),16));return (.299*v[0]+.587*v[1]+.114*v[2])>160?"#14181e":"#fff"};
 const P=o=>o.p;
+// Shape 열 인식: 문자 표기와 실제 도형 글리프를 모두 받는다
+const SH={
+  ci:/\(\)|[○●◯◦•⚪⚫🔴🟠🟡🟢🔵🟣⬤]/u,          // 원:   ()  ○ ● ◯ …
+  sq:/\[\]|[□■▪▫◻◼◽◾⬜⬛🟥🟧🟨🟩🟦🟪]/u,         // 네모: []  □ ■ ◻ ◼ …
+  dm:/<>|[◇◆◊♦⬥⬦🔶🔷🔸🔹]/u,                    // 마름모: <> ◇ ◆ ◊ ♦ … (기본 도형)
+  up:/\^|[▲△▴▵⯅🔺]/u,                            // 위 삼각형: ^ ▲ △ …
+  dn:/v|[▼▽▾▿⯆🔻]/iu,                             // 아래 삼각형: v V ▼ ▽ …
+  vl:/[|｜│┃]/u,                                    // 세로선: | ｜ │ ┃
+};
+const shapeKind=sh=>SH.ci.test(sh)?"ci":SH.sq.test(sh)?"sq":SH.up.test(sh)?"up":SH.dn.test(sh)?"dn":"";
+const isShape=sh=>Object.values(SH).some(r=>r.test(sh));
 // 마일스톤 도형 크기: 원·네모·삼각형은 세로(높이) 기본 17px, 마름모는 대각선 17px(회전 전 한 변 12px).
 // Figure Size 열에 값이 있을 때만 배율(o.fs, 0.5~2)이 적용되고, 없으면 fs=1 이라 기본 크기 그대로다.
 const MS_BASE=17,MS_C=26; // MS_C: 행 안에서 도형 중심선(y)
@@ -260,7 +271,7 @@ function check(){
     if(o.id){if(ids[o.id])w.push("ID 중복: "+o.id);ids[o.id]=1}
     [["Start Date",o.rs],["End Date",o.re]].forEach(([k,v])=>{if(!okd(v))w.push(`${nm(o)}: ${k} ${v.trim()}는 존재하지 않는 날짜 → ${new Date(pd(v)*D).toISOString().slice(0,10)}로 보정해서 그림`)});
     if(o.s!=null&&o.e!=null&&o.s>o.e)w.push(nm(o)+": Start Date가 End Date보다 늦음");
-    const sh=/<>|\(\)|\[\]|\^|▲|v|▼|\|/i.test(o.sh),one=(o.s==null)!==(o.e==null);
+    const sh=isShape(o.sh),one=(o.s==null)!==(o.e==null);
     if(one&&!sh)w.push(nm(o)+": 날짜가 하나뿐인데 Shape가 비어 있음");
     if(sh&&o.s!=null&&o.e!=null&&o.s!==o.e)w.push(nm(o)+": Shape가 있는데 기간(막대) 날짜가 입력됨");
     if(o.ae!=null&&o.as==null)w.push(nm(o)+": 완료일만 있고 착수일 없음");

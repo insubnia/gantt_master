@@ -52,7 +52,7 @@ def summarize(table):
         s, e = table.get(r, "Start Date"), table.get(r, "End Date")
         path = tuple(table.get(r, n) for n in LEVELS)
         depth = max(depth, max((j + 1 for j, v in enumerate(path) if v), default=0))
-        if "|" in table.get(r, "Shape"):  # 세로선은 행을 차지하지 않는다
+        if any(c in table.get(r, "Shape") for c in "|｜│┃"):  # 세로선은 행을 차지하지 않는다
             vl += 1
             continue
         if bool(s) != bool(e) or (s and s == e):

@@ -6,6 +6,8 @@ spec 형식
 ID가 데이터베이스면 query로 모든 행을 읽고, 페이지면 첫 번째 table 블록을 읽는다.
 페이지에 table 블록이 없고 child_database 블록이 있으면 그 데이터베이스를 읽는다.
 
+데이터베이스 행 순서: number 타입의 '순서'(또는 Order/Seq/No) 속성이 있으면 그 값으로 정렬, 없으면 생성 시각순.
+  (DB query 응답은 순서를 보장하지 않는다)
 데이터베이스 속성 -> 문자열 변환 (열 이름은 속성 이름 그대로)
   title/rich_text 텍스트, date 시작일(종료일이 있으면 "시작 ~ 종료"), select/status 이름,
   multi_select 쉼표 연결, number 숫자, checkbox "x"/"", people 이름, relation ID, formula/rollup 값
@@ -18,6 +20,7 @@ import urllib.request
 from ..table import Table
 from .base import Source, SourceError
 
+ORDER_COLUMNS = ("순서", "order", "seq", "sequence", "no", "no.", "#")  # DB 행 정렬에 쓰는 number 속성 이름
 API = "https://api.notion.com/v1"
 VERSION = "2022-06-28"
 
@@ -70,7 +73,9 @@ class NotionSource(Source):
     # --- 진입 ---------------------------------------------------------------
     @staticmethod
     def parse_id(spec):
-        m = re.findall(r"[0-9a-f]{32}|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", spec.lower())
+        """URL 또는 ID 에서 페이지/DB ID. URL 의 ?v=<뷰 ID> 같은 쿼리는 무시하고 경로의 마지막 ID 를 쓴다."""
+        path = spec.split("?", 1)[0].split("#", 1)[0].lower()
+        m = re.findall(r"[0-9a-f]{32}|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", path)
         if not m:
             raise SourceError(f"Notion ID를 찾지 못했습니다: {spec}")
         return m[-1].replace("-", "")
@@ -106,9 +111,18 @@ class NotionSource(Source):
         title = "".join(t["plain_text"] for t in db.get("title", []))
         header = list(db["properties"].keys())
         pages = self._paged("POST", f"/databases/{db['id']}/query")
+        # DB query 는 순서를 보장하지 않으므로 정렬 열(순서/Order/Seq/No, number)로 정렬하고, 없으면 생성 시각순
+        okey = next((h for h in header if db["properties"][h]["type"] == "number"
+                     and h.strip().lower() in ORDER_COLUMNS), None)
+        if okey:
+            pages.sort(key=lambda p: (p["properties"][okey].get("number") is None, p["properties"][okey].get("number") or 0))
+            how = f"'{okey}' 열 기준 정렬"
+        else:
+            pages.sort(key=lambda p: p.get("created_time", ""))
+            how = "정렬 열(순서/Order/Seq/No)이 없어 생성 시각순"
         rows = [[self._prop_text(p["properties"].get(h)) for h in header] for p in pages]
         t = Table.from_rows([header] + rows, origin=f"notion database '{title}'")
-        t.notes.append(f"Notion DB '{title}' 속성 {len(header)}개를 열로 사용: {', '.join(header)}")
+        t.notes.append(f"Notion DB '{title}' 속성 {len(header)}개를 열로 사용, 행은 {how}")
         return t
 
     @classmethod
