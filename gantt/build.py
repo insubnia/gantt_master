@@ -3,16 +3,20 @@ import re
 import sys
 from pathlib import Path
 
-TEMPLATE_VERSION = "0.20.0"  # 정확히 이 버전의 템플릿이 필요
+TEMPLATE_VERSION = "0.22.2"  # 정확히 이 버전의 템플릿이 필요
 MARKER = '<script id="data" type="text/plain"></script>'
 THEMES = ("system", "light", "dark")
 THEME_META = '<meta name="theme-default" content="system">'
 
 
+def _cell(c):
+    """TSV 셀. 줄바꿈(soft enter)은 보존해야 하므로 따옴표로 감싼다 (템플릿 parse 가 따옴표 안 줄바꿈을 처리)."""
+    c = c.replace("\t", " ").replace("\r", "").strip()
+    return '"' + c.replace('"', '""') + '"' if "\n" in c or '"' in c else c
+
+
 def to_tsv(table):
-    return "\n".join(
-        "\t".join(c.replace("\t", " ").replace("\n", " ").strip() for c in r) for r in table.as_rows()
-    )
+    return "\n".join("\t".join(_cell(c) for c in r) for r in table.as_rows())
 
 
 def build(table, template, output, theme="system"):
