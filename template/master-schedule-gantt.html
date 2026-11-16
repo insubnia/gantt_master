@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Master Schedule Gantt</title>
-<meta name="template-version" content="0.24.0">
+<meta name="template-version" content="0.25.0">
 <meta name="theme-default" content="system">
 <style>
 *{box-sizing:border-box}
@@ -64,7 +64,10 @@ textarea{width:100%;height:150px;margin-top:8px;font:12px/1.4 ui-monospace,Menlo
 .yr span{position:sticky;padding:2px 8px;line-height:18px} /* left 는 렌더 때 왼쪽 패널 폭으로 지정 */
 .mo{position:absolute;top:22px;height:20px;padding:2px 0;border-left:1px solid var(--line);font-size:12px;color:var(--mut);text-align:center;overflow:hidden}
 .mo.jan{border-left:2px solid var(--yr)}
-.row{position:relative;border-bottom:1px solid var(--line)} /* 높이는 트랙 수에 따라 렌더 때 지정 */
+.row{position:relative;border-bottom:1px solid var(--line)}
+/* 계층 경계 구분선: L1(그룹 사이)은 굵고 진하게, L2 는 일반 선보다 진하게. 왼쪽 패널 셀도 같은 규칙(렌더 때 인라인 지정) */
+.row.b0{border-bottom:2px solid var(--yr)}
+.row.b1{border-bottom:1px solid var(--mut)} /* 높이는 트랙 수에 따라 렌더 때 지정 */
 .tk{position:absolute;left:0;right:0;height:48px} /* lane 안의 트랙 한 줄 */
 .pl{position:absolute;border-radius:3px;border:1px solid var(--bd);background:var(--b0);z-index:1;color:var(--bg);font-weight:600;padding:0 6px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .pl.ln{border:0;padding:0}
@@ -126,11 +129,11 @@ svg.ov{position:absolute;left:0;top:44px;z-index:0;pointer-events:none}
     <div id="conv" aria-label="변환">
       <span class="mut">export to</span>
       <button id="drawio" class="ib" title="draw.io: 현재 차트를 draw.io 도형(XML)으로 클립보드에 복사하고 app.diagrams.net 을 엽니다" aria-label="draw.io로 변환">
-        <!-- draw.io 공식 로고 (app.diagrams.net/images/drawlogo.svg) -->
-        <svg viewBox="0 0 250 250" width="20" height="20" aria-hidden="true"><path fill="#1F1F1F" d="M237.5,227.9c0,5.3-4.3,9.6-9.5,9.6H22.1c-5.3,0-9.6-4.3-9.6-9.5V22.1c0-5.3,4.3-9.6,9.5-9.6h205.9c5.3,0,9.6,4.3,9.6,9.5V227.9z"/><path fill="#000" d="M237.5,227.9c0,5.3-4.3,9.6-9.5,9.6H89.6L44.8,192l27.9-45.5l82.7-102.7l82.1,84.5V227.9z"/><path fill="#FFF" d="M197.1,138.3h-23.7l-25-42.7c5.7-1.2,9.8-6.2,9.7-12V51.5c0-6.8-5.4-12.3-12.2-12.3h-41.8c-6.8,0-12.3,5.4-12.3,12.2v32.2c0,5.8,4,10.8,9.7,12l-25,42.7H52.9c-6.8,0-12.3,5.4-12.3,12.2v32.2c0,6.8,5.4,12.3,12.2,12.3h41.8c6.8,0,12.3-5.4,12.3-12.2v-32.2c0-6.8-5.4-12.3-12.2-12.3h-4.1l24.8-42.4h19.3l24.9,42.4h-4.1c-6.8,0-12.3,5.4-12.3,12.2v32.2c0,6.8,5.4,12.3,12.2,12.3h41.8c6.8,0,12.3-5.4,12.3-12.2v-32.2c0-6.8-5.4-12.3-12.2-12.3z"/></svg>
+        <!-- draw.io 공식 로고, 공식 주황색 (jgraph/drawio images/drawlogo-color.svg: #F08705, #DF6C0C) -->
+        <svg viewBox="0 0 250 250" width="20" height="20" aria-hidden="true"><path fill="#F08705" d="M237.5,227.9c0,5.3-4.3,9.6-9.5,9.6H22.1c-5.3,0-9.6-4.3-9.6-9.5V22.1c0-5.3,4.3-9.6,9.5-9.6h205.9c5.3,0,9.6,4.3,9.6,9.5V227.9z"/><path fill="#DF6C0C" d="M237.5,227.9c0,5.3-4.3,9.6-9.5,9.6H89.6L44.8,192l27.9-45.5l82.7-102.7l82.1,84.5V227.9z"/><path fill="#FFF" d="M197.1,138.3h-23.7l-25-42.7c5.7-1.2,9.8-6.2,9.7-12V51.5c0-6.8-5.4-12.3-12.2-12.3h-41.8c-6.8,0-12.3,5.4-12.3,12.2v32.2c0,5.8,4,10.8,9.7,12l-25,42.7H52.9c-6.8,0-12.3,5.4-12.3,12.2v32.2c0,6.8,5.4,12.3,12.2,12.3h41.8c6.8,0,12.3-5.4,12.3-12.2v-32.2c0-6.8-5.4-12.3-12.2-12.3h-4.1l24.8-42.4h19.3l24.9,42.4h-4.1c-6.8,0-12.3,5.4-12.3,12.2v32.2c0,6.8,5.4,12.3,12.2,12.3h41.8c6.8,0,12.3-5.4,12.3-12.2v-32.2c0-6.8-5.4-12.3-12.2-12.3z"/></svg>
       </button>
-      <button id="pptx" class="ib" title="PowerPoint 변환 (준비 중)" aria-label="PowerPoint로 변환 (준비 중)" disabled>
-        <!-- PowerPoint 자리 (자체 제작 아이콘, 추후 구현) -->
+      <button id="pptx" class="ib" title="PowerPoint: 현재 차트를 편집 가능한 도형의 .pptx 파일로 저장합니다 (저장 위치 선택 창이 열립니다)" aria-label="PowerPoint로 변환">
+        <!-- PowerPoint 아이콘 (자체 제작) -->
         <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="3" fill="#C43E1C"/><path fill="#FFF" d="M8 6h4.6c2.4 0 3.9 1.4 3.9 3.5S15 13 12.6 13H10.3v5H8V6zm2.3 2v3h2.1c1.1 0 1.8-.5 1.8-1.5S13.5 8 12.4 8h-2.1z"/></svg>
       </button>
     </div>
@@ -149,7 +152,7 @@ svg.ov{position:absolute;left:0;top:44px;z-index:0;pointer-events:none}
   <button id="go">Gantt 그리기</button>
 </div>
 <textarea id="src" spellcheck="false" aria-label="표 데이터"></textarea>
-<div class="mut">열 이름: ID, L1~L5(값이 있는 깊이까지만 표시), Name, Start Date, End Date, Shape, Status, 착수일, 완료일, Font Size, Figure Size, Color(선택), Start Dependency, End Dependency (순서 무관). Shape: &lt;&gt;/◇/◆ 마름모, ( )/○/● 원, [ ]/□/■ 네모, ^/▲/△ 위쪽 삼각형, v/▼/▽ 아래쪽 삼각형, |/│ 그룹 전체 세로선 (문자·도형 글리프 모두 인식)</div>
+<div class="mut">열 이름: ID, L1~L5(값이 있는 깊이까지만 표시), Name, Start Date, End Date, Shape, Status, 착수일, 완료일, Font Size, Figure Scale, Color(선택), L1 Color(선택), Start Dependency, End Dependency (순서 무관). Shape: &lt;&gt;/◇/◆ 마름모, ( )/○/● 원, [ ]/□/■ 네모, ^/▲/△ 위쪽 삼각형, v/▼/▽ 아래쪽 삼각형, |/│ 그룹 전체 세로선 (문자·도형 글리프 모두 인식). Font Size(기본 12): 숫자는 그 값(px), +1/-1 처럼 부호가 있으면 기본값에 더하거나 뺌. Figure Scale(기본 1): 도형·막대 크기 배율 0.5~2 (예: 0.8, 1.5)</div>
 </details>
 
 <div id="chk"></div>
@@ -204,7 +207,7 @@ const AUTO_COLLAPSE_FROM=3;
 function autoCollapse(){M.forEach(o=>{for(let c=AUTO_COLLAPSE_FROM-1;c<MAXL-1;c++)if(o.p[c]&&o.p[c+1])collapsed.add(gk(c,o.p))})}
 let view=null; // 마지막 render의 좌표계 {mn, ppd, LW, today, W}
 const r=(a,b,c,n,s,e,sh,fz)=>["",a,b,c,n,s,e,sh||"","","","","","",fz||"","","",""];
-const SAMPLE=[["ID","L1","L2","L3","Name","Start Date","End Date","Shape","Description","Alias","Status","착수일","완료일","Font Size","Figure Size","Start Dependency","End Dependency"],
+const SAMPLE=[["ID","L1","L2","L3","Name","Start Date","End Date","Shape","Description","Alias","Status","착수일","완료일","Font Size","Figure Scale","Start Dependency","End Dependency"],
 r("HKMC","JX2","Dev","-","2027-01-15","2027-10-31","",10),r("HKMC","JX2","Dev","PROTO","","2027-01-15","()",10),
 r("HKMC","JX2","Dev","M/Car","","2027-09-30","()"),r("HKMC","JX2","Dev","P1","","2028-01-15","()"),r("HKMC","JX2","Dev","P2","","2028-04-15","()"),
 r("HKMC","JX2","V&V","PROTO V&V","2027-05-15","2027-10-31"),
@@ -238,6 +241,11 @@ function pd(s){s=(s||"").trim();if(!s)return null;
   const t=Date.parse(s+" UTC");return isNaN(t)?null:Math.floor(t/D)}
 const okd=s=>{const m=(s||"").match(/(\d{4})[-./](\d{1,2})[-./](\d{1,2})/);if(!m)return true;
   const t=new Date(Date.UTC(+m[1],m[2]-1,+m[3]));return t.getUTCMonth()==m[2]-1&&t.getUTCDate()==+m[3]};
+// Font Size 값 해석: 부호가 있으면(+1, -2) 기본 12px 에 더하거나 빼고, 부호 없는 숫자는 그 값 자체(절대값)로 쓴다. 비어 있으면 기본값. 결과는 8~20px.
+// (Figure Scale 은 대상마다 기본 크기가 달라 배율로 쓴다: 아래 o.fs)
+const sizeSpec=v=>{const t=String(v||"").replace(/＋/g,"+").replace(/[−–－]/g,"-").replace(/\s+/g,"").replace(/px$/i,""),m=t.match(/^([+-])?(\d+(?:\.\d+)?)$/);
+  return m?{rel:!!m[1],n:(m[1]==="-"?-1:1)*parseFloat(m[2])}:null};
+const sizeOf=(sp,base,lo,hi)=>!sp?base:Math.min(hi,Math.max(lo,sp.rel?base+sp.n:sp.n));
 function model(rows){
   const H=rows[0].map(k);
   const g=(r,n)=>{const i=H.indexOf(n);return i<0?"":(r[i]||"").replace(/\r|\u2028/g,"\n").trim()}; // 셀 안 줄바꿈은 그대로 둔다
@@ -245,7 +253,7 @@ function model(rows){
     const p=Array.from({length:MAXL},(_,j)=>g(r,"l"+(j+1)));
     const o={i,id:g(r,"id"),p,l1:p[0],name:g(r,"name"),alias:g(r,"alias"),desc:g(r,"description"),
       rs:g(r,"startdate"),re:g(r,"enddate"),s:pd(g(r,"startdate")),e:pd(g(r,"enddate")),as:pd(g(r,"착수일")),ae:pd(g(r,"완료일")),
-      st:g(r,"status"),fz:Math.min(20,Math.max(8,parseFloat(g(r,"fontsize"))||12)),fs:Math.min(2,Math.max(.5,parseFloat(g(r,"figuresize"))||1)),
+      st:g(r,"status"),fzRaw:g(r,"fontsize"),figRaw:g(r,"figurescale")||g(r,"figuresize"),fz:sizeOf(sizeSpec(g(r,"fontsize")),12,8,20),fs:Math.min(2,Math.max(.5,parseFloat(g(r,"figurescale")||g(r,"figuresize"))||1)),
       sd:g(r,"startdependency"),ed:g(r,"enddependency")};
     const sh=g(r,"shape").replace(/[\\\s]/g,"");o.sh=sh;
     o.vl=SH.vl.test(sh); // Shape "|" : 해당 그룹의 모든 행에 걸친 세로선
@@ -298,7 +306,7 @@ const SH={
 const shapeKind=sh=>SH.ci.test(sh)?"ci":SH.sq.test(sh)?"sq":SH.up.test(sh)?"up":SH.dn.test(sh)?"dn":"";
 const isShape=sh=>Object.values(SH).some(r=>r.test(sh));
 // 마일스톤 도형 크기: 원·네모·삼각형은 세로(높이) 기본 17px, 마름모는 대각선 17px(회전 전 한 변 12px).
-// Figure Size 열에 값이 있을 때만 배율(o.fs, 0.5~2)이 적용되고, 없으면 fs=1 이라 기본 크기 그대로다.
+// Figure Scale 열(예전 이름 Figure Size)에 값이 있을 때만 배율(o.fs, 0.5~2)이 적용되고, 없으면 fs=1 이라 기본 크기 그대로다. 대상마다 기본 크기가 달라 배율로 쓴다.
 const MS_BASE=17,MS_C=26; // MS_C: 행 안에서 도형 중심선(y)
 const msSize=o=>{const s=Math.round(MS_BASE*o.fs);return {s,d:Math.round(s/Math.SQRT2)}}; // s: 높이/대각선, d: 마름모 한 변
 // cx는 도형 중심 x. 접힌 요약(sm2)은 8px 고정
@@ -320,6 +328,8 @@ function check(){
     const sh=isShape(o.sh),one=(o.s==null)!==(o.e==null);
     if(one&&!sh)w.push(nm(o)+": 날짜가 하나뿐인데 Shape가 비어 있음");
     if(sh&&o.s!=null&&o.e!=null&&o.s!==o.e&&!o.bandSh)w.push(nm(o)+": Shape가 있는데 기간(막대) 날짜가 입력됨");
+    if(o.fzRaw&&!sizeSpec(o.fzRaw))w.push(nm(o)+`: Font Size '${o.fzRaw}'는 숫자가 아님 (예: 14, +1, -2) → 기본값 12 사용`);
+    if(o.figRaw&&!(parseFloat(o.figRaw)>0))w.push(nm(o)+`: Figure Scale '${o.figRaw}'는 0보다 큰 숫자가 아님 (예: 0.8, 1.5) → 배율 1 사용`);
     if(o.ae!=null&&o.as==null)w.push(nm(o)+": 완료일만 있고 착수일 없음");
     if(!o.name&&!o.p.slice(1).some(Boolean))w.push(nm(o)+": Name과 하위 레벨(L2~)이 모두 없음");
     for(let c=1;c<MAXL;c++)if(!o.p[c-1]&&o.p[c]){w.push(nm(o)+`: L${c}가 비었는데 L${c+1}가 있음`);break}
@@ -398,6 +408,10 @@ function bandLabel(o,its,X,fz){
   const cx=(l+r)/2,iv=[cx-w/2,cx+w/2];
   return others.every(([a,b])=>b<=iv[0]||iv[1]<=a)?{cx,w,l,r}:null}
 
+// 연속한 두 행 사이의 경계 레벨: 처음으로 값이 달라지는 레벨(0=L1, 1=L2 …). 같은 경로면 9
+const bndLvl=(a,b)=>{for(let c=0;c<NL;c++)if((a.p[c]||"")!==(b.p[c]||""))return c;return 9};
+const BND_ST=["2px solid var(--yr)","1px solid var(--mut)"]; // L1, L2 경계선 (그 아래 레벨은 기본 선)
+const VL_PAD=16; // 세로선 라벨(14px) 한 줄 + 여유
 function render(){
   {const z=$("zoom");$("zm").disabled=+z.value<=+z.min;$("zp").disabled=+z.value>=+z.max}
   const L1=l1Sel(),ppd=PPD(+$("zoom").value),root=$("chart");
@@ -435,15 +449,20 @@ function render(){
   const vlS=vlineSpans(out,sel.filter(o=>o.vl));
   // 행별 트랙 수와 행 상단 y(RY). 겹치는 항목이 있는 행은 RH 의 배수로 높아진다
   const trk=out.map(row=>row.sum?{n:1,c:0,tk:new Map()}:assignTracks(row.its,X));
-  const RY=[0];out.forEach((r,i)=>RY.push(RY[i]+trk[i].n*RH));const TH=RY[n];
+  // 세로선 라벨은 선이 걸친 첫 행 바로 위에 놓인다. 그 행이 맨 첫 행이면(예: NVIDIA 만 필터) 헤더 밑에 가려지므로 라벨 높이만큼 위쪽 여백을 둔다
+  const TP=vlS.some(v=>v.i1===0)?VL_PAD:0;
+  const RY=[TP];out.forEach((r,i)=>RY.push(RY[i]+trk[i].n*RH));const TH=RY[n];
   view={mn,mx,ppd,LW,W,CX,out,vlS,RY,TH,trk,today:Math.floor(Date.now()/D)};
   // 왼쪽: L1~L3 병합 셀
+  const BL=out.map((r,j)=>j?bndLvl(out[j-1],r):9); // BL[j]: j-1 번째 행과 j 번째 행 사이의 경계 레벨
+  const rowCls=i=>i+1<n&&BL[i+1]<=1?` b${BL[i+1]}`:"";
   const cell=(c,i,span,x,w,html,tip,btn="",st="")=>`<div class="c l${c}${btn?" hb":""}" style="left:${x}px;top:${RY[i]}px;width:${w}px;height:${RY[i+span]-RY[i]}px${st}" title="${esc(tip)}"><span>${html}</span>${btn}</div>`;
   // L1 Color 가 있는 그룹: 레벨별로 배경색과 섞은 색을 칠하고 글자색은 그 밝기에 맞춘다 (테마가 바뀌면 render 가 다시 계산)
   const bg0=bgRGB(),lvSt=k=>{const c=L1C[P(out[k.i])[0]];if(!c)return"";const m=mixRGB(c,bg0,L1MIX[Math.min(k.c,4)]);return `;background:${hexOf(m)};color:${fgFor(m)}`};
   let lc="";
   layoutLeft(out,CX).forEach(k=>{const btn=k.btn?`<button class="tg" data-k="${esc(k.key)}" title="${k.sm?"펼치기":"접기"}">${k.sm?"+":"−"}</button>`:"";
-    lc+=cell(k.el?"e":k.text?k.c:"b",k.i,k.span,k.x,k.w,esc(k.text),k.el?"접힘 (상위 레벨의 + 버튼으로 펼치기)":k.text,btn,lvSt(k))});
+    const e=k.i+k.span,bs=e<n&&BL[e]<=1?`;border-bottom:${BND_ST[BL[e]]}`:""; // 이 셀이 끝나는 곳이 L1/L2 경계면 아래 선을 진하게
+    lc+=cell(k.el?"e":k.text?k.c:"b",k.i,k.span,k.x,k.w,esc(k.text),k.el?"접힘 (상위 레벨의 + 버튼으로 펼치기)":k.text,btn,lvSt(k)+bs)});
   const hdr=`<button class="tg" data-k="*" title="전체 접기/펼치기">⇕</button>`;
   // 열 너비 조절 핸들: 왼쪽 패널 전체 높이(헤더+본문)에 걸침
   const rzs=CX.map((x,c)=>`<span class="rz" data-c="${c}" style="left:${x+CW[c]-3}px" title="열 너비 조절 (더블클릭: 초기화)"></span>`).join("");
@@ -457,7 +476,7 @@ function render(){
     lines+=jan?`<line x1="${X(s)+1}" x2="${X(s)+1}" y1="0" y2="${TH}" stroke="var(--yr)" stroke-width="2"/>`:`<line x1="${X(s)+.5}" x2="${X(s)+.5}" y1="0" y2="${TH}" stroke="var(--line)"/>`;
     if(++m>11){m=0;y++}}
   flush(mx);
-  let rows="";const flat=[];
+  let rows=TP?`<div style="height:${TP}px"></div>`:"";const flat=[];
   const tipOf=o=>esc([o.id,o.text,o.alias,o.desc,o.st].filter(Boolean).join(" | "));
   out.forEach((row,i)=>{
     const rh=RY[i+1]-RY[i];let tl="",tb="",tm="",bi=0;
@@ -465,7 +484,7 @@ function render(){
       row.its.forEach(o=>[o.ms?o.d:o.s,o.ms?o.d:o.e].forEach(v=>{if(v!=null){a0=a0==null?v:Math.min(a0,v);b0=b0==null?v:Math.max(b0,v)}}));
       if(a0!=null){tl+=`<div class="sm" style="left:${X(a0)}px;width:${Math.max(2,(b0-a0+1)*ppd)}px"></div><span class="dr" style="left:${X(b0+1)+6}px">${row.cnt}개 행 · ${span(a0,b0)}</span>`}
       row.its.forEach(o=>{if(o.ms)tm+=msEl(o,X(o.d),"sm2",`${esc(o.text)} ${fmd(o.d)}`)});
-      rows+=`<div class="row" style="height:${rh}px">${tl}${tm}</div>`;return}
+      rows+=`<div class="row${rowCls(i)}" style="height:${rh}px">${tl}${tm}</div>`;return}
     const T=Array.from({length:trk[i].n},()=>({tl:"",tb:"",tm:""}));
     row.its.forEach(o=>{const k=trk[i].tk.get(o)??trk[i].c,t=T[k];flat.push({o,i,tk:k});const tip=tipOf(o);
       const bh=Math.round((o.line||24)*o.fs),bt=o.line?Math.round(26-bh/2):Math.round((RH-14-bh)/2);
@@ -474,7 +493,7 @@ function render(){
         const ml=o.text.includes("\n")?`left:${x+msSize(o).s/2+4}px;transform:none;top:2px;line-height:12px;font-size:${Math.min(o.fz,11)}px;`:`left:${x}px;font-size:${o.fz}px;`;
         t.tm+=`<span class="mn" style="${ml}" title="${tip}">${nl(o.text)}</span>${msEl(o,x,"",tip)}<span class="dt" style="left:${x}px">${fmd(o.d)}</span>`}
       else if(hasPl&&trk[i].band?.has(o)){ // 마일스톤 줄의 띠: 14px 띠 안에 이름(=), 또는 6px 선 위에 이름(-). 기간 문구는 툴팁
-        const st=cls(o.st),pc=st||"c"+(bi++%3),h=o.bandSh||14,cr=rgbOf(o.color),fz=Math.min(o.fz,11);
+        const st=cls(o.st),pc=st||"c"+(bi++%3),h=Math.round((o.bandSh||14)*o.fs),cr=rgbOf(o.color),fz=Math.min(o.fz,11);
         const fill=cr||rgbOf(getComputedStyle(root).getPropertyValue(st?"--"+st:"--b"+pc.slice(1)))||[47,111,115]; // 띠 실제 색 (글자 대비 계산용)
         const bw=Math.max(2,(o.e-o.s+1)*ppd),lb=bandLabel(o,row.its,X,fz),btip=`${tip} | ${span(o.s,o.e)}`;
         t.tl+=`<div class="pl bn ${pc}" style="left:${X(o.s)}px;width:${bw}px;height:${h}px;top:${26-h/2}px${cr?`;background:${hexOf(cr)}`:""}" title="${btip}"></div>`;
@@ -493,7 +512,7 @@ function render(){
       if(o.as!=null){const ae=o.ae??today;
         t.tb+=`<div class="act" style="left:${X(o.as)}px;width:${Math.max(2,(ae-o.as+1)*ppd)}px;top:${hasPl&&!o.line?bt+bh-5:38}px"></div>`}
     });
-    rows+=`<div class="row" style="height:${rh}px">${T.map((t,k)=>`<div class="tk" style="top:${k*RH}px">${t.tl}${t.tb}${t.tm}</div>`).join("")}</div>`});
+    rows+=`<div class="row${rowCls(i)}" style="height:${rh}px">${T.map((t,k)=>`<div class="tk" style="top:${k*RH}px">${t.tl}${t.tb}${t.tm}</div>`).join("")}</div>`});
   let ov=lines;
   // 세로선(Shape "|"): 그룹의 첫 행 위부터 마지막 행 아래까지. 상단에 "Name 월/일" 표시
   let vlab="";
@@ -613,69 +632,85 @@ $("chart").addEventListener("mousemove",e=>{if(!view||rz)return hideCur();
 const shapeSt=k=>k=="ci"?"ellipse;":k=="sq"?"rounded=0;":k=="up"?"triangle;direction=north;":k=="dn"?"triangle;direction=south;":"rhombus;";
 function toDrawio(){if(!view)return"";
   const {mn,mx,ppd,LW,W,CX,out,today,RY,TH,trk}=view,n=out.length,X=d=>(d-mn)*ppd,H=HH+TH;
-  const K={grp:["#E4E9EE","#F0F3F5","#F7F9FA","#FBFCFC","#FDFDFD"],line:"#E3E6EA",yr:"#4A5565",bd:"#2A3340",fg:"#1D2430",mut:"#6A7383",
-    hl:"#7E22CE",b:["#2F6F73","#4F5FAE","#8A5A9C"],done:"#5B8A3C",late:"#C2412D",ms:"#D98E04",act:"#1D2430",sm:"#B9C0C9"};
-  const r2=v=>Math.round(v*100)/100;let id=2;const cells=[];
-  const rect=(x,y,w,h,v,st)=>{const i="c"+(id++);cells.push(`<mxCell id="${i}" value="${esc(v||"").replace(/\n/g,"&#xa;")}" style="${st}" vertex="1" parent="1"><mxGeometry x="${r2(x)}" y="${r2(y)}" width="${r2(w)}" height="${r2(h)}" as="geometry"/></mxCell>`);return i};
-  const line=(x1,y1,x2,y2,st)=>cells.push(`<mxCell id="c${id++}" style="endArrow=none;html=0;${st}" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="${r2(x1)}" y="${r2(y1)}" as="sourcePoint"/><mxPoint x="${r2(x2)}" y="${r2(y2)}" as="targetPoint"/></mxGeometry></mxCell>`);
+  // 색은 지금 보고 있는 화면(밝게/어둡게/자동)의 CSS 토큰에서 읽는다. 그래서 내보낸 결과가 화면과 같은 테마가 된다
+  const tok=(n,d)=>rgbOf(getComputedStyle(document.documentElement).getPropertyValue(n))||d,bgc=bgRGB(),hx=n=>hexOf(tok(n,[128,128,128]));
+  const K={bg:hexOf(bgc),grp:L1MIX.map(t=>hexOf(mixRGB(tok("--grp",bgc),bgc,t))),line:hx("--line"),yr:hx("--yr"),bd:hx("--bd"),fg:hx("--fg"),mut:hx("--mut"),
+    hl:hx("--hl"),b:[hx("--b0"),hx("--b1"),hx("--b2")],done:hx("--done"),late:hx("--late"),ms:hx("--ms"),act:hx("--act"),sm:hexOf(mixRGB(tok("--mut",[128,128,128]),bgc,.45))}; // sm: 화면의 요약 막대 색
+  const r2=v=>Math.round(v*100)/100;let id=2;const cells=[];let sink=cells; // 도형은 sink 에 쌓는다 (층별로 모았다가 화면과 같은 순서로 cells 에 옮김)
+  const rect=(x,y,w,h,v,st)=>{const i="c"+(id++);sink.push(`<mxCell id="${i}" value="${esc(v||"").replace(/\n/g,"&#xa;")}" style="${st}" vertex="1" parent="1"><mxGeometry x="${r2(x)}" y="${r2(y)}" width="${r2(w)}" height="${r2(h)}" as="geometry"/></mxCell>`);return i};
+  const line=(x1,y1,x2,y2,st)=>sink.push(`<mxCell id="c${id++}" style="endArrow=none;html=0;${st}" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="${r2(x1)}" y="${r2(y1)}" as="sourcePoint"/><mxPoint x="${r2(x2)}" y="${r2(y2)}" as="targetPoint"/></mxGeometry></mxCell>`);
   const text=(x,y,w,h,v,st)=>rect(x,y,w,h,v,`text;html=0;strokeColor=none;fillColor=none;${st}`);
   const box=`rounded=0;html=0;strokeColor=${K.line};fontColor=${K.fg};`;
   // 왼쪽 레벨 셀
-  const lvFill=k=>{const c=L1C[P(out[k.i])[0]];if(!c)return`fillColor=${K.grp[Math.min(k.c,4)]};`;const m=mixRGB(c,[255,255,255],L1MIX[Math.min(k.c,4)]);return`fillColor=${hexOf(m)};fontColor=${fgFor(m)};`}; // 내보내기는 밝은 배경 기준
+  const lvFill=k=>{const c=L1C[P(out[k.i])[0]];if(!c)return`fillColor=${K.grp[Math.min(k.c,4)]};`;const m=mixRGB(c,bgc,L1MIX[Math.min(k.c,4)]);return`fillColor=${hexOf(m)};fontColor=${fgFor(m)};`}; // 화면과 같이 배경색과 섞는다
   layoutLeft(out,CX).forEach(k=>rect(k.x,HH+RY[k.i],k.w,RY[k.i+k.span]-RY[k.i],k.text,box+lvFill(k)+`align=left;spacingLeft=6;verticalAlign=middle;fontStyle=${k.c==0?1:0};`+(k.el?`fontColor=${K.mut};align=center;spacingLeft=0;`:"")));
-  rect(0,0,LW,HH,"",box+"fillColor=#FFFFFF;");
+  rect(0,0,LW,HH,"",box+`fillColor=${K.bg};`);
   // 시간축 헤더(연/월) + 세로 구분선
   let y=new Date(mn*D).getUTCFullYear(),m=new Date(mn*D).getUTCMonth(),ys=null,yy=y;
-  const flush=end=>{if(ys!=null)rect(LW+X(ys),0,X(end)-X(ys),22,String(yy),box+`fillColor=#FFFFFF;align=left;spacingLeft=6;fontStyle=1;strokeColor=${K.yr};`)};
+  const flush=end=>{if(ys!=null)rect(LW+X(ys),0,X(end)-X(ys),22,String(yy),box+`fillColor=${K.bg};align=left;spacingLeft=6;fontStyle=1;strokeColor=${K.yr};`)};
   for(;;){const s=Math.floor(Date.UTC(y,m,1)/D);if(s>=mx)break;const e=Math.floor(Date.UTC(y,m+1,1)/D),jan=m==0||ys==null;
     if(jan){flush(s);ys=s;yy=y}
-    rect(LW+X(s),22,(e-s)*ppd,22,String(m+1),box+`fillColor=#FFFFFF;fontColor=${K.mut};fontSize=11;`);
+    rect(LW+X(s),22,(e-s)*ppd,22,String(m+1),box+`fillColor=${K.bg};fontColor=${K.mut};fontSize=11;`);
     line(LW+X(s),HH,LW+X(s),H,`strokeColor=${jan?K.yr:K.line};strokeWidth=${jan?2:1};`);
     if(++m>11){m=0;y++}}
   flush(mx);
-  for(let i=0;i<=n;i++)line(LW,HH+RY[i],LW+W,HH+RY[i],`strokeColor=${K.line};`);
-  if(today>=mn&&today<mx)line(LW+X(today),HH,LW+X(today),H,`strokeColor=${K.late};dashed=1;`);
+  for(let i=0;i<=n;i++){const lv=i>0&&i<n?bndLvl(out[i-1],out[i]):9; // L1/L2 경계는 왼쪽 패널까지 이어서 굵고 진하게 (L1: 전체 폭, L2: L2 열부터)
+    if(lv===0)line(0,HH+RY[i],LW+W,HH+RY[i],`strokeColor=${K.yr};strokeWidth=2;`);
+    else if(lv===1)line(CX[1]??LW,HH+RY[i],LW+W,HH+RY[i],`strokeColor=${K.mut};`);
+    else line(LW,HH+RY[i],LW+W,HH+RY[i],`strokeColor=${K.line};`)}
+  // 겹침 순서는 화면(HTML)과 같게: 격자·세로선·Today·의존성 화살표(z0) < 행 내용(z1: 트랙별로 선·띠 < 막대·기간문구 < 마일스톤 이름·도형·날짜) < 실적 막대(z2) < 세로선 라벨(z3)
+  const vlCells=[];
   (view.vlS||[]).forEach(({o,i1,i2})=>{const x=LW+X(o.d);
     line(x,HH+RY[i1],x,HH+RY[i2+1],`strokeColor=${K.hl};strokeWidth=1.5;dashed=1;dashPattern=6 3;`);
-    rect(x-60,HH+RY[i1]-15,120,14,`<b>${esc(o.text)}</b> ${fmd(o.d)}`,`text;html=1;strokeColor=none;fillColor=none;fontSize=10;align=center;fontColor=${K.hl};`)});
+    sink=vlCells;rect(x-60,HH+RY[i1]-15,120,14,`<b>${esc(o.text)}</b> ${fmd(o.d)}`,`text;html=1;strokeColor=none;fillColor=none;fontSize=10;align=center;fontColor=${K.hl};`);sink=cells});
+  if(today>=mn&&today<mx)line(LW+X(today),HH,LW+X(today),H,`strokeColor=${K.late};dashed=1;`);
   // 행 내용
-  const pos={},flat=[];
+  const pos={},flat=[],actCells=[],rowsAt=cells.length;
   out.forEach((row,i)=>{const top0=HH+RY[i];let top=top0;
+    const T=Array.from({length:trk[i].n},()=>({tl:[],tb:[],tm:[]})),at=(o,l)=>{sink=T[trk[i].tk.get(o)??trk[i].c][l]},done=()=>{T.forEach(t=>cells.push(...t.tl,...t.tb,...t.tm));sink=cells};
     if(row.sum){let a0=null,b0=null;
       row.its.forEach(o=>[o.ms?o.d:o.s,o.ms?o.d:o.e].forEach(v=>{if(v!=null){a0=a0==null?v:Math.min(a0,v);b0=b0==null?v:Math.max(b0,v)}}));
+      sink=T[0].tl;
       if(a0!=null){rect(LW+X(a0),top+20,Math.max(2,(b0-a0+1)*ppd),8,"",`rounded=1;html=0;fillColor=${K.sm};strokeColor=${K.bd};`);
         text(LW+X(b0+1)+4,top+14,200,20,`${row.cnt}개 행 · ${dur(a0,b0)} (${fmd(a0)} ~ ${fmd(b0)})`,`fontSize=10;fontColor=${K.mut};align=left;`)}
+      sink=T[0].tm;
       row.its.forEach(o=>{if(o.ms)rect(LW+X(o.d)-4,top+20,8,8,"",`${shapeSt(o.kind)}html=0;fillColor=${K.ms};strokeColor=${K.bd};`)});
-      return}
+      done();return}
     let bi=0;
     row.its.forEach(o=>{top=top0+(trk[i].tk.get(o)??trk[i].c)*RH; // 트랙 오프셋
       const bh=Math.round((o.line||24)*o.fs),bt=o.line?Math.round(26-bh/2):Math.round((RH-14-bh)/2),hasPl=!o.ms&&o.s!=null&&o.e!=null;
       if(o.ms){const x=LW+X(o.d),tri=o.kind=="up"||o.kind=="dn",{s,d}=msSize(o),sw=tri?Math.round(s*1.12):o.kind?s:s,sh=s,st=shapeSt(o.kind); // 화면과 같은 크기: 높이/대각선 17px×Figure Size
-        const cid=rect(x-sw/2,top+MS_C-sh/2,sw,sh,"",`${st}html=0;fillColor=${K.ms};strokeColor=${K.bd};`);
+        at(o,"tm");
         if(o.text.includes("\n"))text(x+sw/2+2,top+1,200,24,o.text,`fontSize=${Math.min(o.fz,11)};fontStyle=1;align=left;verticalAlign=top;fontColor=${K.fg};`);
         else text(x-100,top+1,200,16,o.text,`fontSize=${o.fz};fontStyle=1;align=center;fontColor=${K.fg};`);
+        const cid=rect(x-sw/2,top+MS_C-sh/2,sw,sh,"",`${st}html=0;fillColor=${K.ms};strokeColor=${K.bd};`);
         text(x-50,top+33,100,14,fmd(o.d),`fontSize=9;fontColor=${K.mut};align=center;`);
         flat.push({o,i,cid})}
       else if(hasPl&&trk[i].band?.has(o)){ // 마일스톤 줄의 띠 (화면과 같은 규칙)
-        const st=cls(o.st),cr=rgbOf(o.color),fill=st?K[st]:cr?hexOf(cr):K.b[bi++%3],h=o.bandSh||14,fz=Math.min(o.fz,11);
+        const st=cls(o.st),cr=rgbOf(o.color),fill=st?K[st]:cr?hexOf(cr):K.b[bi++%3],h=Math.round((o.bandSh||14)*o.fs),fz=Math.min(o.fz,11);
         const bw=Math.max(2,(o.e-o.s+1)*ppd),lb=bandLabel(o,row.its,X,fz);
+        at(o,"tl");
         const cid=rect(LW+X(o.s),top+26-h/2,bw,h,"",`rounded=1;arcSize=30;html=0;fillColor=${fill};strokeColor=none;`);
         if(lb)text(LW+lb.cx-lb.w/2,top+(h>=14?19:26-h/2-15),lb.w,14,o.text.split("\n")[0],`fontSize=${fz};fontStyle=1;align=center;fontColor=${h>=14?txt(fill):K.fg};`);
-        const bd=bandDur(o,row.its,X);if(bd)text(LW+bd.x,top+33,bd.w,14,`${dur(o.s,o.e)} (${fmd(o.s)} ~ ${fmd(o.e)})`,`fontSize=9;fontColor=${K.mut};align=left;`);
+        at(o,"tb");const bd=bandDur(o,row.its,X);if(bd)text(LW+bd.x,top+33,bd.w,14,`${dur(o.s,o.e)} (${fmd(o.s)} ~ ${fmd(o.e)})`,`fontSize=9;fontColor=${K.mut};align=left;`);
         flat.push({o,i,cid})}
       else if(hasPl){const st=cls(o.st),fill=st?K[st]:o.line?K.b[0]:(/^#[0-9a-f]{3,8}$/i.test(o.color)?o.color:K.b[bi++%3]);
         const bw=Math.max(2,(o.e-o.s+1)*ppd),bfz=o.line?o.fz:fitFz(o.text,o.fz,bw-10);
+        at(o,o.line?"tl":"tb");
         const cid=rect(LW+X(o.s),top+bt,bw,bh,o.line?"":o.text,`rounded=${o.line?0:1};arcSize=30;html=0;fillColor=${fill};strokeColor=${o.line?"none":K.bd};fontColor=${txt(fill)};fontStyle=1;fontSize=${bfz};align=left;spacingLeft=4;whiteSpace=wrap;overflow=hidden;`);
-        if(!o.line)text(LW+X(o.s)-4,top+bt+bh,260,14,`${dur(o.s,o.e)} (${fmd(o.s)} ~ ${fmd(o.e)})`,`fontSize=9;fontColor=${K.mut};align=left;`);
+        at(o,"tb");if(!o.line)text(LW+X(o.s)-4,top+bt+bh,260,14,`${dur(o.s,o.e)} (${fmd(o.s)} ~ ${fmd(o.e)})`,`fontSize=9;fontColor=${K.mut};align=left;`);
         flat.push({o,i,cid})}
-      if(o.as!=null){const ae=o.ae??today;rect(LW+X(o.as),top+(hasPl&&!o.line?bt+bh-5:38),Math.max(2,(ae-o.as+1)*ppd),4,"",`rounded=1;html=0;fillColor=${K.act};strokeColor=none;`)}
-    })});
+      if(o.as!=null){const ae=o.ae??today;sink=actCells;rect(LW+X(o.as),top+(hasPl&&!o.line?bt+bh-5:38),Math.max(2,(ae-o.as+1)*ppd),4,"",`rounded=1;html=0;fillColor=${K.act};strokeColor=none;`)}
+      sink=cells;
+    });done()});
   // 의존성 화살표
   flat.forEach(f=>{pos[f.o.id||("#"+f.o.i)]=f});
+  const edgeCells=[];
   flat.forEach(({o,cid})=>[[o.sd,"entryX=0;entryY=0.5;"],[o.ed,"entryX=1;entryY=0.5;"]].forEach(([v,ent])=>
     (v||"").split(/[,\s;]+/).filter(Boolean).forEach(d=>{const p=pos[d];if(!p)return;
-      cells.push(`<mxCell id="c${id++}" style="edgeStyle=orthogonalEdgeStyle;html=0;endArrow=block;endFill=1;strokeColor=${K.mut};exitX=1;exitY=0.5;${ent}" edge="1" parent="1" source="${p.cid}" target="${cid}"><mxGeometry relative="1" as="geometry"/></mxCell>`)})));
-  return `<mxGraphModel dx="0" dy="0" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="${r2(LW+W)}" pageHeight="${r2(H)}" background="#FFFFFF"><root><mxCell id="0"/><mxCell id="1" parent="0"/>${cells.join("")}</root></mxGraphModel>`;
+      edgeCells.push(`<mxCell id="c${id++}" style="edgeStyle=orthogonalEdgeStyle;html=0;endArrow=block;endFill=1;strokeColor=${K.mut};exitX=1;exitY=0.5;${ent}" edge="1" parent="1" source="${p.cid}" target="${cid}"><mxGeometry relative="1" as="geometry"/></mxCell>`)})));
+  cells.splice(rowsAt,0,...edgeCells);cells.push(...actCells,...vlCells);
+  return `<mxGraphModel dx="0" dy="0" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="${r2(LW+W)}" pageHeight="${r2(H)}" background="${K.bg}" adaptiveColors="none"><root><mxCell id="0"/><mxCell id="1" parent="0"/>${cells.join("")}</root></mxGraphModel>`;
 }
 $("drawio").onclick=()=>{const xml=toDrawio();if(!xml)return;
   // 팝업 차단을 피하려면 window.open 이 클릭 핸들러 안에서 동기적으로 먼저 호출되어야 한다
@@ -683,6 +718,107 @@ $("drawio").onclick=()=>{const xml=toDrawio();if(!xml)return;
   const note=w?"draw.io 열림":"팝업이 차단됨 — 허용 후 다시 누르세요";
   navigator.clipboard?.writeText(xml).then(()=>{$("info").textContent=`${note} · XML 클립보드 복사됨 (draw.io 캔버스에서 Ctrl+V 로도 붙여넣기 가능)`},
     ()=>{$("info").textContent=`${note} · 클립보드 복사 실패`})};
+
+// ---- PowerPoint 내보내기: toDrawio() 가 만든 도형 목록(좌표·색·글꼴)을 그대로 읽어 편집 가능한 .pptx 로 만든다 ----
+// 외부 라이브러리 없이 .pptx(ZIP, 무압축)를 직접 만든다. 도형은 PowerPoint 기본 도형(사각형/원/마름모/삼각형/선/꺾은선)이다.
+const PX=9525,PPT_MAX=5300; // 1px = 9525 EMU(96dpi). PowerPoint 슬라이드 한 변 한계(56in ≈ 5376px)를 넘으면 전체를 비례 축소
+const PPT_MIME="application/vnd.openxmlformats-officedocument.presentationml.presentation";
+const CRC_T=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc32=b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=CRC_T[(c^b[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0};
+function zipStore(files){ // files: [[경로, 문자열|Uint8Array]] -> Uint8Array (압축 없는 ZIP)
+  const enc=new TextEncoder(),u16=n=>[n&255,(n>>8)&255],u32=n=>[n&255,(n>>8)&255,(n>>16)&255,(n>>>24)&255],parts=[],cen=[];let off=0;
+  files.forEach(([name,data])=>{const nb=enc.encode(name),db=typeof data==="string"?enc.encode(data):data,crc=crc32(db);
+    const lh=new Uint8Array([0x50,0x4b,3,4,...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),...u32(crc),...u32(db.length),...u32(db.length),...u16(nb.length),...u16(0)]);
+    parts.push(lh,nb,db);
+    cen.push(new Uint8Array([0x50,0x4b,1,2,...u16(20),...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),...u32(crc),...u32(db.length),...u32(db.length),...u16(nb.length),...u16(0),...u16(0),...u16(0),...u16(0),...u32(0),...u32(off)]),nb);
+    off+=lh.length+nb.length+db.length});
+  const cd=cen.reduce((a,b)=>a+b.length,0),end=new Uint8Array([0x50,0x4b,5,6,...u16(0),...u16(0),...u16(files.length),...u16(files.length),...u32(cd),...u32(off),...u16(0)]);
+  const all=[...parts,...cen,end],out=new Uint8Array(all.reduce((a,b)=>a+b.length,0));let p=0;all.forEach(b=>{out.set(b,p);p+=b.length});return out}
+const NS_A="http://schemas.openxmlformats.org/drawingml/2006/main",NS_R="http://schemas.openxmlformats.org/officeDocument/2006/relationships",NS_P="http://schemas.openxmlformats.org/presentationml/2006/main";
+const XML_H='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
+const REL=(id,type,target)=>`<Relationship Id="${id}" Type="${NS_R}/${type}" Target="${target}"/>`;
+const RELS=l=>`${XML_H}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${l.join("")}</Relationships>`;
+const GRP0='<p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr>';
+const mxStyle=s=>{const o={};(s||"").split(";").forEach(t=>{if(!t)return;const i=t.indexOf("=");if(i<0)o[t]=true;else o[t.slice(0,i)]=t.slice(i+1)});return o};
+const hex6=c=>{c=(c||"").trim();if(/^#[0-9a-f]{3}$/i.test(c))c="#"+[...c.slice(1)].map(v=>v+v).join("");return/^#[0-9a-f]{6}/i.test(c)?c.slice(1,7).toUpperCase():null};
+const unent=s=>s.replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&amp;/g,"&");
+// 문단/글자 조각: html=1 값의 <b>…</b> 만 굵게 인식, 줄바꿈은 문단으로
+const pptParas=(v,html)=>String(v||"").split("\n").map(p=>{if(!html)return[{t:p,b:false}];const r=[];p.replace(/<b>(.*?)<\/b>|([^<]+)/g,(m,b,t)=>{r.push(b!=null?{t:unent(b),b:true}:{t:unent(t),b:false});return m});return r});
+function pptxFiles(){
+  const xml=toDrawio();if(!xml)return null;
+  const doc=new DOMParser().parseFromString(xml,"text/xml"),gm=doc.querySelector("mxGraphModel");
+  const pw=+gm.getAttribute("pageWidth"),ph=+gm.getAttribute("pageHeight"),sc=Math.min(1,PPT_MAX/Math.max(pw,ph));
+  const E=v=>Math.round(v*sc*PX),cells=[...doc.querySelectorAll("mxCell")].filter(c=>c.getAttribute("id")!=="0"&&c.getAttribute("id")!=="1"),byId={};
+  cells.forEach(c=>{const g=c.querySelector("mxGeometry");if(c.getAttribute("vertex")==="1"&&g)byId[c.getAttribute("id")]={x:+g.getAttribute("x"),y:+g.getAttribute("y"),w:+g.getAttribute("width"),h:+g.getAttribute("height")}});
+  let sid=1;const nid=()=>++sid;
+  const fillX=c=>c?`<a:solidFill><a:srgbClr val="${c}"/></a:solidFill>`:"<a:noFill/>";
+  const lnX=(st,extra="")=>{const c=st.strokeColor==="none"?null:hex6(st.strokeColor)||(st.text?null:"000000"),w=Math.max(1,Math.round((parseFloat(st.strokeWidth)||1)*sc*PX));
+    if(!c)return"<a:ln><a:noFill/></a:ln>";
+    const dash=st.dashed==="1"?`<a:prstDash val="${st.dashPattern?"dash":"sysDash"}"/>`:"";
+    return`<a:ln w="${w}">${fillX(c)}${dash}${extra}</a:ln>`};
+  const shapes=[];
+  cells.forEach(c=>{const st=mxStyle(c.getAttribute("style")),g=c.querySelector("mxGeometry");
+    if(c.getAttribute("vertex")==="1"&&g){
+      const x=+g.getAttribute("x"),y=+g.getAttribute("y"),w=+g.getAttribute("width"),h=+g.getAttribute("height"),isText=!!st.text,html=st.html==="1";
+      let prst="rect",flipV="",av="<a:avLst/>";
+      if(st.ellipse)prst="ellipse";else if(st.rhombus)prst="diamond";
+      else if(st.triangle){prst="triangle";if(st.direction==="south")flipV=' flipV="1"'}
+      else if(st.rounded==="1")av=`<a:avLst><a:gd name="adj" fmla="val ${Math.min(15000,Math.round((parseFloat(st.arcSize)||15)*1000))}"/></a:avLst>`,prst="roundRect";
+      const fill=isText?null:(st.fillColor==="none"?null:hex6(st.fillColor)||"FFFFFF"),paras=pptParas(c.getAttribute("value"),html);
+      const has=paras.some(p=>p.some(r=>r.t));
+      const fs=parseFloat(st.fontSize)||12,sz=Math.max(100,Math.round(fs*sc*75)),bold=(parseInt(st.fontStyle)||0)&1,col=hex6(st.fontColor)||"000000";
+      const algn=st.align==="left"?"l":st.align==="right"?"r":"ctr",anc=st.verticalAlign==="top"?"t":st.verticalAlign==="bottom"?"b":"ctr";
+      const rpr=b=>`<a:rPr lang="ko-KR" sz="${sz}" b="${b?1:0}" dirty="0">${fillX(col)}<a:latin typeface="Arial"/><a:ea typeface="Malgun Gothic"/><a:cs typeface="Arial"/></a:rPr>`;
+      const body=has?`<p:txBody><a:bodyPr wrap="none" lIns="${E(parseFloat(st.spacingLeft)||0)}" tIns="0" rIns="0" bIns="0" rtlCol="0" anchor="${anc}"><a:noAutofit/></a:bodyPr><a:lstStyle/>${paras.map(p=>`<a:p><a:pPr algn="${algn}"/>${p.filter(r=>r.t).map(r=>`<a:r>${rpr(r.b||bold)}<a:t>${esc(r.t)}</a:t></a:r>`).join("")||`<a:endParaRPr lang="ko-KR" sz="${sz}"/>`}</a:p>`).join("")}</p:txBody>`:"";
+      shapes.push(`<p:sp><p:nvSpPr><p:cNvPr id="${nid()}" name="${isText?"텍스트":"도형"} ${sid}"/><p:cNvSpPr${isText?' txBox="1"':""}/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm${flipV}><a:off x="${E(x)}" y="${E(y)}"/><a:ext cx="${E(w)}" cy="${E(h)}"/></a:xfrm><a:prstGeom prst="${prst}">${av}</a:prstGeom>${fillX(fill)}${lnX(st)}</p:spPr>${body}</p:sp>`)}
+    else if(c.getAttribute("edge")==="1"){
+      let x1,y1,x2,y2,prst="line",arrow="";
+      const sp=c.querySelector('mxPoint[as="sourcePoint"]'),tp=c.querySelector('mxPoint[as="targetPoint"]');
+      if(sp&&tp){x1=+sp.getAttribute("x");y1=+sp.getAttribute("y");x2=+tp.getAttribute("x");y2=+tp.getAttribute("y")}
+      else{const s=byId[c.getAttribute("source")],t=byId[c.getAttribute("target")];if(!s||!t)return; // 의존성 화살표: 앞 도형의 오른쪽 가운데 -> 뒤 도형의 왼쪽(또는 오른쪽) 가운데
+        x1=s.x+s.w;y1=s.y+s.h/2;x2=t.x+(st.entryX==="1"?t.w:0);y2=t.y+t.h/2;prst="bentConnector3";arrow='<a:tailEnd type="triangle" w="med" len="med"/>'}
+      const fh=x2<x1?' flipH="1"':"",fv=y2<y1?' flipV="1"':"";
+      shapes.push(`<p:cxnSp><p:nvCxnSpPr><p:cNvPr id="${nid()}" name="${prst==="line"?"선":"의존성"} ${sid}"/><p:cNvCxnSpPr/><p:nvPr/></p:nvCxnSpPr><p:spPr><a:xfrm${fh}${fv}><a:off x="${E(Math.min(x1,x2))}" y="${E(Math.min(y1,y2))}"/><a:ext cx="${E(Math.abs(x2-x1))}" cy="${E(Math.abs(y2-y1))}"/></a:xfrm><a:prstGeom prst="${prst}"><a:avLst/></a:prstGeom>${lnX({...st,text:false},arrow)}</p:spPr></p:cxnSp>`)}});
+  const cx=E(pw),cy=E(ph),nsd=`xmlns:a="${NS_A}" xmlns:r="${NS_R}" xmlns:p="${NS_P}"`,clr=(n,v)=>`<a:${n}><a:srgbClr val="${v}"/></a:${n}>`;
+  const fm='<a:latin typeface="Arial"/><a:ea typeface="Malgun Gothic"/><a:cs typeface="Arial"/>',fill3='<a:solidFill><a:schemeClr val="phClr"/></a:solidFill>'.repeat(3);
+  const title=(document.querySelector("h1")?.textContent||"Gantt").trim(),now=new Date().toISOString().replace(/\.\d+Z$/,"Z");
+  return[
+    ["[Content_Types].xml",`${XML_H}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>`
+      +[["/ppt/presentation.xml","presentationml.presentation.main"],["/ppt/slideMasters/slideMaster1.xml","presentationml.slideMaster"],["/ppt/slideLayouts/slideLayout1.xml","presentationml.slideLayout"],["/ppt/slides/slide1.xml","presentationml.slide"],["/ppt/presProps.xml","presentationml.presProps"],["/ppt/viewProps.xml","presentationml.viewProps"],["/ppt/tableStyles.xml","presentationml.tableStyles"],["/ppt/theme/theme1.xml","theme"]].map(([p,t])=>`<Override PartName="${p}" ContentType="application/vnd.openxmlformats-officedocument.${t}+xml"/>`).join("")
+      +'<Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/><Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/></Types>'],
+    ["_rels/.rels",RELS([REL("rId1","officeDocument","ppt/presentation.xml"),`<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/>`,REL("rId3","extended-properties","docProps/app.xml")])],
+    ["docProps/core.xml",`${XML_H}<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>${esc(title)}</dc:title><dc:creator>Gantt Master</dc:creator><dcterms:created xsi:type="dcterms:W3CDTF">${now}</dcterms:created><dcterms:modified xsi:type="dcterms:W3CDTF">${now}</dcterms:modified></cp:coreProperties>`],
+    ["docProps/app.xml",`${XML_H}<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties"><Application>Gantt Master</Application><Slides>1</Slides></Properties>`],
+    ["ppt/presentation.xml",`${XML_H}<p:presentation ${nsd} saveSubsetFonts="1"><p:sldMasterIdLst><p:sldMasterId id="2147483648" r:id="rId1"/></p:sldMasterIdLst><p:sldIdLst><p:sldId id="256" r:id="rId2"/></p:sldIdLst><p:sldSz cx="${cx}" cy="${cy}"/><p:notesSz cx="6858000" cy="9144000"/></p:presentation>`],
+    ["ppt/_rels/presentation.xml.rels",RELS([REL("rId1","slideMaster","slideMasters/slideMaster1.xml"),REL("rId2","slide","slides/slide1.xml"),REL("rId3","presProps","presProps.xml"),REL("rId4","viewProps","viewProps.xml"),REL("rId5","theme","theme/theme1.xml"),REL("rId6","tableStyles","tableStyles.xml")])],
+    ["ppt/presProps.xml",`${XML_H}<p:presentationPr ${nsd}/>`],
+    ["ppt/viewProps.xml",`${XML_H}<p:viewPr ${nsd}><p:normalViewPr><p:restoredLeft sz="15620"/><p:restoredTop sz="94660"/></p:normalViewPr><p:gridSpacing cx="76200" cy="76200"/></p:viewPr>`],
+    ["ppt/tableStyles.xml",`${XML_H}<a:tblStyleLst xmlns:a="${NS_A}" def="{5C22544A-7EE6-4342-B048-85BDC9FD1C3A}"/>`],
+    ["ppt/slideMasters/slideMaster1.xml",`${XML_H}<p:sldMaster ${nsd}><p:cSld><p:bg><p:bgPr><a:solidFill><a:srgbClr val="${hex6(gm.getAttribute("background"))||"FFFFFF"}"/></a:solidFill><a:effectLst/></p:bgPr></p:bg><p:spTree>${GRP0}</p:spTree></p:cSld><p:clrMap bg1="lt1" tx1="dk1" bg2="lt2" tx2="dk2" accent1="accent1" accent2="accent2" accent3="accent3" accent4="accent4" accent5="accent5" accent6="accent6" hlink="hlink" folHlink="folHlink"/><p:sldLayoutIdLst><p:sldLayoutId id="2147483649" r:id="rId1"/></p:sldLayoutIdLst><p:txStyles><p:titleStyle><a:lvl1pPr><a:defRPr sz="1800"/></a:lvl1pPr></p:titleStyle><p:bodyStyle><a:lvl1pPr><a:defRPr sz="1800"/></a:lvl1pPr></p:bodyStyle><p:otherStyle><a:lvl1pPr><a:defRPr sz="1800"/></a:lvl1pPr></p:otherStyle></p:txStyles></p:sldMaster>`],
+    ["ppt/slideMasters/_rels/slideMaster1.xml.rels",RELS([REL("rId1","slideLayout","../slideLayouts/slideLayout1.xml"),REL("rId2","theme","../theme/theme1.xml")])],
+    ["ppt/slideLayouts/slideLayout1.xml",`${XML_H}<p:sldLayout ${nsd} type="blank" preserve="1"><p:cSld name="Blank"><p:spTree>${GRP0}</p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sldLayout>`],
+    ["ppt/slideLayouts/_rels/slideLayout1.xml.rels",RELS([REL("rId1","slideMaster","../slideMasters/slideMaster1.xml")])],
+    ["ppt/theme/theme1.xml",`${XML_H}<a:theme xmlns:a="${NS_A}" name="Gantt"><a:themeElements><a:clrScheme name="Gantt">${clr("dk1","1D2430")}${clr("lt1","FFFFFF")}${clr("dk2","44546A")}${clr("lt2","E7E6E6")}${clr("accent1","2F6F73")}${clr("accent2","4F5FAE")}${clr("accent3","8A5A9C")}${clr("accent4","D98E04")}${clr("accent5","5B8A3C")}${clr("accent6","C2412D")}${clr("hlink","0563C1")}${clr("folHlink","954F72")}</a:clrScheme><a:fontScheme name="Gantt"><a:majorFont>${fm}</a:majorFont><a:minorFont>${fm}</a:minorFont></a:fontScheme><a:fmtScheme name="Gantt"><a:fillStyleLst>${fill3}</a:fillStyleLst><a:lnStyleLst>${'<a:ln w="6350"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:ln>'.repeat(3)}</a:lnStyleLst><a:effectStyleLst>${"<a:effectStyle><a:effectLst/></a:effectStyle>".repeat(3)}</a:effectStyleLst><a:bgFillStyleLst>${fill3}</a:bgFillStyleLst></a:fmtScheme></a:themeElements></a:theme>`],
+    ["ppt/slides/slide1.xml",`${XML_H}<p:sld ${nsd}><p:cSld><p:spTree>${GRP0}${shapes.join("")}</p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sld>`],
+    ["ppt/slides/_rels/slide1.xml.rels",RELS([REL("rId1","slideLayout","../slideLayouts/slideLayout1.xml")])]]}
+const toPptx=()=>{const f=pptxFiles();return f&&zipStore(f)};
+// 저장: 지원하는 브라우저(Chrome/Edge)는 '다른 이름으로 저장' 창을 띄우고, 아니면 일반 다운로드로 내려받는다
+async function savePptx(bytes,name){
+  const blob=new Blob([bytes],{type:PPT_MIME});
+  if(window.showSaveFilePicker){
+    try{const h=await showSaveFilePicker({suggestedName:name,types:[{description:"PowerPoint 프레젠테이션",accept:{[PPT_MIME]:[".pptx"]}}]});
+      const w=await h.createWritable();await w.write(blob);await w.close();return{ok:true,how:"saved",name:h.name||name}}
+    catch(e){if(e&&e.name==="AbortError")return{ok:false,how:"cancel"}} // 그 밖의 오류(보안 정책 등)는 아래 다운로드로 대체
+  }
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),15000);return{ok:true,how:"download",name}}
+$("pptx").onclick=async()=>{const info=$("info");
+  let bytes;try{bytes=toPptx()}catch(e){info.textContent="PowerPoint 만들기 실패: "+e.message;return}
+  if(!bytes)return;
+  const d=new Date(),p=n=>String(n).padStart(2,"0"),title=(document.querySelector("h1")?.textContent||"gantt").trim().replace(/[\\/:*?"<>|\s]+/g,"_");
+  info.textContent="PowerPoint 파일 저장 위치를 선택하세요…";
+  const r=await savePptx(bytes,`${title}_${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}.pptx`);
+  info.textContent=r.how==="cancel"?"저장을 취소했습니다":r.how==="saved"?`PowerPoint 저장 완료: ${r.name}`:`PowerPoint 다운로드 시작: ${r.name} (브라우저의 다운로드 폴더를 확인하세요)`};
 
 // ---- 테마: system(시스템 설정 따름) / light / dark ----
 // 우선순위: 사용자가 이 브라우저에서 고른 값(localStorage) > 변환 시 지정한 기본값(meta theme-default) > system
