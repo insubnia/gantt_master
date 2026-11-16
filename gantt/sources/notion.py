@@ -11,6 +11,7 @@ ID가 데이터베이스면 query로 모든 행을 읽고, 페이지면 첫 번�
 데이터베이스 속성 -> 문자열 변환 (열 이름은 속성 이름 그대로)
   title/rich_text 텍스트, date 시작일(종료일이 있으면 "시작 ~ 종료"), select/status 이름,
   multi_select 쉼표 연결, number 숫자, checkbox "x"/"", people 이름, relation ID, formula/rollup 값
+  relation 은 상대 행의 페이지 ID(쉼표 구분). 각 행의 페이지 ID 는 'ID' 열로 함께 내려준다(ID 속성이 없을 때).
 """
 import json
 import re
@@ -121,8 +122,15 @@ class NotionSource(Source):
             pages.sort(key=lambda p: p.get("created_time", ""))
             how = "정렬 열(순서/Order/Seq/No)이 없어 생성 시각순"
         rows = [[self._prop_text(p["properties"].get(h)) for h in header] for p in pages]
+        # relation 속성(Dependencies 등)은 상대 행의 페이지 ID 를 돌려주므로, 각 행의 페이지 ID 를 'ID' 열로 채워 서로 이을 수 있게 한다.
+        # (DB 에 이미 ID 라는 속성이 있으면 그 값을 그대로 쓴다)
+        add_id = not any(h.strip().lower() == "id" for h in header)
+        if add_id:
+            header = header + ["ID"]
+            rows = [r + [p["id"].replace("-", "")] for r, p in zip(rows, pages)]
         t = Table.from_rows([header] + rows, origin=f"notion database '{title}'")
-        t.notes.append(f"Notion DB '{title}' 속성 {len(header)}개를 열로 사용, 행은 {how}")
+        t.notes.append(f"Notion DB '{title}' 속성 {len(header) - add_id}개를 열로 사용, 행은 {how}"
+                       + (", 'ID' 열은 Notion 페이지 ID로 채움(relation 연결용)" if add_id else ""))
         return t
 
     @classmethod
