@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Master Schedule Gantt</title>
-<meta name="template-version" content="0.27.0">
+<meta name="template-version" content="0.28.0">
 <meta name="theme-default" content="system">
 <style>
 *{box-sizing:border-box}
 :root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
---bg:#fbfbfa;--fg:#1d2430;--mut:#6a7383;--line:#e3e6ea;--grp:#e4e9ee;--plan:#2f6f73;--late:#c2412d;--dep:#e0201b;--done:#5b8a3c;--prog:#2f6f73;--none:#8a97a6;--ms:#d98e04;--act:#1d2430;--yr:#4a5565;--bd:#2a3340;--hl:#7e22ce;--b0:#05785b;--b1:#9f5102;--b2:#0470a5;--b3:#ab413e;--b4:#7354ae;--b5:#267d30;--b6:#3c65b9;--b7:#607200;--b8:#9a4485;--b9:#8c6802;color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14181e;--fg:#e6e9ee;--mut:#97a1b0;--line:#2a313b;--grp:#232b36;--plan:#5fb3b6;--late:#ef7a66;--dep:#ff5a4d;--done:#8fc06a;--prog:#5fb3b6;--none:#7f8b9a;--ms:#f0b429;--act:#e6e9ee;--yr:#9aa6b6;--bd:#d5dbe4;--hl:#d8b4fe;--b0:#10a981;--b1:#d07c3d;--b2:#379ddb;--b3:#d8716a;--b4:#9c81d9;--b5:#5ca860;--b6:#6992e3;--b7:#8a9f38;--b8:#c672af;--b9:#b88c19;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#14181e;--fg:#e6e9ee;--mut:#97a1b0;--line:#2a313b;--grp:#232b36;--plan:#5fb3b6;--late:#ef7a66;--dep:#ff5a4d;--done:#8fc06a;--prog:#5fb3b6;--none:#7f8b9a;--ms:#f0b429;--act:#e6e9ee;--yr:#9aa6b6;--bd:#d5dbe4;--hl:#d8b4fe;--b0:#10a981;--b1:#d07c3d;--b2:#379ddb;--b3:#d8716a;--b4:#9c81d9;--b5:#5ca860;--b6:#6992e3;--b7:#8a9f38;--b8:#c672af;--b9:#b88c19;color-scheme:dark}
+--bg:#fbfbfa;--fg:#1d2430;--mut:#6a7383;--line:#e3e6ea;--grp:#e4e9ee;--plan:#2f6f73;--late:#c2412d;--today:#0e7490;--today-fg:#ffffff;--dep:#e0201b;--done:#5b8a3c;--prog:#2f6f73;--none:#8a97a6;--ms:#d98e04;--act:#1d2430;--yr:#4a5565;--bd:#2a3340;--hl:#7e22ce;--b0:#05785b;--b1:#9f5102;--b2:#0470a5;--b3:#ab413e;--b4:#7354ae;--b5:#267d30;--b6:#3c65b9;--b7:#607200;--b8:#9a4485;--b9:#8c6802;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14181e;--fg:#e6e9ee;--mut:#97a1b0;--line:#2a313b;--grp:#232b36;--plan:#5fb3b6;--late:#ef7a66;--today:#22d3ee;--today-fg:#04222a;--dep:#ff5a4d;--done:#8fc06a;--prog:#5fb3b6;--none:#7f8b9a;--ms:#f0b429;--act:#e6e9ee;--yr:#9aa6b6;--bd:#d5dbe4;--hl:#d8b4fe;--b0:#10a981;--b1:#d07c3d;--b2:#379ddb;--b3:#d8716a;--b4:#9c81d9;--b5:#5ca860;--b6:#6992e3;--b7:#8a9f38;--b8:#c672af;--b9:#b88c19;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14181e;--fg:#e6e9ee;--mut:#97a1b0;--line:#2a313b;--grp:#232b36;--plan:#5fb3b6;--late:#ef7a66;--today:#22d3ee;--today-fg:#04222a;--dep:#ff5a4d;--done:#8fc06a;--prog:#5fb3b6;--none:#7f8b9a;--ms:#f0b429;--act:#e6e9ee;--yr:#9aa6b6;--bd:#d5dbe4;--hl:#d8b4fe;--b0:#10a981;--b1:#d07c3d;--b2:#379ddb;--b3:#d8716a;--b4:#9c81d9;--b5:#5ca860;--b6:#6992e3;--b7:#8a9f38;--b8:#c672af;--b9:#b88c19;color-scheme:dark}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;padding:16px 16px 0;height:100vh;height:100dvh;box-sizing:border-box;display:flex;flex-direction:column;background:var(--bg);color:var(--fg);font:14px/1.45 "Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
 h1{font-size:20px;margin:0 0 4px}
@@ -65,6 +65,9 @@ body>*{flex:none}
 .yr span{position:sticky;padding:2px 8px;line-height:18px} /* left 는 렌더 때 왼쪽 패널 폭으로 지정 */
 .mo{position:absolute;top:22px;height:20px;padding:2px 0;border-left:1px solid var(--line);font-size:12px;color:var(--mut);text-align:center;overflow:hidden}
 .mo.jan{border-left:2px solid var(--yr)}
+/* 오늘 표시: 헤더의 배지(Today M/D) + 세로 실선 + 오늘 하루 칸의 옅은 음영. 의존성(빨강)·세로선(보라)과 겹치지 않는 청록 계열 */
+.td{position:absolute;top:3px;transform:translateX(-50%);z-index:3;padding:0 8px;height:17px;line-height:17px;border-radius:9px;background:var(--today);color:var(--today-fg);font-size:11px;font-weight:700;white-space:nowrap;pointer-events:none;box-shadow:0 1px 4px rgb(0 0 0/.3)}
+.td::after{content:"";position:absolute;left:50%;top:100%;transform:translateX(-50%);border:4px solid transparent;border-top-color:var(--today);border-bottom:0}
 .row{position:relative;border-bottom:1px solid var(--line)}
 /* 계층 경계 구분선: L1(그룹 사이)은 굵고 진하게, L2 는 일반 선보다 진하게. 왼쪽 패널 셀도 같은 규칙(렌더 때 인라인 지정) */
 .row.b0{border-bottom:2px solid var(--yr)}
@@ -226,6 +229,7 @@ function fitWidths(){const cv=document.createElement("canvas").getContext("2d");
 // 차트 단축키 목록. 새 단축키는 여기에 추가하면 ? 도움말에 자동으로 표시된다. [키 표시, 설명]
 const KEYS=[
   ["Alt/Option + 휠","시간축 확대/축소 (마우스 위치 기준)"],
+  ["+ / -","시간축 확대 / 축소 (화면 가운데 기준)"],
   ["T","오늘 날짜로 이동"],
   ["D","의존성 화살표 켜기/끄기"],
   ["?","이 도움말 열기/닫기"],
@@ -234,6 +238,7 @@ const KEYS=[
 // 하위 레벨 값이 있는 그룹만 대상이므로, 현재 데이터가 L3까지면 아무것도 접히지 않고 L4/L5가 추가되면 자동으로 적용된다.
 const AUTO_COLLAPSE_FROM=3;
 function autoCollapse(){M.forEach(o=>{for(let c=AUTO_COLLAPSE_FROM-1;c<MAXL-1;c++)if(o.p[c]&&o.p[c+1])collapsed.add(gk(c,o.p))})}
+const todayDay=()=>{const d=new Date();return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/D)}; // 오늘(이 컴퓨터의 로컬 날짜) 일 번호
 let view=null; // 마지막 render의 좌표계 {mn, ppd, LW, today, W}
 const r=(a,b,c,n,s,e,sh,fz)=>["",a,b,c,n,s,e,sh||"","","","","","",fz||"","","",""];
 const SAMPLE=[["ID","L1","L2","L3","Name","Start Date","End Date","Shape","Description","Alias","Status","착수일","완료일","Font Size","Figure Scale","Start Dependency","End Dependency"],
@@ -337,9 +342,10 @@ const SH={
   dm:/<>|[◇◆◊♦⬥⬦🔶🔷🔸🔹]/u,                    // 마름모: <> ◇ ◆ ◊ ♦ … (기본 도형)
   up:/\^|[▲△▴▵⯅🔺]/u,                            // 위 삼각형: ^ ▲ △ …
   dn:/v|[▼▽▾▿⯆🔻]/iu,                             // 아래 삼각형: v V ▼ ▽ …
+  st:/[★☆✦✧✩✪✫✬✭✮✯✰⭐⭑⭒🌟]|\*/u,                 // 별: * ★ ☆ ✦ ✪ ⭐ …
   vl:/[|｜│┃]/u,                                    // 세로선: | ｜ │ ┃
 };
-const shapeKind=sh=>SH.ci.test(sh)?"ci":SH.sq.test(sh)?"sq":SH.up.test(sh)?"up":SH.dn.test(sh)?"dn":"";
+const shapeKind=sh=>SH.ci.test(sh)?"ci":SH.sq.test(sh)?"sq":SH.up.test(sh)?"up":SH.dn.test(sh)?"dn":SH.st.test(sh)?"st":"";
 const isShape=sh=>Object.values(SH).some(r=>r.test(sh));
 // 마일스톤 도형 크기: 원·네모·삼각형은 세로(높이) 기본 17px, 마름모는 대각선 17px(회전 전 한 변 12px).
 // Figure Scale 열(예전 이름 Figure Size)에 값이 있을 때만 배율(o.fs, 0.5~2)이 적용되고, 없으면 fs=1 이라 기본 크기 그대로다. 대상마다 기본 크기가 달라 배율로 쓴다.
@@ -347,7 +353,13 @@ const MS_BASE=17,MS_C=26; // MS_C: 행 안에서 도형 중심선(y)
 const msSize=o=>{const s=Math.round(MS_BASE*o.fs);return {s,d:Math.round(s/Math.SQRT2)}}; // s: 높이/대각선, d: 마름모 한 변
 // cx는 도형 중심 x. 접힌 요약(sm2)은 8px 고정
 const oidA=o=>(o.id?` data-oid="${esc(o.id)}"`:"")+` data-i="${o.i}"`; // 의존성 선 강조(마우스 올림)에서 항목을 찾기 위한 표시
+const starPts=(q,R=q/2-1)=>{const r=R*.42,cy=q/2+R*.0955;return Array.from({length:10},(_,i)=>{const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r:R;return(q/2+rr*Math.cos(a)).toFixed(1)+","+(cy+rr*Math.sin(a)).toFixed(1)}).join(" ")}; // 5각 별 꼭짓점 (한 변 q 인 정사각형 안, 위쪽 꼭짓점이 위)
+const starQ=s=>Math.round(s*1.5); // 별은 강조의 의미라 다른 도형(높이 s)보다 50% 크게 그린다
+const starE=o=>{if(o.kind!=="st")return 0;const s=msSize(o).s;return Math.max(0,Math.round((1.809*(starQ(s)/2-1)-s)/2))}; // 별이 커진 만큼 위(이름)·아래(날짜) 글자를 벌리는 거리(px)
 const msEl=(o,cx,extra,tip)=>{const t=o.kind==="up"||o.kind==="dn",ttl=(tip?` title="${tip}"`:"")+oidA(o);
+  if(o.kind==="st"){
+    if(extra.includes("sm2"))return `<svg class="ms tri sm2" style="left:${cx-4}px" viewBox="0 0 20 20"${ttl}><polygon points="${starPts(20)}"/></svg>`;
+    const q=starQ(msSize(o).s);return `<svg class="ms tri ${extra}" style="left:${cx-q/2}px;top:${MS_C-q/2}px;width:${q}px;height:${q}px" viewBox="0 0 ${q} ${q}"${ttl}><polygon points="${starPts(q)}"/></svg>`}
   if(extra.includes("sm2"))return t?`<svg class="ms tri sm2" style="left:${cx-4}px" viewBox="0 0 20 18"${ttl}><polygon points="${o.kind==="up"?"10,1 19,17 1,17":"10,17 19,1 1,1"}"/></svg>`
     :`<div class="ms sm2 ${o.kind}" style="left:${cx-4}px"${ttl}></div>`;
   const {s,d}=msSize(o);
@@ -473,8 +485,8 @@ const STUB=12;
 const DEP_STRAIGHT=7; // 선행 끝~후행 시작 간격이 이 일수 이상 벌어지면 직선, 그보다 가까우면(맞닿거나 겹침 포함) S자 곡선
 // 직선일 때 양 끝은 도형 한가운데가 아니라 '도형 + 그 도형에 속한 글자(이름·날짜)' 덩어리의 바깥에서 시작/끝나도록 ra/rb(끝점 기준 사각형 목록)로 잘라낸다
 function msRects(o){if(!o.ms)return null; // 마일스톤: 도형, 위쪽 이름, 아래쪽 날짜 (끝점 = 행 가운데 기준 오프셋, 여유 2px)
-  const q=msSize(o).s/2,L=o.text.split("\n").length,nt=(L>1?17-MS_LH*L:3)-RH/2,G=2,R=[{l:-q,r:q,t:2-q,b:2+q}],add=(w,t,b)=>{if(w>0)R.push({l:-w/2,r:w/2,t,b})};
-  add(textW(o.text,o.fz,600),nt,nt+14*L);add(textW(fmd(o.d),11,400),34-RH/2,47-RH/2);
+  const se=starE(o),q=(o.kind==="st"?starQ(msSize(o).s):msSize(o).s)/2,L=o.text.split("\n").length,nt=(L>1?17-MS_LH*L:3)-RH/2-se,G=2,R=[{l:-q,r:q,t:2-q,b:2+q}],add=(w,t,b)=>{if(w>0)R.push({l:-w/2,r:w/2,t,b})};
+  add(textW(o.text,o.fz,600),nt,nt+14*L);add(textW(fmd(o.d),11,400),34-RH/2+se,47-RH/2+se);
   return R.map(r=>({l:r.l-G,r:r.r+G,t:r.t-G,b:r.b+G}))}
 function clipOut(cx,cy,tx,ty,R){ // (cx,cy)에서 (tx,ty) 방향 광선이 사각형들의 합집합을 벗어나는 위치. 벗어나지 못하면(너무 가까우면) 원래 점
   if(!R)return[cx,cy];const dx=tx-cx,dy=ty-cy;let t=0;
@@ -527,7 +539,7 @@ function render(){
   sel.forEach(o=>{if(!o.ms||o.d==null)return;const hw=Math.max(textW(o.text,o.fz,600)/2,textW(fmd(o.d),11,400)/2,msSize(o).s/2)+6,dd=Math.ceil(hw/ppd);all.push(o.d-dd,o.d+dd)});
   $("info").textContent="";
   if(!all.length){root.innerHTML='<p class="mut" style="padding:12px">날짜가 있는 행이 없습니다. Start Date / End Date 열을 확인하세요.</p>';return}
-  const today=Math.floor(Date.now()/D),n=out.length;
+  const today=todayDay(),n=out.length;
   const a=new Date(Math.min(...all)*D),b=new Date(Math.max(...all)*D);
   const mn=Math.floor(Date.UTC(a.getUTCFullYear(),a.getUTCMonth(),1)/D);
   const mx=Math.floor(Date.UTC(b.getUTCFullYear(),b.getUTCMonth()+1,1)/D);
@@ -540,7 +552,7 @@ function render(){
   vlH.forEach((h,i)=>{trk[i].pad+=h});
   const TP=0;
   const RY=[TP];out.forEach((r,i)=>RY.push(RY[i]+trk[i].n*RH+trk[i].pad));const TH=RY[n];
-  view={mn,mx,ppd,LW,W,CX,out,vlS,RY,TH,trk,today:Math.floor(Date.now()/D)};
+  view={mn,mx,ppd,LW,W,CX,out,vlS,RY,TH,trk,today};
   // 왼쪽: L1~L3 병합 셀
   const BL=out.map((r,j)=>j?bndLvl(out[j-1],r):9); // BL[j]: j-1 번째 행과 j 번째 행 사이의 경계 레벨
   const rowCls=i=>i+1<n&&BL[i+1]<=1?` b${BL[i+1]}`:"";
@@ -578,8 +590,8 @@ function render(){
       const bh=Math.round((o.line||24)*o.fs),bt=o.line?Math.round(26-bh/2):Math.round((RH-14-bh)/2);
       const hasPl=!o.ms&&o.s!=null&&o.e!=null;
       if(o.ms){const x=X(o.d);
-        const ml=o.text.includes("\n")?`left:${x}px;top:${17-MS_LH*o.text.split("\n").length}px;text-align:center;font-size:${o.fz}px;`:`left:${x}px;font-size:${o.fz}px;`; // 여러 줄: 맨 아랫줄이 도형 바로 위, lane 위쪽 여백(pad)이 그만큼 늘어난다
-        t.tm+=`<span class="mn" style="${ml}"${oidA(o)}>${nl(o.text)}</span>${msEl(o,x,"","")}<span class="dt" style="left:${x}px"${oidA(o)}>${fmd(o.d)}</span>`}
+        const se=starE(o),ml=o.text.includes("\n")?`left:${x}px;top:${17-MS_LH*o.text.split("\n").length-se}px;text-align:center;font-size:${o.fz}px;`:`left:${x}px;top:${3-se}px;font-size:${o.fz}px;`; // 여러 줄: 맨 아랫줄이 도형 바로 위, lane 위쪽 여백(pad)이 그만큼 늘어난다
+        t.tm+=`<span class="mn" style="${ml}"${oidA(o)}>${nl(o.text)}</span>${msEl(o,x,"","")}<span class="dt" style="left:${x}px;top:${34+se}px"${oidA(o)}>${fmd(o.d)}</span>`}
       else if(hasPl&&trk[i].band?.has(o)){ // 마일스톤 줄의 띠: 14px 띠 안에 이름(=), 또는 6px 선 위에 이름(-). 기간 문구는 툴팁
         const st=cls(o.st),pc=st||"c"+(bi++%BARC),h=Math.round((o.bandSh||14)*o.fs),cr=rgbOf(o.color)||(st?null:lineFill(o)),fz=Math.min(o.fz,11);
         const fill=cr||rgbOf(getComputedStyle(root).getPropertyValue(st?"--"+st:"--b"+pc.slice(1)))||[47,111,115]; // 띠 실제 색 (글자 대비 계산용)
@@ -608,7 +620,9 @@ function render(){
   vlS.forEach(v=>{const {o,i1,i2}=v,x=X(o.d);v.y1=RY[i1]+2+14*o.text.split("\n").length+1; // 선은 자기 라벨 바로 아래에서 시작(라벨이 한 줄이면 더 위에서 시작해 빈 공간이 없다)
     ov+=`<line x1="${x}" x2="${x}" y1="${v.y1}" y2="${RY[i2+1]}" stroke="var(--hl)" stroke-width="1.5" stroke-dasharray="6 3"/>`;
     vlab+=`<span class="vl" style="left:${x}px;top:${HH+RY[i1]+2}px"${oidA(o)}><b>${nl(o.text)}</b></span>`});
-  if(today>=mn&&today<mx)ov+=`<line x1="${X(today)}" x2="${X(today)}" y1="0" y2="${TH}" stroke="var(--late)" stroke-dasharray="4 3"/>`;
+  const tdOn=today>=mn&&today<mx,tx=X(today)+ppd/2; // 오늘 하루 칸의 가운데
+  if(tdOn)ov+=`<rect x="${X(today)}" y="0" width="${Math.max(ppd,2)}" height="${TH}" fill="var(--today)" opacity=".14"/><line x1="${tx}" x2="${tx}" y1="0" y2="${TH}" stroke="var(--today)" stroke-width="2"/>`;
+  const tdp=tdOn?`<span class="td" style="left:${tx}px">Today ${fmd(today)}</span>`:"";
   const pos={};let nDep=0,dv="";flat.forEach(f=>{pos[f.o.id||("#"+f.o.i)]=f});
   const ends=p=>p.o.ms?X(p.o.d):X(p.o.e+1),begs=p=>p.o.ms?X(p.o.d):X(p.o.s);
   flat.forEach(({o,i,tk})=>{if(o.s==null&&o.e==null)return;
@@ -619,7 +633,7 @@ function render(){
   const svg=`<svg class="ov" shape-rendering="crispEdges" width="${W}" height="${TH}"><defs></defs>${ov}</svg>`;
   // 의존성 화살표는 화면의 모든 것(막대·마일스톤·실적 막대·세로선 라벨) 위에 그린다
   const dsvg=nDep?`<svg class="dep" width="${W}" height="${TH}"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--dep)"/></marker></defs>${dv}</svg>`:"";
-  root.innerHTML=`<div id="inner"><div id="left" style="width:${LW}px"><div class="hd">${hdr}</div><div class="cs" style="height:${TH}px">${lc}</div>${rzs}</div><div id="right" style="width:${W}px"><div class="hd">${yr}${mo}</div>${rows}${svg}${vlab}${dsvg}<div class="cur" id="cur" hidden></div><div class="sel" id="sel" hidden><b></b></div></div></div>`;
+  root.innerHTML=`<div id="inner"><div id="left" style="width:${LW}px"><div class="hd">${hdr}</div><div class="cs" style="height:${TH}px">${lc}</div>${rzs}</div><div id="right" style="width:${W}px"><div class="hd">${yr}${mo}${tdp}</div>${rows}${svg}${vlab}${dsvg}<div class="cur" id="cur" hidden></div><div class="sel" id="sel" hidden><b></b></div></div></div>`;
   $("depsw").hidden=!nDep; // 의존 관계가 없으면 스위치도 숨김
   drawSel();
 }
@@ -701,6 +715,7 @@ $("chart").addEventListener("wheel",e=>{if(!e.altKey||!view)return;e.preventDefa
   const r=$("chart").getBoundingClientRect(),cx=e.clientX-r.left;
   const day=view.mn+(cx-view.LW+$("chart").scrollLeft)/view.ppd;
   zoomTo(+$("zoom").value+(e.deltaY<0?1:-1),day,cx)},{passive:false});
+const PAN_X=120,PAN_Y=96; // 방향키 한 번에 움직이는 거리(px): 좌우 120, 상하 2행
 // 단축키 문자 해석: 한글 자판 상태에서도 같은 키로 동작한다 (ㅅ=t, ㅇ=d). 영문이 아닌 글자(한글·키릴 등)나 IME 조합 중('Process')이면 물리 키(e.code)로 영문 글자를 얻는다
 const KEY_KO={"ㅅ":"t","ㅆ":"t","ㅇ":"d"};
 function keyOf(e){let k=(e.key||"").toLowerCase();
@@ -709,8 +724,13 @@ function keyOf(e){let k=(e.key||"").toLowerCase();
   return k}
 document.addEventListener("keydown",e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;
   const t=e.target;if(t&&t.closest&&t.closest('input:not([type=checkbox]):not([type=range]),textarea,select,[contenteditable]'))return; // 글자를 입력 중이면 단축키로 가로채지 않는다
+  const ARW={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key]; // 방향키: 차트 이동(panning). 도움말에는 표시하지 않는다
+  if(ARW){if(t&&t.closest&&t.closest("input[type=range]"))return; // 슬라이더는 자기 방향키 동작을 유지
+    $("chart").scrollBy(ARW[0]*PAN_X,ARW[1]*PAN_Y);e.preventDefault();return}
   const k=keyOf(e);
   if(k==="t"){goToday();e.preventDefault()}
+  else if(k==="+"||k==="="){zoomStep(1);e.preventDefault()}
+  else if(k==="-"||k==="_"){zoomStep(-1);e.preventDefault()}
   else if(k==="d"){if(!$("depsw").hidden)setDep(!$("dep").checked,true);e.preventDefault()}
   else if(k==="?"){toggleHelp();e.preventDefault()}
   else if(e.key==="Escape"&&!$("help").hidden){toggleHelp(false);e.preventDefault()}});
@@ -786,13 +806,13 @@ $("chart").addEventListener("mousemove",e=>{
 ["mouseleave","wheel","scroll"].forEach(t=>$("chart").addEventListener(t,hideCard));
 
 // ---- draw.io 내보내기: 화면에 그려진 상태(필터·접힘·확대·열 너비)를 같은 좌표로 mxGraphModel XML로 만든다 ----
-const shapeSt=k=>k=="ci"?"ellipse;":k=="sq"?"rounded=0;":k=="up"?"triangle;direction=north;":k=="dn"?"triangle;direction=south;":"rhombus;";
+const shapeSt=k=>k=="ci"?"ellipse;":k=="sq"?"rounded=0;":k=="up"?"triangle;direction=north;":k=="dn"?"triangle;direction=south;":k=="st"?"shape=mxgraph.basic.star;":"rhombus;";
 function toDrawio(){if(!view)return"";
   const {mn,mx,ppd,LW,W,CX,out,today,RY,TH,trk}=view,n=out.length,X=d=>(d-mn)*ppd,H=HH+TH;
   // 색은 지금 보고 있는 화면(밝게/어둡게/자동)의 CSS 토큰에서 읽는다. 그래서 내보낸 결과가 화면과 같은 테마가 된다
   const tok=(n,d)=>rgbOf(getComputedStyle(document.documentElement).getPropertyValue(n))||d,bgc=bgRGB(),hx=n=>hexOf(tok(n,[128,128,128]));
   const K={bg:hexOf(bgc),grp:L1MIX.map(t=>hexOf(mixRGB(tok("--grp",bgc),bgc,t))),line:hx("--line"),yr:hx("--yr"),bd:hx("--bd"),fg:hx("--fg"),mut:hx("--mut"),
-    hl:hx("--hl"),dep:hx("--dep"),b:Array.from({length:BARC},(_,i)=>hx("--b"+i)),done:hx("--done"),late:hx("--late"),ms:hx("--ms"),act:hx("--act"),sm:hexOf(mixRGB(tok("--mut",[128,128,128]),bgc,.45))}; // sm: 화면의 요약 막대 색
+    hl:hx("--hl"),today:hx("--today"),todayFg:hx("--today-fg"),dep:hx("--dep"),b:Array.from({length:BARC},(_,i)=>hx("--b"+i)),done:hx("--done"),late:hx("--late"),ms:hx("--ms"),act:hx("--act"),sm:hexOf(mixRGB(tok("--mut",[128,128,128]),bgc,.45))}; // sm: 화면의 요약 막대 색
   const r2=v=>Math.round(v*100)/100;let id=2;const cells=[];let sink=cells; // 도형은 sink 에 쌓는다 (층별로 모았다가 화면과 같은 순서로 cells 에 옮김)
   const rect=(x,y,w,h,v,st)=>{const i="c"+(id++);sink.push(`<mxCell id="${i}" value="${esc(v||"").replace(/\n/g,"&#xa;")}" style="${st}" vertex="1" parent="1"><mxGeometry x="${r2(x)}" y="${r2(y)}" width="${r2(w)}" height="${r2(h)}" as="geometry"/></mxCell>`);return i};
   const line=(x1,y1,x2,y2,st)=>sink.push(`<mxCell id="c${id++}" style="endArrow=none;html=0;${st}" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="${r2(x1)}" y="${r2(y1)}" as="sourcePoint"/><mxPoint x="${r2(x2)}" y="${r2(y2)}" as="targetPoint"/></mxGeometry></mxCell>`);
@@ -821,7 +841,10 @@ function toDrawio(){if(!view)return"";
     line(x,HH+y1,x,HH+RY[i2+1],`strokeColor=${K.hl};strokeWidth=1.5;dashed=1;dashPattern=6 3;`);
     const nh=vlLabelH(o)-4,nw=textW(o.text,10,700)+8;
     sink=vlCells;rect(x-nw/2,HH+RY[i1]+2,nw,nh,`<b>${nl(o.text)}</b>`,`text;html=1;strokeColor=none;fillColor=none;fontSize=10;align=center;verticalAlign=middle;fontColor=${K.hl};`);sink=cells});
-  if(today>=mn&&today<mx)line(LW+X(today),HH,LW+X(today),H,`strokeColor=${K.late};dashed=1;`);
+  if(today>=mn&&today<mx){const tx=LW+X(today)+ppd/2,tl=`Today ${fmd(today)}`,tw=textW(tl,10,700)+16;
+    rect(LW+X(today),HH,Math.max(ppd,2),TH,"",`html=0;fillColor=${K.today};strokeColor=none;opacity=14;`);
+    line(tx,HH,tx,H,`strokeColor=${K.today};strokeWidth=2;`);
+    rect(tx-tw/2,3,tw,17,tl,`rounded=1;arcSize=50;html=0;fillColor=${K.today};strokeColor=none;fontColor=${K.todayFg};fontSize=10;fontStyle=1;`)}
   // 행 내용
   const pos={},flat=[],actCells=[],rowsAt=cells.length;
   out.forEach((row,i)=>{const top0=HH+RY[i];let top=top0;
@@ -837,12 +860,13 @@ function toDrawio(){if(!view)return"";
     let bi=0;
     row.its.forEach(o=>{top=top0+trk[i].pad+(trk[i].tk.get(o)??trk[i].c)*RH; // 트랙 오프셋(+ lane 위쪽 여백)
       const bh=Math.round((o.line||24)*o.fs),bt=o.line?Math.round(26-bh/2):Math.round((RH-14-bh)/2),hasPl=!o.ms&&o.s!=null&&o.e!=null;
-      if(o.ms){const x=LW+X(o.d),tri=o.kind=="up"||o.kind=="dn",{s,d}=msSize(o),sw=tri?Math.round(s*1.12):o.kind?s:s,sh=s,st=shapeSt(o.kind); // 화면과 같은 크기: 높이/대각선 17px×Figure Size
+      if(o.ms){const x=LW+X(o.d),tri=o.kind=="up"||o.kind=="dn",{s,d}=msSize(o),sw=tri?Math.round(s*1.12):o.kind==="st"?starQ(s):s,sh=o.kind==="st"?sw:s,st=shapeSt(o.kind); // 화면과 같은 크기: 높이/대각선 17px×Figure Size
         at(o,"tm");
-        if(o.text.includes("\n")){const L=o.text.split("\n").length;text(x-100,top+17-MS_LH*L,200,MS_LH*L,o.text,`fontSize=${o.fz};fontStyle=1;align=center;verticalAlign=bottom;fontColor=${K.fg};`)}
-        else text(x-100,top+1,200,16,o.text,`fontSize=${o.fz};fontStyle=1;align=center;fontColor=${K.fg};`);
+        const se=starE(o);
+        if(o.text.includes("\n")){const L=o.text.split("\n").length;text(x-100,top+17-MS_LH*L-se,200,MS_LH*L,o.text,`fontSize=${o.fz};fontStyle=1;align=center;verticalAlign=bottom;fontColor=${K.fg};`)}
+        else text(x-100,top+1-se,200,16,o.text,`fontSize=${o.fz};fontStyle=1;align=center;fontColor=${K.fg};`);
         const cid=rect(x-sw/2,top+MS_C-sh/2,sw,sh,"",`${st}html=0;fillColor=${K.ms};strokeColor=${K.bd};`);
-        text(x-50,top+33,100,14,fmd(o.d),`fontSize=9;fontColor=${K.mut};align=center;`);
+        text(x-50,top+33+se,100,14,fmd(o.d),`fontSize=9;fontColor=${K.mut};align=center;`);
         flat.push({o,i,cid,top})}
       else if(hasPl&&trk[i].band?.has(o)){ // 마일스톤 줄의 띠 (화면과 같은 규칙)
         const st=cls(o.st),cr=rgbOf(o.color)||(st?null:lineFill(o)),fill=cr?hexOf(cr):st?K[st]:K.b[bi++%BARC],h=Math.round((o.bandSh||14)*o.fs),fz=Math.min(o.fz,11);
@@ -933,7 +957,7 @@ function pptxFiles(){
     if(c.getAttribute("vertex")==="1"&&g){
       const x=+g.getAttribute("x"),y=+g.getAttribute("y"),w=+g.getAttribute("width"),h=+g.getAttribute("height"),isText=!!st.text,html=st.html==="1";
       let prst="rect",flipV="",av="<a:avLst/>";
-      if(st.ellipse)prst="ellipse";else if(st.rhombus)prst="diamond";
+      if(st.ellipse)prst="ellipse";else if(st.rhombus)prst="diamond";else if(st.shape==="mxgraph.basic.star")prst="star5";
       else if(st.triangle){prst="triangle";if(st.direction==="south")flipV=' flipV="1"'}
       else if(st.rounded==="1")av=`<a:avLst><a:gd name="adj" fmla="val ${Math.min(15000,Math.round((parseFloat(st.arcSize)||15)*1000))}"/></a:avLst>`,prst="roundRect";
       const fill=isText?null:(st.fillColor==="none"?null:hex6(st.fillColor)||"FFFFFF"),paras=pptParas(c.getAttribute("value"),html);
