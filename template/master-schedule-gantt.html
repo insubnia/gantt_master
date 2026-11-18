@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Master Schedule Gantt</title>
-<meta name="template-version" content="0.29.0">
+<meta name="template-version" content="0.30.0">
 <meta name="theme-default" content="system">
 <style>
 *{box-sizing:border-box}
 :root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
---bg:#fbfbfa;--fg:#1d2430;--mut:#6a7383;--line:#e3e6ea;--grp:#e4e9ee;--plan:#2f6f73;--late:#c2412d;--today:#0e7490;--today-fg:#ffffff;--dep:#e0201b;--done:#5b8a3c;--prog:#2f6f73;--none:#8a97a6;--ms:#d98e04;--act:#1d2430;--yr:#4a5565;--bd:#2a3340;--hl:#7e22ce;--b0:#05785b;--b1:#9f5102;--b2:#0470a5;--b3:#ab413e;--b4:#7354ae;--b5:#267d30;--b6:#3c65b9;--b7:#607200;--b8:#9a4485;--b9:#8c6802;color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14181e;--fg:#e6e9ee;--mut:#97a1b0;--line:#2a313b;--grp:#232b36;--plan:#5fb3b6;--late:#ef7a66;--today:#22d3ee;--today-fg:#04222a;--dep:#ff5a4d;--done:#8fc06a;--prog:#5fb3b6;--none:#7f8b9a;--ms:#f0b429;--act:#e6e9ee;--yr:#9aa6b6;--bd:#d5dbe4;--hl:#d8b4fe;--b0:#10a981;--b1:#d07c3d;--b2:#379ddb;--b3:#d8716a;--b4:#9c81d9;--b5:#5ca860;--b6:#6992e3;--b7:#8a9f38;--b8:#c672af;--b9:#b88c19;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#14181e;--fg:#e6e9ee;--mut:#97a1b0;--line:#2a313b;--grp:#232b36;--plan:#5fb3b6;--late:#ef7a66;--today:#22d3ee;--today-fg:#04222a;--dep:#ff5a4d;--done:#8fc06a;--prog:#5fb3b6;--none:#7f8b9a;--ms:#f0b429;--act:#e6e9ee;--yr:#9aa6b6;--bd:#d5dbe4;--hl:#d8b4fe;--b0:#10a981;--b1:#d07c3d;--b2:#379ddb;--b3:#d8716a;--b4:#9c81d9;--b5:#5ca860;--b6:#6992e3;--b7:#8a9f38;--b8:#c672af;--b9:#b88c19;color-scheme:dark}
+--bg:#fbfbfa;--fg:#1d2430;--mut:#6a7383;--line:#e3e6ea;--grp:#e4e9ee;--plan:#2f6f73;--late:#c2412d;--today:#0e7490;--today-fg:#ffffff;--dep-glow:#1fc24b;--dep:#e0201b;--done:#5b8a3c;--prog:#2f6f73;--none:#8a97a6;--ms:#d98e04;--act:#1d2430;--yr:#4a5565;--bd:#2a3340;--hl:#7e22ce;--b0:#05785b;--b1:#9f5102;--b2:#0470a5;--b3:#ab413e;--b4:#7354ae;--b5:#267d30;--b6:#3c65b9;--b7:#607200;--b8:#9a4485;--b9:#8c6802;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14181e;--fg:#e6e9ee;--mut:#97a1b0;--line:#2a313b;--grp:#232b36;--plan:#5fb3b6;--late:#ef7a66;--today:#22d3ee;--today-fg:#04222a;--dep-glow:#5cff5c;--dep:#ff5a4d;--done:#8fc06a;--prog:#5fb3b6;--none:#7f8b9a;--ms:#f0b429;--act:#e6e9ee;--yr:#9aa6b6;--bd:#d5dbe4;--hl:#d8b4fe;--b0:#10a981;--b1:#d07c3d;--b2:#379ddb;--b3:#d8716a;--b4:#9c81d9;--b5:#5ca860;--b6:#6992e3;--b7:#8a9f38;--b8:#c672af;--b9:#b88c19;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14181e;--fg:#e6e9ee;--mut:#97a1b0;--line:#2a313b;--grp:#232b36;--plan:#5fb3b6;--late:#ef7a66;--today:#22d3ee;--today-fg:#04222a;--dep-glow:#5cff5c;--dep:#ff5a4d;--done:#8fc06a;--prog:#5fb3b6;--none:#7f8b9a;--ms:#f0b429;--act:#e6e9ee;--yr:#9aa6b6;--bd:#d5dbe4;--hl:#d8b4fe;--b0:#10a981;--b1:#d07c3d;--b2:#379ddb;--b3:#d8716a;--b4:#9c81d9;--b5:#5ca860;--b6:#6992e3;--b7:#8a9f38;--b8:#c672af;--b9:#b88c19;color-scheme:dark}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;padding:16px 16px 0;height:100vh;height:100dvh;box-sizing:border-box;display:flex;flex-direction:column;background:var(--bg);color:var(--fg);font:14px/1.45 "Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
 h1{font-size:20px;margin:0 0 4px}
@@ -101,7 +101,12 @@ svg.ov{position:absolute;left:0;top:44px;z-index:0;pointer-events:none}
 svg.dep{position:absolute;left:0;top:44px;z-index:3;pointer-events:none;overflow:visible} /* 맨 위(세로선 라벨과 같은 층이지만 DOM 순서가 뒤), 헤더(z4)·왼쪽 패널(z6) 아래 */
 svg.dep path{pointer-events:none;opacity:.8;transition:opacity .12s,stroke-width .12s} /* 기본은 가늘고 약간 투명해 아래 글자·막대를 덜 가린다 */
 svg.dep path.hit{pointer-events:stroke;opacity:1}     /* 선 둘레의 눈에 안 보이는 넓은 반응 영역(마우스가 선 근처만 가도 반응, 툴팁 포함) */
-svg.dep path.on{opacity:1;stroke-width:3px}           /* 관련된 선(올린 막대의 선행/후행, 또는 올린 선 근처)은 굵고 진하게. 다른 선은 그대로 둔다 */
+svg.dep path.on{opacity:1;stroke-width:3px}
+/* 올린 선의 형광 초록 후광(선 바로 아래 반투명 굵은 띠) + 연결된 두 항목(선행·후행)에 같은 색 테두리. 마우스를 올렸을 때만 보인다 */
+svg.dep path.halo{stroke:var(--dep-glow);stroke-width:10px;stroke-opacity:0;stroke-linecap:round;opacity:1;filter:blur(1.5px);transition:stroke-opacity .12s}
+svg.dep path.halo.on{stroke-width:10px;stroke-opacity:.45}
+.pl.dend{box-shadow:0 0 0 2px var(--dep-glow),0 0 8px 1px var(--dep-glow)}
+.ms.dend{filter:drop-shadow(0 0 1.5px var(--dep-glow)) drop-shadow(0 0 4px var(--dep-glow))}           /* 관련된 선(올린 막대의 선행/후행, 또는 올린 선 근처)은 굵고 진하게. 다른 선은 그대로 둔다 */
 .vl{position:absolute;transform:translateX(-50%);z-index:3;padding:0 4px;border-radius:3px;background:color-mix(in srgb,var(--bg) 85%,transparent);font-size:11px;line-height:14px;color:var(--hl);white-space:nowrap;text-align:center}
 .vl b{display:block;font-weight:700}
 .sel{position:absolute;top:0;bottom:0;z-index:5;pointer-events:none;background:color-mix(in srgb,var(--plan) 16%,transparent);border-left:1px solid var(--plan);border-right:1px solid var(--plan)}
@@ -634,7 +639,7 @@ function render(){
     [[o.sd,begs],[o.ed,ends]].forEach(([v,fx])=>{
       (v||"").split(/[,\s;]+/).filter(Boolean).forEach(id=>{const p=pos[id];if(!p||(p.o.s==null&&p.o.e==null))return;
         const x1=ends(p),y1=RY[p.i]+trk[p.i].pad+p.tk*RH+RH/2,x2=fx({o}),y2=RY[i]+trk[i].pad+tk*RH+RH/2;
-        const c=depPath(x1,y1,x2,y2,ppd,msRects(p.o),msRects(o));nDep++;dv+=`<path d="${c.d}" data-a="${esc(p.o.id||"")}" data-b="${esc(o.id||"")}" fill="none" stroke="var(--dep)" stroke-width="${DEP_W}" stroke-dasharray="${DEP_DASH}" stroke-linejoin="round" shape-rendering="geometricPrecision" marker-end="url(#ar)"><title>${esc(p.o.text)} → ${esc(o.text)}</title></path><path class="hit" d="${c.d}" data-a="${esc(p.o.id||"")}" data-b="${esc(o.id||"")}" fill="none" stroke="transparent" stroke-width="${DEP_HIT}"><title>${esc(p.o.text)} → ${esc(o.text)}</title></path>`})})});
+        const c=depPath(x1,y1,x2,y2,ppd,msRects(p.o),msRects(o));nDep++;dv+=`<path class="halo" d="${c.d}" data-a="${esc(p.o.id||"")}" data-b="${esc(o.id||"")}" fill="none"/><path d="${c.d}" data-a="${esc(p.o.id||"")}" data-b="${esc(o.id||"")}" fill="none" stroke="var(--dep)" stroke-width="${DEP_W}" stroke-dasharray="${DEP_DASH}" stroke-linejoin="round" shape-rendering="geometricPrecision" marker-end="url(#ar)"><title>${esc(p.o.text)} → ${esc(o.text)}</title></path><path class="hit" d="${c.d}" data-a="${esc(p.o.id||"")}" data-b="${esc(o.id||"")}" fill="none" stroke="transparent" stroke-width="${DEP_HIT}"><title>${esc(p.o.text)} → ${esc(o.text)}</title></path>`})})});
   const svg=`<svg class="ov" shape-rendering="crispEdges" width="${W}" height="${TH}"><defs></defs>${ov}</svg>`;
   // 의존성 화살표는 화면의 모든 것(막대·마일스톤·실적 막대·세로선 라벨) 위에 그린다
   const dsvg=nDep?`<svg class="dep" width="${W}" height="${TH}"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--dep)"/></marker></defs>${dv}</svg>`:"";
@@ -919,15 +924,18 @@ $("drawio").onclick=()=>{const xml=toDrawio();if(!xml)return;
 
 // ---- 의존성 선 강조: 막대/마일스톤/선에 마우스를 올리면 그 항목에 연결된 선만 굵고 진하게, 나머지는 흐리게 ----
 {const chart=$("chart");let cur=null;
-  const vis=d=>[...d.querySelectorAll("path[data-a]:not(.hit)")];
-  const clear=()=>{const d=chart.querySelector("svg.dep");if(d)d.querySelectorAll("path.on").forEach(e=>e.classList.remove("on"));cur=null};
+  const vis=d=>[...d.querySelectorAll("path[data-a]:not(.hit)")],rings=()=>chart.querySelectorAll(".dend");
+  const clear=()=>{const d=chart.querySelector("svg.dep");if(d)d.querySelectorAll("path.on").forEach(e=>e.classList.remove("on"));rings().forEach(e=>e.classList.remove("dend"));cur=null};
   chart.addEventListener("mouseover",e=>{const d=chart.querySelector("svg.dep");if(!d)return;
     const path=e.target.closest&&e.target.closest("svg.dep path.hit"),it=!path&&e.target.closest&&e.target.closest("[data-oid]");
     const key=path?"p"+path.dataset.a+">"+path.dataset.b:it?"i"+it.dataset.oid:null;if(key===cur)return;
     if(!key){clear();return}
     const hit=path?vis(d).filter(q=>q.dataset.a===path.dataset.a&&q.dataset.b===path.dataset.b):vis(d).filter(q=>q.dataset.a===it.dataset.oid||q.dataset.b===it.dataset.oid);
     if(!hit.length){clear();return}
-    cur=key;d.querySelectorAll("path.on").forEach(q=>q.classList.remove("on"));hit.forEach(q=>q.classList.add("on"))});
+    cur=key;d.querySelectorAll("path.on").forEach(q=>q.classList.remove("on"));hit.forEach(q=>q.classList.add("on"));
+    rings().forEach(q=>q.classList.remove("dend")); // 연결된 선행·후행 항목(도형·막대)에 테두리
+    const ids=new Set();hit.forEach(q=>{ids.add(q.dataset.a);ids.add(q.dataset.b)});
+    ids.forEach(x=>{if(x)chart.querySelectorAll(`.pl[data-oid="${CSS.escape(x)}"],.ms[data-oid="${CSS.escape(x)}"]`).forEach(q=>q.classList.add("dend"))})});
   chart.addEventListener("mouseleave",clear)}
 
 // ---- PowerPoint 내보내기: toDrawio() 가 만든 도형 목록(좌표·색·글꼴)을 그대로 읽어 편집 가능한 .pptx 로 만든다 ----
