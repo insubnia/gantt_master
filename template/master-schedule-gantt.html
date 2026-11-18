@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Master Schedule Gantt</title>
-<meta name="template-version" content="0.28.0">
+<meta name="template-version" content="0.29.0">
 <meta name="theme-default" content="system">
 <style>
 *{box-sizing:border-box}
@@ -221,6 +221,11 @@ const FZ_MIN=9,_mcv=document.createElement("canvas").getContext("2d");
 const textW=(s,px,wt=600)=>{_mcv.font=`${wt} ${px}px ${FONT}`;return Math.max(...String(s).split("\n").map(l=>_mcv.measureText(l).width))}; // 여러 줄이면 가장 긴 줄
 function fitFz(text,fz,avail){if(!text||avail<=0)return fz;const w=textW(text,fz);if(w<=avail)return fz;
   return Math.max(FZ_MIN,Math.floor(fz*avail/w*10)/10)}
+// 내보내기(draw.io/PowerPoint)용 글자 폭: 내보낸 글꼴(Arial, 한글은 맑은 고딕/Apple SD Gothic Neo)과 굵게(700)로 재고 5% 여유를 둔다. 화면 글꼴(Pretendard 600)보다 넓어 그대로 쓰면 막대 밖으로 삐져나온다
+const EXF='Arial,"Apple SD Gothic Neo","Malgun Gothic",sans-serif',EXM=1.05;
+const textWx=(s,px,wt=700)=>{_mcv.font=`${wt} ${px}px ${EXF}`;return EXM*Math.max(...String(s).split("\n").map(l=>_mcv.measureText(l).width))};
+function fitFzX(text,fz,avail){if(!text||avail<=0)return fz;const w=textWx(text,fz);if(w<=avail)return fz;return Math.max(FZ_MIN,Math.floor(fz*avail/w*10)/10)}
+function ellipX(l,px,avail){if(textWx(l,px)<=avail)return l;let t=l;while(t.length>1&&textWx(t+ELL,px)>avail)t=t.slice(0,-1);return t.length>1?t+ELL:t} // FZ_MIN 으로도 안 들어가면 화면처럼 … 로 자른다
 function fitWidths(){const cv=document.createElement("canvas").getContext("2d");
   for(let c=0;c<MAXL;c++){cv.font=`${c==0?700:c==1?600:400} 14px ${FONT}`;let w=0;
     M.forEach(o=>{if(o.p[c])o.p[c].split("\n").forEach(l=>{w=Math.max(w,cv.measureText(l).width)})});
@@ -353,9 +358,9 @@ const MS_BASE=17,MS_C=26; // MS_C: 행 안에서 도형 중심선(y)
 const msSize=o=>{const s=Math.round(MS_BASE*o.fs);return {s,d:Math.round(s/Math.SQRT2)}}; // s: 높이/대각선, d: 마름모 한 변
 // cx는 도형 중심 x. 접힌 요약(sm2)은 8px 고정
 const oidA=o=>(o.id?` data-oid="${esc(o.id)}"`:"")+` data-i="${o.i}"`; // 의존성 선 강조(마우스 올림)에서 항목을 찾기 위한 표시
-const starPts=(q,R=q/2-1)=>{const r=R*.42,cy=q/2+R*.0955;return Array.from({length:10},(_,i)=>{const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r:R;return(q/2+rr*Math.cos(a)).toFixed(1)+","+(cy+rr*Math.sin(a)).toFixed(1)}).join(" ")}; // 5각 별 꼭짓점 (한 변 q 인 정사각형 안, 위쪽 꼭짓점이 위)
-const starQ=s=>Math.round(s*1.5); // 별은 강조의 의미라 다른 도형(높이 s)보다 50% 크게 그린다
-const starE=o=>{if(o.kind!=="st")return 0;const s=msSize(o).s;return Math.max(0,Math.round((1.809*(starQ(s)/2-1)-s)/2))}; // 별이 커진 만큼 위(이름)·아래(날짜) 글자를 벌리는 거리(px)
+const starPts=(q,R=q/2-1)=>{const r=R*.42,cy=q/2;return Array.from({length:10},(_,i)=>{const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r:R;return(q/2+rr*Math.cos(a)).toFixed(1)+","+(cy+rr*Math.sin(a)).toFixed(1)}).join(" ")}; // 5각 별 꼭짓점 (한 변 q 인 정사각형 안, 위쪽 꼭짓점이 위)
+const starQ=s=>Math.round(s*24/17); // 별은 강조의 의미라 다른 도형(높이 s=17)보다 크게, 기본 상자 24px (Figure Scale 배율 적용)
+const starE=o=>{if(o.kind!=="st")return{u:0,d:0};const s=msSize(o).s,R=starQ(s)/2-1;return{u:Math.max(0,Math.round(R-s/2)),d:Math.max(0,Math.round(.809*R-s/2))}}; // 별이 커진 만큼 위(이름)·아래(날짜) 글자를 벌리는 거리(px). 별은 중심 위로 R, 아래로 0.809R 만큼 나온다
 const msEl=(o,cx,extra,tip)=>{const t=o.kind==="up"||o.kind==="dn",ttl=(tip?` title="${tip}"`:"")+oidA(o);
   if(o.kind==="st"){
     if(extra.includes("sm2"))return `<svg class="ms tri sm2" style="left:${cx-4}px" viewBox="0 0 20 20"${ttl}><polygon points="${starPts(20)}"/></svg>`;
@@ -485,8 +490,8 @@ const STUB=12;
 const DEP_STRAIGHT=7; // 선행 끝~후행 시작 간격이 이 일수 이상 벌어지면 직선, 그보다 가까우면(맞닿거나 겹침 포함) S자 곡선
 // 직선일 때 양 끝은 도형 한가운데가 아니라 '도형 + 그 도형에 속한 글자(이름·날짜)' 덩어리의 바깥에서 시작/끝나도록 ra/rb(끝점 기준 사각형 목록)로 잘라낸다
 function msRects(o){if(!o.ms)return null; // 마일스톤: 도형, 위쪽 이름, 아래쪽 날짜 (끝점 = 행 가운데 기준 오프셋, 여유 2px)
-  const se=starE(o),q=(o.kind==="st"?starQ(msSize(o).s):msSize(o).s)/2,L=o.text.split("\n").length,nt=(L>1?17-MS_LH*L:3)-RH/2-se,G=2,R=[{l:-q,r:q,t:2-q,b:2+q}],add=(w,t,b)=>{if(w>0)R.push({l:-w/2,r:w/2,t,b})};
-  add(textW(o.text,o.fz,600),nt,nt+14*L);add(textW(fmd(o.d),11,400),34-RH/2+se,47-RH/2+se);
+  const se=starE(o),q=(o.kind==="st"?starQ(msSize(o).s)/2-1:msSize(o).s/2),L=o.text.split("\n").length,nt=(L>1?17-MS_LH*L:3)-RH/2-se.u,G=2,R=[o.kind==="st"?{l:-.951*q,r:.951*q,t:2-q,b:2+.809*q}:{l:-q,r:q,t:2-q,b:2+q}],add=(w,t,b)=>{if(w>0)R.push({l:-w/2,r:w/2,t,b})};
+  add(textW(o.text,o.fz,600),nt,nt+14*L);add(textW(fmd(o.d),11,400),34-RH/2+se.d,47-RH/2+se.d);
   return R.map(r=>({l:r.l-G,r:r.r+G,t:r.t-G,b:r.b+G}))}
 function clipOut(cx,cy,tx,ty,R){ // (cx,cy)에서 (tx,ty) 방향 광선이 사각형들의 합집합을 벗어나는 위치. 벗어나지 못하면(너무 가까우면) 원래 점
   if(!R)return[cx,cy];const dx=tx-cx,dy=ty-cy;let t=0;
@@ -590,8 +595,8 @@ function render(){
       const bh=Math.round((o.line||24)*o.fs),bt=o.line?Math.round(26-bh/2):Math.round((RH-14-bh)/2);
       const hasPl=!o.ms&&o.s!=null&&o.e!=null;
       if(o.ms){const x=X(o.d);
-        const se=starE(o),ml=o.text.includes("\n")?`left:${x}px;top:${17-MS_LH*o.text.split("\n").length-se}px;text-align:center;font-size:${o.fz}px;`:`left:${x}px;top:${3-se}px;font-size:${o.fz}px;`; // 여러 줄: 맨 아랫줄이 도형 바로 위, lane 위쪽 여백(pad)이 그만큼 늘어난다
-        t.tm+=`<span class="mn" style="${ml}"${oidA(o)}>${nl(o.text)}</span>${msEl(o,x,"","")}<span class="dt" style="left:${x}px;top:${34+se}px"${oidA(o)}>${fmd(o.d)}</span>`}
+        const se=starE(o),ml=o.text.includes("\n")?`left:${x}px;top:${17-MS_LH*o.text.split("\n").length-se.u}px;text-align:center;font-size:${o.fz}px;`:`left:${x}px;top:${3-se.u}px;font-size:${o.fz}px;`; // 여러 줄: 맨 아랫줄이 도형 바로 위, lane 위쪽 여백(pad)이 그만큼 늘어난다
+        t.tm+=`<span class="mn" style="${ml}"${oidA(o)}>${nl(o.text)}</span>${msEl(o,x,"","")}<span class="dt" style="left:${x}px;top:${34+se.d}px"${oidA(o)}>${fmd(o.d)}</span>`}
       else if(hasPl&&trk[i].band?.has(o)){ // 마일스톤 줄의 띠: 14px 띠 안에 이름(=), 또는 6px 선 위에 이름(-). 기간 문구는 툴팁
         const st=cls(o.st),pc=st||"c"+(bi++%BARC),h=Math.round((o.bandSh||14)*o.fs),cr=rgbOf(o.color)||(st?null:lineFill(o)),fz=Math.min(o.fz,11);
         const fill=cr||rgbOf(getComputedStyle(root).getPropertyValue(st?"--"+st:"--b"+pc.slice(1)))||[47,111,115]; // 띠 실제 색 (글자 대비 계산용)
@@ -814,8 +819,17 @@ function toDrawio(){if(!view)return"";
   const K={bg:hexOf(bgc),grp:L1MIX.map(t=>hexOf(mixRGB(tok("--grp",bgc),bgc,t))),line:hx("--line"),yr:hx("--yr"),bd:hx("--bd"),fg:hx("--fg"),mut:hx("--mut"),
     hl:hx("--hl"),today:hx("--today"),todayFg:hx("--today-fg"),dep:hx("--dep"),b:Array.from({length:BARC},(_,i)=>hx("--b"+i)),done:hx("--done"),late:hx("--late"),ms:hx("--ms"),act:hx("--act"),sm:hexOf(mixRGB(tok("--mut",[128,128,128]),bgc,.45))}; // sm: 화면의 요약 막대 색
   const r2=v=>Math.round(v*100)/100;let id=2;const cells=[];let sink=cells; // 도형은 sink 에 쌓는다 (층별로 모았다가 화면과 같은 순서로 cells 에 옮김)
-  const rect=(x,y,w,h,v,st)=>{const i="c"+(id++);sink.push(`<mxCell id="${i}" value="${esc(v||"").replace(/\n/g,"&#xa;")}" style="${st}" vertex="1" parent="1"><mxGeometry x="${r2(x)}" y="${r2(y)}" width="${r2(w)}" height="${r2(h)}" as="geometry"/></mxCell>`);return i};
-  const line=(x1,y1,x2,y2,st)=>sink.push(`<mxCell id="c${id++}" style="endArrow=none;html=0;${st}" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="${r2(x1)}" y="${r2(y1)}" as="sourcePoint"/><mxPoint x="${r2(x2)}" y="${r2(y2)}" as="targetPoint"/></mxGeometry></mxCell>`);
+  // 도형은 객체로 쌓는다(문자열로 변환될 때 부모/상대 좌표가 정해짐). grp() 로 묶으면 부모가 그룹 셀이 되고 좌표는 그룹 왼쪽 위 기준 상대 좌표가 된다
+  let curG=null;
+  const rect=(x,y,w,h,v,st)=>{const i="c"+(id++),k={x,y,w,h,ox:0,oy:0,parent:"1",grp:null,str(){return `<mxCell id="${i}" value="${esc(v||"").replace(/\n/g,"&#xa;")}" style="${st}" vertex="1" parent="${this.parent}"><mxGeometry x="${r2(this.x-this.ox)}" y="${r2(this.y-this.oy)}" width="${r2(w)}" height="${r2(h)}" as="geometry"/></mxCell>`},toString(){return this.grp?"":this.str()}};sink.push(k);if(curG)curG.push(k);return i};
+  const line=(x1,y1,x2,y2,st)=>{const i="c"+(id++),k={x:Math.min(x1,x2),y:Math.min(y1,y2),w:Math.abs(x2-x1),h:Math.abs(y2-y1),ox:0,oy:0,parent:"1",grp:null,str(){return `<mxCell id="${i}" style="endArrow=none;html=0;${st}" edge="1" parent="${this.parent}"><mxGeometry relative="1" as="geometry"><mxPoint x="${r2(x1-this.ox)}" y="${r2(y1-this.oy)}" as="sourcePoint"/><mxPoint x="${r2(x2-this.ox)}" y="${r2(y2-this.oy)}" as="targetPoint"/></mxGeometry></mxCell>`},toString(){return this.grp?"":this.str()}};sink.push(k);if(curG)curG.push(k)};
+  // 의미 단위(마일스톤 = 도형+이름+날짜 등)를 그룹으로 묶는다. fn 안에서 만든 도형이 2개 이상이면 그룹 셀(style=group)을 만들어 fn 이 끝났을 때의 sink(= 가장 위층)에 둔다
+  const grp=(name,fn)=>{const kids=[];curG=kids;try{fn()}finally{curG=null}
+    if(kids.length<2)return;
+    const x0=Math.min(...kids.map(k=>k.x)),y0=Math.min(...kids.map(k=>k.y)),x1=Math.max(...kids.map(k=>k.x+k.w)),y1=Math.max(...kids.map(k=>k.y+k.h)),gid="g"+(id++);
+    const g={toString(){return `<mxCell id="${gid}" value="" style="group" vertex="1" connectable="0" parent="1" name="${esc(name)}"><mxGeometry x="${r2(x0)}" y="${r2(y0)}" width="${r2(Math.max(1,x1-x0))}" height="${r2(Math.max(1,y1-y0))}" as="geometry"/></mxCell>`+kids.map(k=>k.str()).join("")}};
+    kids.forEach(k=>{k.grp=g;k.parent=gid;k.ox=x0;k.oy=y0});sink.push(g)};
+  const nm1=t=>String(t).replace(/\n/g," ");
   const text=(x,y,w,h,v,st)=>rect(x,y,w,h,v,`text;html=0;strokeColor=none;fillColor=none;${st}`);
   const box=`rounded=0;html=0;strokeColor=${K.line};fontColor=${K.fg};`;
   // 왼쪽 레벨 셀
@@ -838,9 +852,9 @@ function toDrawio(){if(!view)return"";
   // 겹침 순서는 화면(HTML)과 같게: 격자·세로선·Today(z0) < 행 내용(z1: 트랙별로 선·띠 < 막대·기간문구 < 마일스톤 이름·도형·날짜) < 실적 막대(z2) < 세로선 라벨(z3) < 의존성 화살표(맨 위)
   const vlCells=[];
   (view.vlS||[]).forEach(({o,i1,i2,y1})=>{const x=LW+X(o.d);
-    line(x,HH+y1,x,HH+RY[i2+1],`strokeColor=${K.hl};strokeWidth=1.5;dashed=1;dashPattern=6 3;`);
+    grp(`${nm1(o.text)} · ${fmd(o.d)}`,()=>{line(x,HH+y1,x,HH+RY[i2+1],`strokeColor=${K.hl};strokeWidth=1.5;dashed=1;dashPattern=6 3;`);
     const nh=vlLabelH(o)-4,nw=textW(o.text,10,700)+8;
-    sink=vlCells;rect(x-nw/2,HH+RY[i1]+2,nw,nh,`<b>${nl(o.text)}</b>`,`text;html=1;strokeColor=none;fillColor=none;fontSize=10;align=center;verticalAlign=middle;fontColor=${K.hl};`);sink=cells});
+    sink=vlCells;rect(x-nw/2,HH+RY[i1]+2,nw,nh,`<b>${nl(o.text)}</b>`,`text;html=1;strokeColor=none;fillColor=none;fontSize=10;align=center;verticalAlign=middle;fontColor=${K.hl};`);sink=cells})});
   if(today>=mn&&today<mx){const tx=LW+X(today)+ppd/2,tl=`Today ${fmd(today)}`,tw=textW(tl,10,700)+16;
     rect(LW+X(today),HH,Math.max(ppd,2),TH,"",`html=0;fillColor=${K.today};strokeColor=none;opacity=14;`);
     line(tx,HH,tx,H,`strokeColor=${K.today};strokeWidth=2;`);
@@ -852,35 +866,36 @@ function toDrawio(){if(!view)return"";
     if(row.sum){let a0=null,b0=null;
       row.its.forEach(o=>[o.ms?o.d:o.s,o.ms?o.d:o.e].forEach(v=>{if(v!=null){a0=a0==null?v:Math.min(a0,v);b0=b0==null?v:Math.max(b0,v)}}));
       sink=T[0].tl;top=top0+trk[i].pad;
-      if(a0!=null){rect(LW+X(a0),top+20,Math.max(2,(b0-a0+1)*ppd),8,"",`rounded=1;html=0;fillColor=${K.sm};strokeColor=${K.bd};`);
-        text(LW+X(b0+1)+4,top+14,200,20,`${row.cnt}개 행 · ${dur(a0,b0)} (${fmd(a0)} ~ ${fmd(b0)})`,`fontSize=10;fontColor=${K.mut};align=left;`)}
+      if(a0!=null){grp(`${row.cnt}개 행 요약`,()=>{rect(LW+X(a0),top+20,Math.max(2,(b0-a0+1)*ppd),8,"",`rounded=1;html=0;fillColor=${K.sm};strokeColor=${K.bd};`);
+        text(LW+X(b0+1)+4,top+14,200,20,`${row.cnt}개 행 · ${dur(a0,b0)} (${fmd(a0)} ~ ${fmd(b0)})`,`fontSize=10;fontColor=${K.mut};align=left;`)})}
       sink=T[0].tm;
       row.its.forEach(o=>{if(o.ms)rect(LW+X(o.d)-4,top+20,8,8,"",`${shapeSt(o.kind)}html=0;fillColor=${K.ms};strokeColor=${K.bd};`)});
       done();return}
     let bi=0;
     row.its.forEach(o=>{top=top0+trk[i].pad+(trk[i].tk.get(o)??trk[i].c)*RH; // 트랙 오프셋(+ lane 위쪽 여백)
       const bh=Math.round((o.line||24)*o.fs),bt=o.line?Math.round(26-bh/2):Math.round((RH-14-bh)/2),hasPl=!o.ms&&o.s!=null&&o.e!=null;
-      if(o.ms){const x=LW+X(o.d),tri=o.kind=="up"||o.kind=="dn",{s,d}=msSize(o),sw=tri?Math.round(s*1.12):o.kind==="st"?starQ(s):s,sh=o.kind==="st"?sw:s,st=shapeSt(o.kind); // 화면과 같은 크기: 높이/대각선 17px×Figure Size
-        at(o,"tm");
+      if(o.ms){const x=LW+X(o.d),tri=o.kind=="up"||o.kind=="dn",{s,d}=msSize(o),sw=tri?Math.round(s*1.12):o.kind==="st"?1.902*(starQ(s)/2-1):s,sh=o.kind==="st"?1.809*(starQ(s)/2-1):s,st=shapeSt(o.kind),cyo=o.kind==="st"?starQ(s)/2-1:sh/2; // 화면과 같은 크기: 높이/대각선 17px×Figure Size
+        let cid;grp(`${nm1(o.text)} · ${fmd(o.d)}`,()=>{at(o,"tm");
         const se=starE(o);
-        if(o.text.includes("\n")){const L=o.text.split("\n").length;text(x-100,top+17-MS_LH*L-se,200,MS_LH*L,o.text,`fontSize=${o.fz};fontStyle=1;align=center;verticalAlign=bottom;fontColor=${K.fg};`)}
-        else text(x-100,top+1-se,200,16,o.text,`fontSize=${o.fz};fontStyle=1;align=center;fontColor=${K.fg};`);
-        const cid=rect(x-sw/2,top+MS_C-sh/2,sw,sh,"",`${st}html=0;fillColor=${K.ms};strokeColor=${K.bd};`);
-        text(x-50,top+33+se,100,14,fmd(o.d),`fontSize=9;fontColor=${K.mut};align=center;`);
+        if(o.text.includes("\n")){const L=o.text.split("\n").length;text(x-100,top+17-MS_LH*L-se.u,200,MS_LH*L,o.text,`fontSize=${o.fz};fontStyle=1;align=center;verticalAlign=bottom;fontColor=${K.fg};`)}
+        else text(x-100,top+1-se.u,200,16,o.text,`fontSize=${o.fz};fontStyle=1;align=center;fontColor=${K.fg};`);
+        cid=rect(x-sw/2,top+MS_C-cyo,sw,sh,"",`${st}html=0;fillColor=${K.ms};strokeColor=${K.bd};`);
+        text(x-50,top+33+se.d,100,14,fmd(o.d),`fontSize=9;fontColor=${K.mut};align=center;`)});
         flat.push({o,i,cid,top})}
       else if(hasPl&&trk[i].band?.has(o)){ // 마일스톤 줄의 띠 (화면과 같은 규칙)
         const st=cls(o.st),cr=rgbOf(o.color)||(st?null:lineFill(o)),fill=cr?hexOf(cr):st?K[st]:K.b[bi++%BARC],h=Math.round((o.bandSh||14)*o.fs),fz=Math.min(o.fz,11);
         const bw=Math.max(2,(o.e-o.s+1)*ppd),sl=bandSlots(o,row.its,X,fz),lb=sl.nm;
-        at(o,"tl");
-        const cid=rect(LW+X(o.s),top+26-h/2,bw,h,"",`rounded=1;arcSize=30;html=0;fillColor=${fill};strokeColor=none;`);
-        if(lb)text(LW+lb.cx-lb.w/2,top+(h>=14?19:26-h/2-15),lb.w,14,o.text.split("\n")[0],`fontSize=${fz};fontStyle=1;align=center;fontColor=${h>=14?txt(fill):K.fg};`);
-        at(o,"tb");const bd=sl.du;if(bd)text(LW+bd.cx-bd.w/2,top+33,bd.w,14,`${dur(o.s,o.e)} (${fmd(o.s)} ~ ${fmd(o.e)})`,`fontSize=9;fontColor=${K.mut};align=center;`);
+        let cid;grp(`${nm1(o.text)} · ${dur(o.s,o.e)}`,()=>{at(o,"tl");
+        cid=rect(LW+X(o.s),top+26-h/2,bw,h,"",`rounded=1;arcSize=30;html=0;fillColor=${fill};strokeColor=none;`);
+        if(lb){const l0=o.text.split("\n")[0],fzb=Math.min(fz,Math.max(8,fitFzX(l0,fz,lb.w-6))),bww=Math.max(lb.w,textWx(l0,fzb)+6);text(LW+lb.cx-bww/2,top+(h>=14?19:26-h/2-15),bww,14,l0,`fontSize=${fzb};fontStyle=1;align=center;fontColor=${h>=14?txt(fill):K.fg};`)}
+        at(o,"tb");const bd=sl.du;if(bd)text(LW+bd.cx-bd.w/2,top+33,bd.w,14,`${dur(o.s,o.e)} (${fmd(o.s)} ~ ${fmd(o.e)})`,`fontSize=9;fontColor=${K.mut};align=center;`)});
         flat.push({o,i,cid,top})}
       else if(hasPl){const st=cls(o.st),lf=o.line&&!st?lineFill(o):null,fill=st?K[st]:o.line?(lf?hexOf(lf):K.b[0]):(/^#[0-9a-f]{3,8}$/i.test(o.color)?o.color:K.b[bi++%BARC]);
-        const bw=Math.max(2,(o.e-o.s+1)*ppd),bfz=o.line?o.fz:fitFz(o.text,o.fz,bw-10);
-        at(o,o.line?"tl":"tb");
-        const cid=rect(LW+X(o.s),top+bt,bw,bh,o.line?"":o.text,`rounded=${o.line?0:1};arcSize=30;html=0;fillColor=${fill};strokeColor=${o.line?"none":K.bd};fontColor=${txt(fill)};fontStyle=1;fontSize=${bfz};align=left;spacingLeft=4;whiteSpace=wrap;overflow=hidden;`);
-        at(o,"tb");if(!o.line)text(LW+X(o.s)-4,top+bt+bh,260,14,`${dur(o.s,o.e)} (${fmd(o.s)} ~ ${fmd(o.e)})`,`fontSize=9;fontColor=${K.mut};align=left;`);
+        const bw=Math.max(2,(o.e-o.s+1)*ppd),nls=o.text.split("\n").length,lh=Math.floor((bh-2)/nls),av=bw-12; // 화면과 같은 글자 크기 규칙(여러 줄이면 줄 높이에 맞춤) + 내보낸 글꼴 폭 기준으로 줄이고, 그래도 넘치면 … 로 자른다
+        const bfz=o.line?o.fz:Math.max(FZ_MIN,Math.min(fitFzX(o.text,o.fz,av),nls>1?lh-1:99)),lbl=o.line?"":o.text.split("\n").map(l=>ellipX(l,bfz,av)).join("\n");
+        let cid;grp(`${nm1(o.text)} · ${dur(o.s,o.e)}`,()=>{at(o,o.line?"tl":"tb");
+        cid=rect(LW+X(o.s),top+bt,bw,bh,lbl,`rounded=${o.line?0:1};arcSize=30;html=0;fillColor=${fill};strokeColor=${o.line?"none":K.bd};fontColor=${txt(fill)};fontStyle=1;fontSize=${bfz};align=left;spacingLeft=4;whiteSpace=nowrap;overflow=hidden;`);
+        at(o,"tb");if(!o.line)text(LW+X(o.s)-4,top+bt+bh,260,14,`${dur(o.s,o.e)} (${fmd(o.s)} ~ ${fmd(o.e)})`,`fontSize=9;fontColor=${K.mut};align=left;`)});
         flat.push({o,i,cid,top})}
       if(o.as!=null){const ae=o.ae??today;sink=actCells;rect(LW+X(o.as),top+(hasPl&&!o.line?bt+bh-5:38),Math.max(2,(ae-o.as+1)*ppd),4,"",`rounded=1;html=0;fillColor=${K.act};strokeColor=none;`)}
       sink=cells;
@@ -946,6 +961,8 @@ function pptxFiles(){
   const pw=+gm.getAttribute("pageWidth"),ph=+gm.getAttribute("pageHeight"),sc=Math.min(1,PPT_MAX/Math.max(pw,ph));
   const E=v=>Math.round(v*sc*PX),cells=[...doc.querySelectorAll("mxCell")].filter(c=>c.getAttribute("id")!=="0"&&c.getAttribute("id")!=="1"),byId={};
   cells.forEach(c=>{const g=c.querySelector("mxGeometry");if(c.getAttribute("vertex")==="1"&&g)byId[c.getAttribute("id")]={x:+g.getAttribute("x"),y:+g.getAttribute("y"),w:+g.getAttribute("width"),h:+g.getAttribute("height")}});
+  const gOff=c=>{const b=byId[c.getAttribute("parent")];return b?[b.x,b.y]:[0,0]}; // 그룹 안 도형/선의 좌표는 그룹 왼쪽 위 기준 상대 좌표 -> 절대 좌표로 바꿀 때 더할 값
+  cells.forEach(c=>{const b=byId[c.getAttribute("id")];if(b&&c.getAttribute("parent")!=="1"){const[ox,oy]=gOff(c);b.x+=ox;b.y+=oy}}); // 그룹은 맨 위(parent=1)라 한 단계만
   let sid=1;const nid=()=>++sid;
   const fillX=(c,al)=>c?`<a:solidFill><a:srgbClr val="${c}">${al!=null?`<a:alpha val="${Math.round(al*1000)}"/>`:""}</a:srgbClr></a:solidFill>`:"<a:noFill/>";
   const lnX=(st,extra="")=>{const c=st.strokeColor==="none"?null:hex6(st.strokeColor)||(st.text?null:"000000"),w=Math.max(1,Math.round((parseFloat(st.strokeWidth)||1)*sc*PX));
@@ -953,9 +970,9 @@ function pptxFiles(){
     const dash=st.dashed==="1"?`<a:prstDash val="${st.dashPattern?"dash":"sysDash"}"/>`:"";
     return`<a:ln w="${w}">${fillX(c,st.strokeOpacity!=null?parseFloat(st.strokeOpacity):null)}${dash}${extra}</a:ln>`};
   const shapes=[];
-  cells.forEach(c=>{const st=mxStyle(c.getAttribute("style")),g=c.querySelector("mxGeometry");
+  const emit=c=>{const st=mxStyle(c.getAttribute("style")),g=c.querySelector("mxGeometry");
     if(c.getAttribute("vertex")==="1"&&g){
-      const x=+g.getAttribute("x"),y=+g.getAttribute("y"),w=+g.getAttribute("width"),h=+g.getAttribute("height"),isText=!!st.text,html=st.html==="1";
+      const bb=byId[c.getAttribute("id")],x=bb.x,y=bb.y,w=+g.getAttribute("width"),h=+g.getAttribute("height"),isText=!!st.text,html=st.html==="1";
       let prst="rect",flipV="",av="<a:avLst/>";
       if(st.ellipse)prst="ellipse";else if(st.rhombus)prst="diamond";else if(st.shape==="mxgraph.basic.star")prst="star5";
       else if(st.triangle){prst="triangle";if(st.direction==="south")flipV=' flipV="1"'}
@@ -970,7 +987,7 @@ function pptxFiles(){
     else if(c.getAttribute("edge")==="1"){
       let x1,y1,x2,y2,prst="line",arrow="";
       const sp=c.querySelector('mxPoint[as="sourcePoint"]'),tp=c.querySelector('mxPoint[as="targetPoint"]');
-      if(sp&&tp){x1=+sp.getAttribute("x");y1=+sp.getAttribute("y");x2=+tp.getAttribute("x");y2=+tp.getAttribute("y");if(st.endArrow&&st.endArrow!=="none")arrow='<a:tailEnd type="triangle" w="med" len="med"/>'}
+      if(sp&&tp){const[ox,oy]=gOff(c);x1=+sp.getAttribute("x")+ox;y1=+sp.getAttribute("y")+oy;x2=+tp.getAttribute("x")+ox;y2=+tp.getAttribute("y")+oy;if(st.endArrow&&st.endArrow!=="none")arrow='<a:tailEnd type="triangle" w="med" len="med"/>'}
       else{const s=byId[c.getAttribute("source")],t=byId[c.getAttribute("target")];if(!s||!t)return; // 의존성 화살표: 앞 도형의 오른쪽 가운데 -> (waypoint 들) -> 뒤 도형의 왼쪽(또는 오른쪽) 가운데, 꺾은 선 그대로
         const pts=[[s.x+s.w,s.y+s.h/2],...[...c.querySelectorAll("Array mxPoint")].map(q=>[+q.getAttribute("x"),+q.getAttribute("y")]),[t.x+(st.entryX==="1"?t.w:0),t.y+t.h/2]];
         const bx=Math.min(...pts.map(q=>q[0])),by=Math.min(...pts.map(q=>q[1])),bw=Math.max(...pts.map(q=>q[0]))-bx,bh=Math.max(...pts.map(q=>q[1]))-by,pw=Math.max(1,E(bw)),ph=Math.max(1,E(bh));
@@ -979,7 +996,14 @@ function pptxFiles(){
           const a=pts[Math.max(0,k-1)],b=pts[k],c=q,d=pts[Math.min(pts.length-1,k+2)];
           return`<a:cubicBezTo>${pt([b[0]+(c[0]-a[0])/6,b[1]+(c[1]-a[1])/6])}${pt([c[0]-(d[0]-b[0])/6,c[1]-(d[1]-b[1])/6])}${pt(c)}</a:cubicBezTo>`}).join("")}</a:path></a:pathLst></a:custGeom><a:noFill/>${lnX({...st,text:false},'<a:tailEnd type="triangle" w="med" len="med"/>')}</p:spPr></p:sp>`);return}
       const fh=x2<x1?' flipH="1"':"",fv=y2<y1?' flipV="1"':"";
-      shapes.push(`<p:cxnSp><p:nvCxnSpPr><p:cNvPr id="${nid()}" name="${prst==="line"?"선":"의존성"} ${sid}"/><p:cNvCxnSpPr/><p:nvPr/></p:nvCxnSpPr><p:spPr><a:xfrm${fh}${fv}><a:off x="${E(Math.min(x1,x2))}" y="${E(Math.min(y1,y2))}"/><a:ext cx="${E(Math.abs(x2-x1))}" cy="${E(Math.abs(y2-y1))}"/></a:xfrm><a:prstGeom prst="${prst}"><a:avLst/></a:prstGeom>${lnX({...st,text:false},arrow)}</p:spPr></p:cxnSp>`)}});
+      shapes.push(`<p:cxnSp><p:nvCxnSpPr><p:cNvPr id="${nid()}" name="${prst==="line"?"선":"의존성"} ${sid}"/><p:cNvCxnSpPr/><p:nvPr/></p:nvCxnSpPr><p:spPr><a:xfrm${fh}${fv}><a:off x="${E(Math.min(x1,x2))}" y="${E(Math.min(y1,y2))}"/><a:ext cx="${E(Math.abs(x2-x1))}" cy="${E(Math.abs(y2-y1))}"/></a:xfrm><a:prstGeom prst="${prst}"><a:avLst/></a:prstGeom>${lnX({...st,text:false},arrow)}</p:spPr></p:cxnSp>`)}};
+  // 그룹(style=group) 셀은 <p:grpSp> 로 열고, 그 자식(문서에서 바로 뒤따름)을 모두 내보낸 뒤 닫는다. 자식 좌표는 이미 절대 좌표라 chOff/chExt 를 그룹과 같게 둔다
+  const left={};cells.forEach(c=>{const p=c.getAttribute("parent");if(p!=="1")left[p]=(left[p]||0)+1});
+  cells.forEach(c=>{
+    if(mxStyle(c.getAttribute("style")).group){const gid=c.getAttribute("id"),b=byId[gid],nmG=c.getAttribute("name")||"그룹",cx0=Math.max(1,E(b.w)),cy0=Math.max(1,E(b.h));
+      shapes.push(`<p:grpSp><p:nvGrpSpPr><p:cNvPr id="${nid()}" name="${esc(nmG)}"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x="${E(b.x)}" y="${E(b.y)}"/><a:ext cx="${cx0}" cy="${cy0}"/><a:chOff x="${E(b.x)}" y="${E(b.y)}"/><a:chExt cx="${cx0}" cy="${cy0}"/></a:xfrm></p:grpSpPr>`);
+      if(!left[gid])shapes.push("</p:grpSp>");return}
+    emit(c);const p=c.getAttribute("parent");if(left[p]&&--left[p]===0)shapes.push("</p:grpSp>")});
   const cx=E(pw),cy=E(ph),nsd=`xmlns:a="${NS_A}" xmlns:r="${NS_R}" xmlns:p="${NS_P}"`,clr=(n,v)=>`<a:${n}><a:srgbClr val="${v}"/></a:${n}>`;
   const fm='<a:latin typeface="Arial"/><a:ea typeface="Malgun Gothic"/><a:cs typeface="Arial"/>',fill3='<a:solidFill><a:schemeClr val="phClr"/></a:solidFill>'.repeat(3);
   const title=(document.querySelector("h1")?.textContent||"Gantt").trim(),now=new Date().toISOString().replace(/\.\d+Z$/,"Z");
