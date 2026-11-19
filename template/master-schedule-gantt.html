@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Master Schedule Gantt</title>
-<meta name="template-version" content="0.31.0">
+<meta name="template-version" content="0.32.0">
 <meta name="theme-default" content="system">
 <style>
 *{box-sizing:border-box}
@@ -33,6 +33,7 @@ textarea{width:100%;height:150px;margin-top:8px;font:12px/1.4 ui-monospace,Menlo
 .ib:hover:not(:disabled){border-color:var(--plan);box-shadow:0 0 0 2px color-mix(in srgb,var(--plan) 30%,transparent)}
 .ib:disabled{opacity:.4;cursor:not-allowed}
 .ib svg{display:block}
+#csv{width:34px;height:34px;padding:5px}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
 .seg button{position:static;width:auto;height:24px;padding:0 9px;font-size:12px;font-weight:600;line-height:22px;border:0;border-radius:0;background:var(--bg);color:var(--mut);cursor:pointer}
 .seg button+button{border-left:1px solid var(--line)}
@@ -193,6 +194,9 @@ svg.dep path.halo.on{stroke-width:10px;stroke-opacity:.45}
 <details>
 <summary>Source Data</summary>
 <div class="bar-ctl">
+  <button id="csv" class="ib" title="CSV 저장: 지금 표의 데이터를 .csv 파일로 저장합니다 (Excel 에서 한글이 깨지지 않도록 UTF-8 BOM 포함)" aria-label="CSV로 저장">
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 3h11l4 4v14H5z" fill="#1e2a78"/><path d="M8 3h7v5H8z" fill="#fff" opacity=".9"/><rect x="8" y="12" width="9" height="7" rx="1" fill="#fff"/><path d="M10 14h5M10 16.5h5" stroke="#1e2a78" stroke-width="1.2"/></svg>
+  </button>
   <input type="file" id="file" accept=".csv,.tsv,.txt">
   <button id="go">Gantt 그리기</button>
 </div>
@@ -1086,10 +1090,10 @@ $("pptx").onclick=async()=>{const info=$("info");
 // 정적 파일에는 데이터 표가 없고, 지금 화면에 그려진 결과만 들어간다.
 const fileStem=()=>(document.querySelector("h1")?.textContent||"gantt").trim().replace(/[\\/:*?"<>|\s]+/g,"_");
 const stamp=()=>{const d=new Date(),p=n=>String(n).padStart(2,"0");return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`};
-async function saveText(text,name,desc){
-  const blob=new Blob([text],{type:"text/html;charset=utf-8"});
+async function saveText(text,name,desc,mime="text/html",ext=".html"){
+  const blob=new Blob([text],{type:mime+";charset=utf-8"});
   if(window.showSaveFilePicker){
-    try{const h=await showSaveFilePicker({suggestedName:name,types:[{description:desc,accept:{"text/html":[".html"]}}]});
+    try{const h=await showSaveFilePicker({suggestedName:name,types:[{description:desc,accept:{[mime]:[ext]}}]});
       const w=await h.createWritable();await w.write(blob);await w.close();return{ok:true,how:"saved",name:h.name||name}}
     catch(e){if(e&&e.name==="AbortError")return{ok:false,how:"cancel"}}
   }
@@ -1136,6 +1140,15 @@ async function runSave(kind){const info=$("info");let txt;
   info.textContent="HTML 파일 저장 위치를 선택하세요…";
   const r=await saveText(txt,name,kind==="dyn"?"동적 HTML":"정적 HTML");
   info.textContent=r.how==="cancel"?"저장을 취소했습니다":r.how==="saved"?`HTML 저장 완료: ${r.name}`:`HTML 다운로드 시작: ${r.name} (브라우저의 다운로드 폴더를 확인하세요)`}
+// CSV 저장: Source Data 의 표(열 전체, 소스가 채운 ID 열 포함)를 쉼표 구분 CSV 로. 따옴표·쉼표·줄바꿈이 든 칸은 따옴표로 감싼다. 맨 앞 BOM 은 Excel 이 UTF-8(한글)로 열게 한다.
+const csvCell=v=>/[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;
+const csvBtn=$("csv");
+if(csvBtn)csvBtn.onclick=async()=>{const info=$("info"),rows=parse($("src").value);
+  if(!rows.length){info.textContent="저장할 데이터가 없습니다";return}
+  const txt="\ufeff"+rows.map(r=>r.map(csvCell).join(",")).join("\r\n")+"\r\n";
+  info.textContent="CSV 파일 저장 위치를 선택하세요…";
+  const r=await saveText(txt,`${fileStem()}_${stamp()}.csv`,"CSV 파일","text/csv",".csv");
+  info.textContent=r.how==="cancel"?"저장을 취소했습니다":r.how==="saved"?`CSV 저장 완료: ${r.name} (${rows.length-1}행)`:`CSV 다운로드 시작: ${r.name} (브라우저의 다운로드 폴더를 확인하세요)`};
 $("htmlDyn").onclick=()=>runSave("dyn");$("htmlSta").onclick=()=>runSave("sta");
 
 // ---- 테마: system(시스템 설정 따름) / light / dark ----

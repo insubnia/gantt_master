@@ -8,6 +8,7 @@ ID가 데이터베이스면 query로 모든 행을 읽고, 페이지면 첫 번�
 
 데이터베이스 행 순서: number 타입의 '순서'(또는 Order/Seq/No) 속성이 있으면 그 값으로 정렬, 없으면 생성 시각순.
   (DB query 응답은 순서를 보장하지 않는다)
+데이터베이스 열 순서: 첫 번째 표(table) 뷰의 열 순서를 따른다 (뷰 API, 읽을 수 없으면 조회 응답 순서).
 데이터베이스 속성 -> 문자열 변환 (열 이름은 속성 이름 그대로)
   title/rich_text 텍스트, date 시작일(종료일이 있으면 "시작 ~ 종료"), select/status 이름,
   multi_select 쉼표 연결, number 숫자, checkbox "x"/"", people 이름, relation ID, formula/rollup 값
@@ -24,6 +25,7 @@ from .base import Source, SourceError
 ORDER_COLUMNS = ("순서", "order", "seq", "sequence", "no", "no.", "#")  # DB 행 정렬에 쓰는 number 속성 이름
 API = "https://api.notion.com/v1"
 VERSION = "2022-06-28"
+VIEWS_VERSION = "2025-09-03"  # 뷰(Views) API 는 이 버전 이후에만 있다. 열 순서를 읽을 때만 사용
 
 
 class NotionSource(Source):
@@ -36,13 +38,13 @@ class NotionSource(Source):
         return super().accepts(spec) or "notion.so/" in spec or "notion.site/" in spec
 
     # --- HTTP ---------------------------------------------------------------
-    def _req(self, method, path, body=None):
+    def _req(self, method, path, body=None, version=VERSION):
         token = self.opts.get("token")
         if not token:
             raise SourceError("Notion 토큰이 없습니다. --token 또는 환경변수 NOTION_TOKEN을 지정하세요.")
         req = urllib.request.Request(
             API + path, method=method, data=json.dumps(body).encode() if body is not None else None,
-            headers={"Authorization": f"Bearer {token}", "Notion-Version": VERSION,
+            headers={"Authorization": f"Bearer {token}", "Notion-Version": version,
                      "Content-Type": "application/json"},
         )
         try:
@@ -110,7 +112,7 @@ class NotionSource(Source):
     # --- 데이터베이스 ----------------------------------------------------------
     def _fetch_database(self, db):
         title = "".join(t["plain_text"] for t in db.get("title", []))
-        header = list(db["properties"].keys())
+        header = self._view_order(db["id"], list(db["properties"].keys()))
         pages = self._paged("POST", f"/databases/{db['id']}/query")
         # DB query 는 순서를 보장하지 않으므로 정렬 열(순서/Order/Seq/No, number)로 정렬하고, 없으면 생성 시각순
         okey = next((h for h in header if db["properties"][h]["type"] == "number"
@@ -132,6 +134,22 @@ class NotionSource(Source):
         t.notes.append(f"Notion DB '{title}' 속성 {len(header) - add_id}개를 열로 사용, 행은 {how}"
                        + (", 'ID' 열은 Notion 페이지 ID로 채움(relation 연결용)" if add_id else ""))
         return t
+
+    def _view_order(self, db_id, header):
+        """속성(열) 순서. DB 조회 응답의 properties 는 화면의 열 순서가 아니므로, 뷰 API 로 첫 번째 표(table) 뷰의 열 순서를 읽어 따른다.
+        뷰에 없는 속성은 뒤에 원래 순서대로 붙이고, 뷰를 읽을 수 없으면(권한·API 버전 등) 조회 응답 순서 그대로 쓴다."""
+        try:
+            for v in self._req("GET", f"/views?database_id={db_id}", version=VIEWS_VERSION).get("results", []):
+                cfg = self._req("GET", f"/views/{v['id']}", version=VIEWS_VERSION)
+                if cfg.get("type") != "table":
+                    continue
+                names = [c["property_name"] for c in cfg.get("configuration", {}).get("properties", [])]
+                order = [n for n in names if n in header]
+                if order:
+                    return order + [h for h in header if h not in order]
+        except SourceError:
+            pass
+        return header
 
     @classmethod
     def _prop_text(cls, p):
