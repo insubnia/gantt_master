@@ -228,6 +228,8 @@ svg.dep path.halo.on{stroke-width:10px;stroke-opacity:.45}
 // 이 페이지의 원본 HTML(스크립트 실행 전 상태). 'HTML 저장'이 이것을 바탕으로 파일을 만든다
 const PRISTINE="<!DOCTYPE html>\n"+document.documentElement.outerHTML;
 const D=864e5,RH=48,HH=44,$=id=>document.getElementById(id);
+// 동적 HTML 로 저장한 파일에는 저장 당시의 화면 상태(필터·접기·줌·열 너비·의존성·스크롤)가 들어 있다. 없으면 null
+const VS=(()=>{try{return JSON.parse(($("vstate")?.textContent||"").trim()||"null")}catch(e){return null}})();
 // 레벨은 최대 MAXL(L1~L5)까지 입력받되, 실제로 값이 있는 최대 깊이 NL까지만 그린다
 const MAXL=5,CW0=Array(MAXL).fill(70);let CW=[...CW0],NL=3;
 const CXof=()=>CW.slice(0,NL).map((_,i)=>CW.slice(0,i).reduce((a,b)=>a+b,0)),LWof=()=>CW.slice(0,NL).reduce((a,b)=>a+b,0);
@@ -262,6 +264,7 @@ const KEYS=[
 const AUTO_COLLAPSE_FROM=3;
 function autoCollapse(){M.forEach(o=>{for(let c=AUTO_COLLAPSE_FROM-1;c<MAXL-1;c++)if(o.p[c]&&o.p[c+1])collapsed.add(gk(c,o.p))})}
 const todayDay=()=>{const d=new Date();return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/D)}; // 오늘(이 컴퓨터의 로컬 날짜) 일 번호
+let LOADED=""; // 마지막으로 그린 표 텍스트 (동적 HTML 저장 시 이 데이터를 담는다)
 let view=null; // 마지막 render의 좌표계 {mn, ppd, LW, today, W}
 const r=(a,b,c,n,s,e,sh,fz)=>["",a,b,c,n,s,e,sh||"","","","","","",fz||"","","",""];
 const SAMPLE=[["ID","L1","L2","L3","Name","Start Date","End Date","Shape","Description","Alias","Status","착수일","완료일","Font Size","Figure Scale","Start Dependency","End Dependency"],
@@ -680,7 +683,7 @@ function render(){
 }
 
 function load(text){
-  try{const rows=parse(text);if(rows.length<2)throw 0;M=model(rows)}
+  try{const rows=parse(text);if(rows.length<2)throw 0;M=model(rows);LOADED=text}
   catch(e){$("chart").innerHTML='<p class="mut" style="padding:12px">표를 읽지 못했습니다. 첫 줄에 열 이름이 있는 탭 또는 쉼표 구분 데이터를 붙여넣어 주세요.</p>';return}
   // 실제 값이 있는 최대 깊이까지만 열을 그린다 (L4/L5가 비어 있으면 L3까지)
   NL=Math.max(1,...M.map(o=>o.p.reduce((d,v,j)=>v?j+1:d,0)));
@@ -1099,12 +1102,26 @@ async function saveText(text,name,desc,mime="text/html",ext=".html"){
   }
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(a.href),15000);return{ok:true,how:"download",name}}
+// <script id="id"> 태그의 내용을 바꾼다(없으면 data 태그 앞에 넣는다). 태그 문자열을 소스에 그대로 쓰지 않으려고 조각을 이어 붙인다.
+const SC_O="<scr"+"ipt",SC_C="</scr"+"ipt>";
+function swapScript(html,id,type,body){
+  const tag=`${SC_O} id="${id}" type="${type}">${body}${SC_C}`,i=html.indexOf(`${SC_O} id="${id}"`);
+  if(i>=0){const j=html.indexOf(SC_C,i)+SC_C.length;return html.slice(0,i)+tag+html.slice(j)}
+  const k=html.indexOf(`${SC_O} id="data"`);return html.slice(0,k)+tag+"\n"+html.slice(k)}
+function viewState(){const c=$("chart");
+  return{z:+$("zoom").value,l1:[...L1S],col:[...collapsed],cw:[...CW],dep:$("dep").checked,sx:Math.round(c.scrollLeft),sy:Math.round(c.scrollTop)}}
 function dynamicHtml(){
+  if(!M.length||!LOADED)throw new Error("그려진 차트가 없습니다");
+  if(LOADED.toLowerCase().includes("</scr"+"ipt"))throw new Error("데이터에 스크립트 종료 태그가 있어 저장할 수 없습니다");
   const keep='<div id="srcbox" hidden><input type="file" id="file"><button id="go"></button><textarea id="src"></textarea></div>'; // 화면에 안 보이는 자리표시(스크립트가 찾는 요소)
   const re=/<details>\s*<summary>Source Data<\/summary>[\s\S]*?<\/details>/;
   if(!re.test(PRISTINE)&&!PRISTINE.includes('id="srcbox"'))throw new Error("Source Data 영역을 찾지 못했습니다");
   const th=document.documentElement.dataset.theme||"system"; // 이미 저장된 동적 HTML 에서 다시 저장해도 되도록, 영역이 이미 없으면 그대로 둔다
-  return PRISTINE.replace(re,keep).replace(/(<meta name="theme-default" content=")[^"]*(")/,`$1${th}$2`)+"\n"}
+  let h=PRISTINE.replace(re,keep).replace(/(<meta name="theme-default" content=")[^"]*(")/,`$1${th}$2`);
+  // 지금 그려진 데이터(불러온 파일·직접 고친 표 포함)와 화면 상태를 담는다
+  h=swapScript(h,"data","text/plain",LOADED);
+  h=swapScript(h,"vstate","application/json",JSON.stringify(viewState()).replace(/</g,"\\u003c"));
+  return h+"\n"}
 const plainTip=o=>{const L=[o.text.replace(/\n/g," ")];
   if(o.ms)L.push(isoD(o.d));else if(o.s!=null&&o.e!=null)L.push(`${isoD(o.s)} ~ ${isoD(o.e)} (${dur(o.s,o.e)})`);
   if(o.st)L.push("상태: "+o.st);if(o.desc)L.push(o.desc);return L.join("\n")};
@@ -1156,7 +1173,7 @@ $("htmlDyn").onclick=()=>runSave("dyn");$("htmlSta").onclick=()=>runSave("sta");
 // 의존성 화살표 표시 스위치: 선택은 이 브라우저에 기억(localStorage), 끄면 화면과 내보내기(draw.io/PowerPoint) 모두에서 빠진다
 const DEP_KEY="gantt-dep";
 function setDep(on,save){$("dep").checked=on;$("chart").classList.toggle("nodep",!on);if(save)try{localStorage.setItem(DEP_KEY,on?"1":"0")}catch(e){}}
-{let on=true;try{on=localStorage.getItem(DEP_KEY)!=="0"}catch(e){}setDep(on)}
+{let on=true;try{on=localStorage.getItem(DEP_KEY)!=="0"}catch(e){}if(VS&&VS.dep!=null)on=!!VS.dep;setDep(on)}
 $("dep").addEventListener("change",e=>setDep(e.target.checked,true));
 const THEME_KEY="gantt-theme",THEMES=["system","light","dark"];
 function applyTheme(t,save){if(!THEMES.includes(t))t="system";
@@ -1169,8 +1186,14 @@ let th0=document.querySelector('meta[name="theme-default"]')?.content||"system";
 try{th0=localStorage.getItem(THEME_KEY)||th0}catch(e){}
 applyTheme(th0,false);
 $("theme").addEventListener("click",e=>{const b=e.target.closest("button");if(b)applyTheme(b.dataset.t,true)});
+if(VS){if(VS.z>=+$("zoom").min&&VS.z<=+$("zoom").max)$("zoom").value=VS.z;(VS.l1||[]).forEach(v=>L1S.add(v))}
 load($("src").value);
-goToday(false); // 처음 열 때 오늘이 가로 중앙에 오도록 (범위 밖이면 그대로)
+if(VS){ // 저장 당시 화면 복원: 접기·열 너비를 다시 적용하고 그때 보던 자리로 스크롤
+  collapsed.clear();(VS.col||[]).forEach(k=>collapsed.add(k));
+  if(Array.isArray(VS.cw)&&VS.cw.length===CW.length)CW=VS.cw.map((w,i)=>+w>0?+w:CW[i]);
+  render();const c=$("chart");c.scrollLeft=VS.sx||0;c.scrollTop=VS.sy||0}
+else goToday(false);
+ // 처음 열 때 오늘이 가로 중앙에 오도록 (범위 밖이면 그대로)
 </script>
 </body>
 </html>
