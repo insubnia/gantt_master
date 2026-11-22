@@ -35,7 +35,7 @@ class NotionSource(Source):
 
     @classmethod
     def accepts(cls, spec):
-        return super().accepts(spec) or "notion.so/" in spec or "notion.site/" in spec
+        return super().accepts(spec) or any(h in spec for h in ("notion.so/", "notion.site/", "notion.com/"))
 
     # --- HTTP ---------------------------------------------------------------
     def _req(self, method, path, body=None, version=VERSION):

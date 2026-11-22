@@ -19,7 +19,7 @@ def to_tsv(table):
     return "\n".join("\t".join(_cell(c) for c in r) for r in table.as_rows())
 
 
-def build(table, template, output, theme="system"):
+def build(table, template, output, theme="system", notion_token=None, db_url=None):
     """theme: 결과물을 처음 열었을 때의 테마. system은 OS 설정을 따르고, 사용자는 화면에서 바꿀 수 있다."""
     if theme not in THEMES:
         sys.exit(f"테마는 {', '.join(THEMES)} 중 하나여야 합니다: {theme}")
@@ -34,6 +34,15 @@ def build(table, template, output, theme="system"):
     if MARKER not in html:
         sys.exit("템플릿에서 데이터 삽입 위치를 찾지 못했습니다. 최신 템플릿을 사용하세요.")
     html = html.replace(MARKER, f'<script id="data" type="text/plain">{tsv}</script>')
+    if notion_token:  # 환경변수 NOTION_TOKEN(또는 --token)이 있을 때만 화면에서 Notion DB 를 직접 읽을 수 있도록 토큰을 넣는다 (내보내기 파일에는 넣지 않음)
+        if re.search(r"[<>&\s]", notion_token):
+            sys.exit("Notion 토큰 형식이 올바르지 않습니다.")
+        html = html.replace('<script id="data"', f'<script id="ntok" type="text/plain">{notion_token}</script>\n<script id="data"', 1)
+        print("[주의] 시험용 파일에는 Notion 토큰이 들어갑니다. 공유하지 마세요 (동적/정적 내보내기 파일에는 들어가지 않습니다).", file=sys.stderr)
+    if db_url:  # 시험용 파일: DB URL 입력칸을 미리 채운다
+        if re.search(r'[<>&"\s]', db_url) or 'id="dburl"' not in html:
+            sys.exit("DB URL 을 넣을 수 없습니다.")
+        html = html.replace('id="dburl"', f'id="dburl" value="{db_url}"', 1)
     if THEME_META in html:
         html = html.replace(THEME_META, THEME_META.replace("system", theme))
     elif theme != "system":

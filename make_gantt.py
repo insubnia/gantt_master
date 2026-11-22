@@ -2,7 +2,7 @@
 """표 형태의 일정 데이터 -> Gantt HTML 변환기 (명령줄 진입점)
 
 입력은 '소스 스펙' 하나로 지정한다. 접두어로 소스를 고르고, 접두어가 없으면 파일로 본다.
-  (생략)                               DEFAULT_SOURCE = Notion DB "APCU Master Schedule"
+  (생략)                               gantt.html = 내장 예시 데이터, (NOTION_TOKEN 이 있으면) gantt_test.html = Notion DB "APCU Master Schedule"
   schedule.tsv                         CSV/TSV 파일
   notion:418086dcd073805eaf83e15dcaddbbbf   Notion 데이터베이스 또는 페이지(표 블록)
   notion:https://www.notion.so/...     Notion URL
@@ -215,11 +215,13 @@ from pathlib import Path
 from gantt import __version__
 from gantt.build import TEMPLATE_VERSION, THEMES, build
 from gantt.checks import check_columns, summarize, warn_bad_dates
+from gantt.sample import sample_table
 from gantt.sources import SourceError, describe, resolve
 
 HERE = Path(__file__).resolve().parent
-# 인자를 주지 않으면 읽는 소스. 현재는 Notion 데이터베이스 "APCU Master Schedule"
+# 시험용 파일(gantt_test.html)이 읽는 Notion 데이터베이스 "APCU Master Schedule"
 DEFAULT_SOURCE = "notion:418086dcd073805eaf83e15dcaddbbbf"
+TEST_DB_URL = "https://app.notion.com/p/418086dcd073805eaf83e15dcaddbbbf"  # 시험용 파일(gantt_test.html)의 DB URL 칸에 미리 채우는 값
 
 
 def main():
@@ -227,7 +229,7 @@ def main():
         description="표 형태의 일정 데이터를 Gantt HTML로 변환",
         epilog="입력 형식:\n" + describe(), formatter_class=argparse.RawDescriptionHelpFormatter,
     )
-    ap.add_argument("source", nargs="?", help=f"소스 스펙 (파일 경로, notion:<id>, gsheet:<id>, word:<path>). 생략하면 {DEFAULT_SOURCE}")
+    ap.add_argument("source", nargs="?", help="소스 스펙 (파일 경로, notion:<id>, gsheet:<id>, word:<path>). 생략하면 gantt.html 은 내장 예시 데이터, NOTION_TOKEN 이 있으면 gantt_test.html 은 Notion DB")
     ap.add_argument("--page-id", help="(호환용) notion:<id> 와 같음")
     ap.add_argument("--token", default=os.environ.get("NOTION_TOKEN"), help="Notion 통합 토큰 (기본: $NOTION_TOKEN)")
     ap.add_argument("--template", default=str(HERE / "template" / "master-schedule-gantt.html"))
@@ -241,22 +243,32 @@ def main():
     if args.list_sources:
         print(describe())
         return
-    spec = args.source or (f"notion:{args.page_id}" if args.page_id else DEFAULT_SOURCE)
-    if spec == DEFAULT_SOURCE and not args.source:
-        print(f"[안내] 입력이 없어 기본 소스를 사용합니다: {spec}", file=sys.stderr)
+    def emit(table, output, **kw):
+        check_columns(table)
+        warn_bad_dates(table)
+        summarize(table)
+        out = build(table, args.template, output, theme=args.theme, **kw)
+        print(f"완료: {out} (출처: {table.origin}, 데이터 {len(table.rows)}행)")
 
-    try:
-        table = resolve(spec, {"token": args.token}).fetch()
-    except SourceError as e:
-        sys.exit(f"오류: {e}")
-    except ValueError as e:
-        sys.exit(f"오류: {e}")
-
-    check_columns(table)
-    warn_bad_dates(table)
-    summarize(table)
-    out = build(table, args.template, args.output, theme=args.theme)
-    print(f"완료: {out} (출처: {table.origin}, 데이터 {len(table.rows)}행)")
+    spec = args.source or (f"notion:{args.page_id}" if args.page_id else "")
+    if spec:  # 소스를 직접 지정: 그 데이터로 한 파일만 만든다 (URL·토큰 없음)
+        try:
+            emit(resolve(spec, {"token": args.token}).fetch(), args.output)
+        except (SourceError, ValueError) as e:
+            sys.exit(f"오류: {e}")
+        return
+    # 소스 생략: 배포용 gantt.html 은 Notion 을 읽지 않고 내장 예시 데이터로 만든다 (URL·토큰·일정 내용 없음).
+    # 토큰이 있으면(환경변수 NOTION_TOKEN 또는 --token) Notion DB 데이터를 담고 DB URL 이 채워진 시험용 <이름>_test.html 도 만든다.
+    emit(sample_table(), args.output)
+    if args.token:
+        o = Path(args.output)
+        try:
+            table = resolve(DEFAULT_SOURCE, {"token": args.token}).fetch()
+        except (SourceError, ValueError) as e:
+            sys.exit(f"오류: {e}")
+        emit(table, o.with_name(f"{o.stem}_test{o.suffix}"), notion_token=args.token, db_url=TEST_DB_URL)
+    else:
+        print("[안내] NOTION_TOKEN 이 없어 시험용 파일(gantt_test.html)은 만들지 않았습니다.", file=sys.stderr)
 
 
 if __name__ == "__main__":

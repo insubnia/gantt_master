@@ -1,4 +1,5 @@
 out/
 gantt.html
+gantt_test.html
 __pycache__/
 .DS_Store
