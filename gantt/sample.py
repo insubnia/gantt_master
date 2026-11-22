@@ -42,7 +42,7 @@ def sample_table(today=None):
     row(A, "Phases", "", "", "Prototype", -10, 140, "=", desc="Shape 가 = 이면 굵은 띠 안에 이름이 들어갑니다")
     row(A, "Phases", "", "", "Tooling", 150, 250, "-", desc="Shape 가 - 이면 가는 선 위에 이름이 들어갑니다")
     row(A, "Milestones", "", "", "Kick-off", None, -150, "()")
-    row(A, "Milestones", "", "", "Design\nReview", None, 35, "<>", id="A03", pre="A02", alias="설계 검토", desc="막대와 같은 줄에 마일스톤을 두면 막대가 띠로 바뀌므로, 마일스톤은 따로 모아 두는 편이 읽기 좋습니다")
+    row(A, "Milestones", "", "", "Design\nReview", None, 35, "<>", id="A03", pre="A02", alias="설계 검토", desc="마일스톤은 날짜가 하나인 행입니다. Shape 로 도형을 고릅니다")
     row(A, "Milestones", "", "", "Beta", None, 130, "[]")
     row(A, "Milestones", "", "", "Gate 1", None, 70, "^")
     row(A, "Milestones", "", "", "Gate 2", None, 110, "v")

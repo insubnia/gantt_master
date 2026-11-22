@@ -332,10 +332,10 @@ let LOADED=""; // 마지막으로 그린 표 텍스트 (동적 HTML 저장 시 �
 let view=null; // 마지막 render의 좌표계 {mn, ppd, LW, today, W}
 const r=(a,b,c,n,s,e,sh,fz)=>["",a,b,c,n,s,e,sh||"","","","","","",fz||"","","",""];
 const SAMPLE=[["ID","L1","L2","L3","Name","Start Date","End Date","Shape","Description","Alias","Status","착수일","완료일","Font Size","Figure Scale","Start Dependency","End Dependency"],
-r("HKMC","JX2","Dev","-","2027-01-15","2027-10-31","",10),r("HKMC","JX2","Dev","PROTO","","2027-01-15","()",10),
+r("HKMC","JX2","Dev","","2027-01-15","2027-10-31","-",10),r("HKMC","JX2","Dev","PROTO","","2027-01-15","()",10),
 r("HKMC","JX2","Dev","M/Car","","2027-09-30","()"),r("HKMC","JX2","Dev","P1","","2028-01-15","()"),r("HKMC","JX2","Dev","P2","","2028-04-15","()"),
 r("HKMC","JX2","V&V","PROTO V&V","2027-05-15","2027-10-31"),
-r("HKMC","LX3 PE","Dev","PROTO","","2027-02-15","()"),r("HKMC","LX3 PE","Dev","=","2027-02-15","2027-07-30"),
+r("HKMC","LX3 PE","Dev","PROTO","","2027-02-15","()"),r("HKMC","LX3 PE","Dev","","2027-02-15","2027-07-30","="),
 r("Mobis","CCPLEX","BSP","","2026-11-11","2026-11-25"),r("Mobis","CCPLEX","VAF","","2026-10-15","2026-12-31"),r("Mobis","CCPLEX","RoV","","2026-12-15","2027-03-02"),
 r("Mobis","FSI","BSW","","2026-11-11","2026-11-31"),r("Mobis","FSI","USS","","2026-11-11","2026-11-25"),r("Mobis","FSI","비기능","","2026-12-01","2026-12-31"),
 r("Mobis","SMCU","BSW","","2026-11-11","2026-11-25"),r("Mobis","SMCU","비기능","","2026-11-26","2026-12-15"),
@@ -387,7 +387,7 @@ function model(rows){
     o.text=o.name||[...p].reverse().find(Boolean)||"";
     o.color=g(r,"color")||g(r,"색상")||g(r,"색");
     o.l1c=g(r,"l1color")||g(r,"l1색상"); // L1 그룹 색 (색 이름 또는 hex). 같은 L1 의 아무 행에나 한 번 적으면 된다
-    o.line=/^[-–—]$/.test(o.name)?6:/^[=＝]$/.test(o.name)?14:0;
+    o.line=!o.ms&&!o.name&&o.s!=null&&o.e!=null?(/^[-–—]$/.test(sh)?6:/^[=＝]$/.test(sh)?14:0):0; // 이름 없는 선: Shape 가 -/= 이고 Name 이 비어 있는 기간 (Name 에 -/= 를 쓰던 예전 방식은 더 이상 선이 아님)
     // Shape 가 - / = 인 기간: 이름을 유지한 채 마일스톤 줄의 띠로 그린다 (= 14px 띠 안에 이름, - 6px 선 위에 이름)
     o.bandSh=!o.ms&&!o.line&&o.s!=null&&o.e!=null?(/^[-–—]$/.test(sh)?6:/^[=＝]$/.test(sh)?14:0):0;
     return o});
@@ -468,7 +468,7 @@ function check(){
     if(o.s!=null&&o.e!=null&&o.s>o.e)w.push(nm(o)+": Start Date가 End Date보다 늦음");
     const sh=isShape(o.sh),one=(o.s==null)!==(o.e==null);
     if(one&&!sh)w.push(nm(o)+": 날짜가 하나뿐인데 Shape가 비어 있음");
-    if(sh&&o.s!=null&&o.e!=null&&o.s!==o.e&&!o.bandSh)w.push(nm(o)+": Shape가 있는데 기간(막대) 날짜가 입력됨");
+    if(sh&&o.s!=null&&o.e!=null&&o.s!==o.e&&!o.bandSh&&!o.line)w.push(nm(o)+": Shape가 있는데 기간(막대) 날짜가 입력됨");
     if(o.fzRaw&&!sizeSpec(o.fzRaw))w.push(nm(o)+`: Font Size '${o.fzRaw}'는 숫자가 아님 (예: 14, +1, -2) → 기본값 12 사용`);
     if(o.figRaw&&!(parseFloat(o.figRaw)>0))w.push(nm(o)+`: Figure Scale '${o.figRaw}'는 0보다 큰 숫자가 아님 (예: 0.8, 1.5) → 배율 1 사용`);
     if(o.ae!=null&&o.as==null)w.push(nm(o)+": 완료일만 있고 착수일 없음");
@@ -532,13 +532,11 @@ function assignTracks(its,X){
   const ivM=o=>{const x=X(o.d);
     const w=(Math.max(textW(o.text,o.fz)+8,20)+4)/2;return[x-w,x+w]};
   const free=(list,iv)=>list.every(([a,b])=>b<=iv[0]||iv[1]<=a);
-  // 트랙 0 = 마일스톤 줄: 모든 마일스톤, Name 이 -/= 인 선, 그리고 '띠'로 올라갈 수 있는 기간이 놓인다. 나머지 막대는 그 아래 트랙에 겹치지 않게 쌓는다.
-  // 띠 자격: (1) Shape 가 -/= 로 명시된 기간, (2) 자동 - 기간 안쪽에 있는 마일스톤이 모두 시작일·종료일 ±BAND_TOL 일 안에 있는 기간 (양 끝 마일스톤 사이의 단계)
-  //   단, 트랙 0 의 다른 띠·선과 가로로 겹치면 일반 막대로 내린다. 겹칠 때는 Shape 로 명시한 띠가 자동 판정 띠보다 우선한다. 마일스톤도 선도 띠도 없는 행이면 트랙 0 부터 막대를 쌓는다.
+  // 트랙 0 = 마일스톤 줄: 모든 마일스톤, Shape 가 -/= 인 기간(Name 이 비어 있으면 이름 없는 선, 있으면 이름이 든 띠)이 놓인다. 나머지 막대는 그 아래 트랙에 겹치지 않게 쌓는다.
+  // 모양은 Shape 만 정한다(데이터 배치로 막대가 띠로 바뀌지 않는다). 트랙 0 의 다른 띠·선과 가로로 겹치면 띠도 일반 막대로 내린다. 마일스톤도 선도 띠도 없는 행이면 트랙 0 부터 막대를 쌓는다.
   const msd=its.filter(o=>o.ms).map(o=>o.d),lines=its.filter(o=>o.line&&o.s!=null&&o.e!=null),bars=its.filter(o=>!o.line&&!o.ms&&o.s!=null&&o.e!=null);
   const ivL=o=>[X(o.s),X(o.e+1)],c0=lines.map(ivL),band=new Set(),tk=new Map();
-  const inner=o=>msd.some(d=>d>o.s+BAND_TOL&&d<o.e-BAND_TOL);
-  bars.filter(o=>o.bandSh||(msd.length&&!inner(o))).sort((a,b)=>(!!b.bandSh-!!a.bandSh)||a.s-b.s).forEach(o=>{const iv=ivL(o);if(free(c0,iv)){c0.push(iv);band.add(o);tk.set(o,0)}});
+  bars.filter(o=>o.bandSh).sort((a,b)=>(!!b.bandSh-!!a.bandSh)||a.s-b.s).forEach(o=>{const iv=ivL(o);if(free(c0,iv)){c0.push(iv);band.add(o);tk.set(o,0)}});
   const hasC=msd.length>0||lines.length>0||band.size>0,rows=hasC?[[]]:[],b0=hasC?1:0;
   // 일반 막대: 시작 순으로 놓되, 들어갈 수 있는 트랙이 여러 개면 '같은 계열'이 있는 트랙을 고른다 (점수가 같으면 위쪽 첫 트랙).
   // 새 트랙은 모든 트랙이 막혔을 때만 만들므로 높이(트랙 수)는 계열 규칙과 무관하게 최소로 유지된다.
@@ -561,7 +559,7 @@ function assignTracks(its,X){
   const pad=Math.max(0,...its.filter(o=>o.ms).map(o=>(o.text.split("\n").length-1)*MS_LH));
   return{n,c,tk,band,pad}}
 const MS_LH=14; // 마일스톤 이름 한 줄 높이(px). 이름의 맨 아랫줄은 도형 바로 위(y=17)에 놓인다
-const BAND_TOL=3; // 자동 띠 판정: 마일스톤이 기간의 시작·종료일에서 이 일수 안이면 '끝점'으로 본다
+const BAND_TOL=3; // 띠 이름·기간 문구 배치: 마일스톤이 기간의 시작·종료일에서 이 일수 안이면 '끝점'으로 본다
 // 띠(= / -)의 이름과 기간 문구("8.5M (1/15 ~ 10/31)")를 같은 중심 x 에 가운데 정렬로 놓는다.
 //  - 이름: 양 끝(±BAND_TOL) 마일스톤 라벨을 피한 구간 안, 기간 문구: 마일스톤 날짜 라벨(M/D)을 피한 띠 구간 안.
 //  - 두 문구가 모두 들어갈 수 있는 가장 가운데 자리(두 조건의 교집합)를 찾아 같은 x 에 둔다. 교집합이 없으면 각자 들어갈 수 있는 가장 가운데 자리.
@@ -710,7 +708,7 @@ function render(){
         if(bd)t.tb+=`<span class="dr" style="left:${bd.cx}px;top:34px;transform:translateX(-50%)">${spanDr(o.s,o.e)}</span>`}
       else if(hasPl){
         const st=cls(o.st),pc=st||(o.line?"":"c"+(bi++%BARC));
-        const lf=o.line&&!st?lineFill(o):null; // Name 이 -/= 인 선: Status 색이 없으면 L1 Color
+        const lf=o.line&&!st?lineFill(o):null; // 이름 없는 선(Shape -/= + Name 비움): Status 색이 없으면 L1 Color
         const cc=lf?`;background:${hexOf(lf)}`:!o.line&&o.color&&/^(#[0-9a-f]{3,8}|[a-z]{3,20})$/i.test(o.color)?`;background:${o.color};color:${txt(o.color)}`:"";
         const bw=Math.max(2,(o.e-o.s+1)*ppd),nls=o.text.split("\n").length,lh=o.line?bh:Math.floor((bh-2)/nls);
         const bfz=o.line?o.fz:Math.max(FZ_MIN,Math.min(fitFz(o.text,o.fz,bw-14),nls>1?lh-1:99)); // 14 = 좌우 패딩 12 + 테두리 2. 여러 줄이면 줄 높이에 맞춤
@@ -1474,7 +1472,7 @@ function endEd(cancel){if(!ed)return;const q=ed;ed=null;tipEl.hidden=true;$("cha
 window.addEventListener("pointerup",()=>endEd(false));window.addEventListener("pointercancel",()=>endEd(true));
 // ---- 클릭: 편집 창(이름·날짜·Shape) ----
 const ESH_MS=[["v","▽","아래 삼각형"],["^","△","위 삼각형"],["<>","◇","마름모"],["()","○","원"],["[]","□","네모"],["*","★","별"],["|","│","세로선"]],ESH_BAR=[["","▬","일반 막대"],["-","─","가는 띠(-)"],["=","═","굵은 띠(=)"]];
-const shKey=o=>o.ms?(o.vl?"|":o.kind==="ci"?"()":o.kind==="sq"?"[]":o.kind==="up"?"^":o.kind==="dn"?"v":o.kind==="st"?"*":"<>"):(o.bandSh===6?"-":o.bandSh===14?"=":"");
+const shKey=o=>o.ms?(o.vl?"|":o.kind==="ci"?"()":o.kind==="sq"?"[]":o.kind==="up"?"^":o.kind==="dn"?"v":o.kind==="st"?"*":"<>"):((o.bandSh||o.line)===6?"-":(o.bandSh||o.line)===14?"=":"");
 function closeEd(){const p=$("edp");if(p)p.remove()}
 $("chart").addEventListener("dblclick",e=>{if(!EDIT)return;const el=e.target.closest&&e.target.closest(LSEL);if(!el)return;const o=M[+el.dataset.i];if(!o)return;OSEL.clear();OSEL.add(o.i);CSEL=null;selDraw();openEd(o,e)}); // 두 번 클릭: 편집 창
 function openEd(o,e){closeEd();const p=document.createElement("div");p.id="edp";
@@ -1482,7 +1480,7 @@ function openEd(o,e){closeEd();const p=document.createElement("div");p.id="edp";
   p.innerHTML=`<h4><span>${esc(o.p.slice(0,NL).filter(Boolean).join(" › ")||"항목")}</span><button type="button" aria-label="닫기">×</button></h4>
   <label>이름<input type="text" id="edn" value="${esc(o.name)}"></label>
   ${o.ms?`<label>날짜<input type="date" id="eds" value="${dv(o.d)}"></label>`:`<label>시작<input type="date" id="eds" value="${dv(o.s)}"></label><label>종료<input type="date" id="ede" value="${dv(o.e)}"></label>`}
-  <div class="dl"><button type="button" id="edd">삭제</button></div>${o.line?"":`<div class="shp">${(o.ms?ESH_MS:ESH_BAR).map(([v,g,t])=>`<button type="button" data-v="${esc(v)}" title="${t}" aria-pressed="${shKey(o)===v}">${g}</button>`).join("")}</div>`}`;
+  <div class="dl"><button type="button" id="edd">삭제</button></div>${`<div class="shp">${(o.ms?ESH_MS:ESH_BAR).map(([v,g,t])=>`<button type="button" data-v="${esc(v)}" title="${t}" aria-pressed="${shKey(o)===v}">${g}</button>`).join("")}</div>`}`;
   document.body.appendChild(p);
   const w=p.offsetWidth,h=p.offsetHeight;p.style.left=Math.max(8,Math.min(innerWidth-w-8,e.clientX+12))+"px";p.style.top=Math.max(8,Math.min(innerHeight-h-8,e.clientY+12))+"px";
   const cur=()=>M[o.i];
