@@ -9,7 +9,7 @@ from datetime import date, timedelta
 from .table import Table
 
 HEADER = ["ID", "L1", "L2", "L3", "L4", "Name", "Description", "Start Date", "End Date", "Shape",
-          "착수일", "완료일", "Status", "Color", "L1 Color", "Font Size", "Figure Scale", "Alias", "Predecessors"]
+          "착수일", "완료일", "Status", "Color", "L1 Color", "Font Size", "Figure Scale", "Predecessors"]
 
 
 def sample_table(today=None):
@@ -19,16 +19,16 @@ def sample_table(today=None):
     rows = []
 
     def row(l1, l2="", l3="", l4="", name="", s=None, e=None, shape="", *, id="", desc="", act=None, done=None,
-            status="", color="", l1c="", fz="", fig="", alias="", pre=""):
+            status="", color="", l1c="", fz="", fig="", pre=""):
         rows.append([id, l1, l2, l3, l4, name, desc, d(s) if s is not None else "", d(e) if e is not None else "",
                      shape, d(act) if act is not None else "", d(done) if done is not None else "",
-                     status, color, l1c, fz, fig, alias, pre])
+                     status, color, l1c, fz, fig, pre])
 
     A = "Program Alpha"
-    # --- 기간 막대: 완료(초록) / 진행 / 지연(빨강), 실적 막대(착수일~완료일), 별칭·설명 ---
+    # --- 기간 막대: 완료(초록) / 진행 / 지연(빨강), 실적 막대(착수일~완료일), 설명 ---
     row(A, "Design", "", "", "Concept", -150, -85, id="A01", status="완료", act=-148, done=-80, l1c="#002c5f",
         desc="요구사항 정리와 기본 구조 확정")
-    row(A, "Design", "", "", "Detailed Design", -84, 20, id="A02", pre="A01", act=-80, alias="상세 설계",
+    row(A, "Design", "", "", "Detailed Design", -84, 20, id="A02", pre="A01", act=-80,
         desc="마우스를 올리면 설명·선행/후행·기간이 카드로 보입니다")
     # --- L3 하위 그룹 + 서로 겹치는 막대(트랙으로 자동 분리) + 의존성 ---
     row(A, "Development", "Platform", "", "Core Module A", 36, 110, id="B01", pre="A03", status="지연", act=38)
@@ -42,7 +42,7 @@ def sample_table(today=None):
     row(A, "Phases", "", "", "Prototype", -10, 140, "=", desc="Shape 가 = 이면 굵은 띠 안에 이름이 들어갑니다")
     row(A, "Phases", "", "", "Tooling", 150, 250, "-", desc="Shape 가 - 이면 가는 선 위에 이름이 들어갑니다")
     row(A, "Milestones", "", "", "Kick-off", None, -150, "()")
-    row(A, "Milestones", "", "", "Design\nReview", None, 35, "<>", id="A03", pre="A02", alias="설계 검토", desc="마일스톤은 날짜가 하나인 행입니다. Shape 로 도형을 고릅니다")
+    row(A, "Milestones", "", "", "Design\nReview", None, 35, "<>", id="A03", pre="A02", desc="마일스톤은 날짜가 하나인 행입니다. Shape 로 도형을 고릅니다")
     row(A, "Milestones", "", "", "Beta", None, 130, "[]")
     row(A, "Milestones", "", "", "Gate 1", None, 70, "^")
     row(A, "Milestones", "", "", "Gate 2", None, 110, "v")

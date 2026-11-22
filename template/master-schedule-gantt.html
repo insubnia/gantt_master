@@ -21,11 +21,25 @@ h1 .pro{color:var(--b5);font-weight:700}
 select,button,textarea,input[type=file]{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:5px 9px}
 button{cursor:pointer;background:var(--plan);color:var(--bg);border-color:var(--plan);font-weight:600}
 button:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px solid var(--plan);outline-offset:2px}
-details{margin:8px 0}
+details{margin:8px 0;position:relative}
+details>.bar-ctl{position:absolute;top:-4px;right:0;margin:0} /* Sourced DB 를 펼쳤을 때 CSV 저장 버튼: 제목 줄 맨 오른쪽 (줄이 나뉘지 않는다) */
+details[open]>summary{min-height:26px}
 /* summary 는 기본이 가로 전체를 차지해 멀리서도 눌리므로, 글자 폭만큼만 클릭되도록 줄인다 */
 summary{cursor:pointer;font-weight:600;width:fit-content;max-width:100%;padding:2px 6px 2px 0}
 #chk ul{margin:6px 0 0;padding-left:20px;font-size:13px}
 #chk summary{color:var(--late)}
+.tw{margin-top:8px;max-height:min(46vh,420px);overflow:auto;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+.tw table{border-collapse:separate;border-spacing:0;font-size:12px;line-height:1.35;width:max-content;min-width:100%}
+.tw th,.tw td{padding:4px 10px;border-bottom:1px solid var(--line);border-right:1px solid var(--line);white-space:nowrap;max-width:280px;overflow:hidden;text-overflow:ellipsis;text-align:left;vertical-align:top}
+.tw th{position:sticky;top:0;z-index:2;background:var(--grp);color:var(--fg);font-weight:700;border-bottom:2px solid var(--yr)}
+.tw td.n,.tw th.n{position:sticky;left:0;z-index:1;background:var(--grp);color:var(--mut);text-align:right;font-weight:400;padding:4px 8px}
+.tw th.n{z-index:3}
+.tw tbody tr:nth-child(even) td:not(.n){background:color-mix(in srgb,var(--grp) 28%,var(--bg))}
+.tw tbody tr:hover td:not(.n){background:color-mix(in srgb,var(--plan) 16%,var(--bg))}
+.tw td.l{font-weight:600}
+.tw td.d{font-family:ui-monospace,Menlo,Consolas,monospace}
+.tw td.e{color:var(--mut)}
+.tw .cap{padding:6px 10px;color:var(--mut);font-size:12px}
 textarea{width:100%;height:150px;margin-top:8px;font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;white-space:pre}
 #top{position:relative;padding-right:450px}
 #tools{position:absolute;top:0;right:0;display:flex;align-items:center;gap:10px}
@@ -253,11 +267,13 @@ svg.dep path.halo.on{stroke-width:10px;stroke-opacity:.45}
 <details>
 <summary>Sourced DB</summary>
 <div class="bar-ctl">
+  <div class="seg" id="srcv" role="radiogroup" aria-label="표시 방식"><button type="button" data-v="t" aria-checked="true" title="표로 보기 (읽기용)">Table</button><button type="button" data-v="x" aria-checked="false" title="원본 텍스트 (붙여넣어 수정)">Text</button></div>
   <button id="csv" class="ib" title="CSV 저장: 지금 표의 데이터를 .csv 파일로 저장합니다 (Excel 에서 한글이 깨지지 않도록 UTF-8 BOM 포함)" aria-label="CSV로 저장">
     <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 3h11l4 4v14H5z" fill="#1e2a78"/><path d="M8 3h7v5H8z" fill="#fff" opacity=".9"/><rect x="8" y="12" width="9" height="7" rx="1" fill="#fff"/><path d="M10 14h5M10 16.5h5" stroke="#1e2a78" stroke-width="1.2"/></svg>
   </button>
 </div>
-<textarea id="src" spellcheck="false" aria-label="표 데이터"></textarea>
+<div id="tbl" class="tw" tabindex="0" aria-label="표 데이터(읽기용)"></div>
+<textarea id="src" spellcheck="false" aria-label="표 데이터" hidden></textarea>
 </details>
 
 <div id="chk"></div>
@@ -330,8 +346,8 @@ const CAN_EDIT=!document.querySelector('meta[name="gantt-edit"][content="off"]')
 let EDIT=false; // 편집 모드 (CSV 연결 후 켤 수 있음)
 let LOADED=""; // 마지막으로 그린 표 텍스트 (동적 HTML 저장 시 이 데이터를 담는다)
 let view=null; // 마지막 render의 좌표계 {mn, ppd, LW, today, W}
-const r=(a,b,c,n,s,e,sh,fz)=>["",a,b,c,n,s,e,sh||"","","","","","",fz||"","","",""];
-const SAMPLE=[["ID","L1","L2","L3","Name","Start Date","End Date","Shape","Description","Alias","Status","착수일","완료일","Font Size","Figure Scale","Start Dependency","End Dependency"],
+const r=(a,b,c,n,s,e,sh,fz)=>["",a,b,c,n,s,e,sh||"","","","","",fz||"","","",""];
+const SAMPLE=[["ID","L1","L2","L3","Name","Start Date","End Date","Shape","Description","Status","착수일","완료일","Font Size","Figure Scale","Start Dependency","End Dependency"],
 r("HKMC","JX2","Dev","","2027-01-15","2027-10-31","-",10),r("HKMC","JX2","Dev","PROTO","","2027-01-15","()",10),
 r("HKMC","JX2","Dev","M/Car","","2027-09-30","()"),r("HKMC","JX2","Dev","P1","","2028-01-15","()"),r("HKMC","JX2","Dev","P2","","2028-04-15","()"),
 r("HKMC","JX2","V&V","PROTO V&V","2027-05-15","2027-10-31"),
@@ -375,7 +391,7 @@ function model(rows){
   const g=(r,n)=>{const i=H.indexOf(n);return i<0?"":(r[i]||"").replace(/\r|\u2028/g,"\n").trim()}; // 셀 안 줄바꿈은 그대로 둔다
   return rows.slice(1).map((r,i)=>{
     const p=Array.from({length:MAXL},(_,j)=>g(r,"l"+(j+1)));
-    const o={i,id:g(r,"id"),p,l1:p[0],name:g(r,"name"),alias:g(r,"alias"),desc:g(r,"description"),
+    const o={i,id:g(r,"id"),p,l1:p[0],name:g(r,"name"),desc:g(r,"description"),
       rs:g(r,"startdate"),re:g(r,"enddate"),s:pd(g(r,"startdate")),e:pd(g(r,"enddate")),as:pd(g(r,"착수일")),ae:pd(g(r,"완료일")),
       st:g(r,"status"),fzRaw:g(r,"fontsize"),figRaw:g(r,"figurescale")||g(r,"figuresize"),fz:sizeOf(sizeSpec(g(r,"fontsize")),12,8,20),fs:Math.min(2,Math.max(.5,parseFloat(g(r,"figurescale")||g(r,"figuresize"))||1)),
       sd:[g(r,"startdependency"),g(r,"predecessors"),g(r,"선행"),g(r,"dependencies")].filter(Boolean).join(", "),ed:g(r,"enddependency")}; // Predecessors(예전 이름 Dependencies): 선행 행의 ID 목록 (선행 종료 -> 이 항목 시작)
@@ -683,7 +699,7 @@ function render(){
     if(++m>11){m=0;y++}}
   flush(mx);
   let rows=TP?`<div style="height:${TP}px"></div>`:"";const flat=[];
-  const tipOf=o=>esc([o.id,o.text,o.alias,o.desc,o.st].filter(Boolean).join(" | "));
+  const tipOf=o=>esc([o.id,o.text,o.desc,o.st].filter(Boolean).join(" | "));
   out.forEach((row,i)=>{
     const rh=RY[i+1]-RY[i];let tl="",tb="",tm="",bi=0;
     if(row.sum){let a0=null,b0=null;
@@ -744,8 +760,17 @@ function render(){
   drawSel();if(window.__selDraw)window.__selDraw();
 }
 
+// Sourced DB 표 보기(읽기용): 머리글 고정, 줄 번호, 줄무늬, 날짜는 고정폭, 긴 칸은 … 로 줄이고 마우스를 올리면 전체
+function renderTbl(){const el=$("tbl");if(!el||!ROWS.length)return;
+  const H=ROWS[0],kk=H.map(k),isL=i=>/^l[1-5]$/.test(kk[i]),isD=i=>["startdate","enddate","착수일","완료일"].includes(kk[i]);
+  let h='<table><thead><tr><th class="n">#</th>'+H.map(c=>`<th title="${esc(c)}">${esc(c)}</th>`).join("")+"</tr></thead><tbody>";
+  for(let r=1;r<ROWS.length;r++){const row=ROWS[r];h+=`<tr><td class="n">${r}</td>`+H.map((c,i)=>{const v=(row[i]||"").replace(/\r/g,"");
+    return `<td class="${isL(i)?"l":isD(i)?"d":""}${v?"":" e"}" title="${esc(v)}">${v?esc(v).replace(/\n/g," ⏎ "):"·"}</td>`}).join("")+"</tr>"}
+  el.innerHTML=h+"</tbody></table>"}
+$("srcv")&&$("srcv").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const t=b.dataset.v==="t";
+  $("srcv").querySelectorAll("button").forEach(x=>x.setAttribute("aria-checked",x===b));$("tbl").hidden=!t;$("src").hidden=t});
 function load(text){
-  try{const rows=parse(text);if(rows.length<2)throw 0;M=model(rows);ROWS=rows;LOADED=text}
+  try{const rows=parse(text);if(rows.length<2)throw 0;M=model(rows);ROWS=rows;LOADED=text;renderTbl()}
   catch(e){$("chart").innerHTML='<p class="mut" style="padding:12px">표를 읽지 못했습니다. 첫 줄에 열 이름이 있는 탭 또는 쉼표 구분 데이터를 붙여넣어 주세요.</p>';return}
   // 실제 값이 있는 최대 깊이까지만 열을 그린다 (L4/L5가 비어 있으면 L3까지)
   NL=Math.max(1,...M.map(o=>o.p.reduce((d,v,j)=>v?j+1:d,0)));
@@ -888,7 +913,6 @@ function cardHtml(o,color){
   else if(o.s!=null&&o.e!=null)dd.push(["기간",`${isoD(o.s)} ~ ${isoD(o.e)}<br><b>${dur(o.s,o.e)}</b> · ${o.e-o.s+1}일`]);
   if(o.as!=null)dd.push(["실적",`${isoD(o.as)} ~ ${o.ae!=null?isoD(o.ae):"진행 중"}`+(o.ae==null?"":` · ${o.ae-o.as+1}일`)]);
   if(o.st)dd.push(["상태",nlb(o.st)]);
-  if(o.alias)dd.push(["별칭",nlb(o.alias)]);
   const pre=ids(o.sd).map(i=>byId[i]).filter(Boolean),suc=M.filter(x=>x.id&&ids(x.sd).includes(o.id));
   if(pre.length)dd.push(["선행",pre.map(one).join("<br>")]);
   if(suc.length)dd.push(["후행",suc.map(one).join("<br>")]);
@@ -1249,7 +1273,7 @@ async function readFile(){const f=await FH.getFile(),buf=new Uint8Array(await f.
 function redraw(){const c=$("chart"),sx=c.scrollLeft,sy=c.scrollTop;
   M=model(ROWS);LOADED=csvText();NL=Math.max(1,...M.map(o=>o.p.reduce((d,v,j)=>v?j+1:d,0)));
   L1V=[...new Set(M.map(o=>o.l1).filter(Boolean))];[...L1S].forEach(v=>{if(!L1V.includes(v))L1S.delete(v)});
-  l1Draw();l1Colors();check();render();c.scrollLeft=sx;c.scrollTop=sy}
+  l1Draw();l1Colors();check();render();renderTbl();c.scrollLeft=sx;c.scrollTop=sy}
 // 알림창: 버튼 목록 [[라벨,값],...] 중 눌린 값을 돌려준다 (Esc = 마지막 버튼)
 function dlg(title,msg,btns){return new Promise(res=>{const d=$("dlg");d.querySelector("h4").textContent=title;d.querySelector("p").textContent=msg;
   const bt=d.querySelector(".bt");bt.innerHTML="";const done=v=>{d.hidden=true;document.removeEventListener("keydown",esc,true);res(v)};
