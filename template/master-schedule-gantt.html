@@ -206,6 +206,7 @@ svg.dep path.halo.on{stroke-width:10px;stroke-opacity:.45}
 #chart.edit .c[data-lv]{cursor:cell}
 .xsel,.xcp{position:absolute;pointer-events:none;box-sizing:border-box;z-index:7;border:2px solid #1d7a46}
 .xcp{border-style:dashed}
+.c input.ren{position:absolute;inset:0;width:100%;height:100%;box-sizing:border-box;border:2px solid #1d7a46;background:var(--bg);color:var(--fg);font:inherit;padding:0 6px;z-index:8;border-radius:0}
 .xband{position:absolute;pointer-events:none;left:0;background:rgb(29 122 70/.09)}
 .osel{outline:2px solid #e8a317;outline-offset:2px;border-radius:3px}
 #rband{position:fixed;z-index:21;pointer-events:none;border:1px solid #1d7a46;background:rgb(29 122 70/.14)}
@@ -1447,6 +1448,22 @@ $("cpy").onclick=doCopy;$("pst").onclick=doPaste;$("del").onclick=doDelete;
 // 왼쪽 패널 칸 클릭: 행 그룹 선택
 $("chart").addEventListener("click",e=>{if(!EDIT||e.shiftKey)return;const c=e.target.closest&&e.target.closest(".c[data-lv]");if(!c||e.target.closest("button"))return;
   const lv=+c.dataset.lv,r=view.out[+c.dataset.r];if(!r)return;CSEL={lv,path:r.p.slice(0,lv+1)};OSEL.clear();selDraw()});
+// lane(왼쪽 패널 칸) 이름 바꾸기: 칸을 두 번 클릭 → 입력 → Enter(확정) / Esc(취소). 그 칸 아래 모든 행의 같은 레벨 값이 한꺼번에 바뀐다(Undo 가능)
+function renameCell(cellEl){const lv=+cellEl.dataset.lv,r=view.out[+cellEl.dataset.r];if(!r)return;
+  const path=r.p.slice(0,lv+1),old=path[lv];if(cellEl.querySelector("input.ren"))return;
+  const inp=document.createElement("input");inp.className="ren";inp.type="text";inp.value=old.replace(/\n/g," ");cellEl.appendChild(inp);inp.focus();inp.select();
+  let done=false;
+  const fin=ok=>{if(done)return;done=true;const v=inp.value.trim();inp.remove();if(!ok||!v||v===old.replace(/\n/g," ").trim())return;
+    const col=lcols()[lv],ch=[];if(col<0)return;
+    ROWS.forEach((row,i)=>{if(i&&pref(rowPath(row),path))ch.push({r:i,c:col,old:row[col]||"",nw:v})});
+    const np=[...path.slice(0,lv),v],oldK=gk(lv,path);
+    [...collapsed].forEach(key=>{const a=key.split("›"),kl=+a[0],kp=a.slice(1);if(kl>=lv&&pref(kp,path)){collapsed.delete(key);collapsed.add(kl+"›"+[...np,...kp.slice(lv+1)].join("›"))}}); // 접힘 상태 유지
+    if(CSEL&&CSEL.lv>=lv&&pref(CSEL.path,path))CSEL={lv:CSEL.lv,path:[...np,...CSEL.path.slice(lv+1)]};
+    commit(ch);fst(`lane 이름 변경: ${old} → ${v} (행 ${ch.length}개)`)};
+  inp.addEventListener("keydown",e=>{e.stopPropagation();if(e.key==="Enter"){e.preventDefault();fin(true)}else if(e.key==="Escape"){e.preventDefault();fin(false)}});
+  inp.addEventListener("blur",()=>fin(true));
+  ["pointerdown","dblclick","click"].forEach(t=>inp.addEventListener(t,e=>e.stopPropagation()))}
+$("chart").addEventListener("dblclick",e=>{if(!EDIT)return;const c=e.target.closest&&e.target.closest(".c[data-lv]");if(!c||e.target.closest("button"))return;renameCell(c)});
 // 객체 클릭: 선택 (Shift/Ctrl/⌘ 는 추가·해제). 빈 곳 끌기: 영역 선택. 아래 끌기 처리보다 먼저 등록되어 선택이 먼저 바뀐다
 let band=null;
 const rb=(()=>{const d=document.createElement("div");d.id="rband";d.hidden=true;document.body.appendChild(d);return d})();

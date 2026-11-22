@@ -2,7 +2,7 @@
 """표 형태의 일정 데이터 -> Gantt HTML 변환기 (명령줄 진입점)
 
 입력은 '소스 스펙' 하나로 지정한다. 접두어로 소스를 고르고, 접두어가 없으면 파일로 본다.
-  (생략)                               gantt.html = 내장 예시 데이터, (NOTION_TOKEN 이 있으면) gantt_test.html = Notion DB "APCU Master Schedule"
+  (생략)                               gantt_master.html = 내장 예시 데이터, (NOTION_TOKEN 이 있으면) gantt_master_test.html = Notion DB "APCU Master Schedule"
   schedule.tsv                         CSV/TSV 파일
   notion:418086dcd073805eaf83e15dcaddbbbf   Notion 데이터베이스 또는 페이지(표 블록)
   notion:https://www.notion.so/...     Notion URL
@@ -10,7 +10,8 @@
   word:report.docx                     MS Word 표 (예정)
 
 사용 예
-  NOTION_TOKEN=ntn_xxx python make_gantt.py          # 기본 소스(APCU Master Schedule DB) -> out/gantt.html
+  python make_gantt.py                               # 배포용 out/gantt_master.html (내장 예시 데이터)
+  NOTION_TOKEN=ntn_xxx python make_gantt.py          # 위 파일 + 시험용 out/gantt_master_test.html (Notion DB "APCU Master Schedule", 토큰 포함)
   python make_gantt.py schedule.tsv
   NOTION_TOKEN=ntn_xxx python make_gantt.py notion:415086dcd073805792a4d63bfdf5ce49 -o out/master.html
   python make_gantt.py schedule.tsv --theme dark -o out/gantt-dark.html
@@ -23,7 +24,7 @@
   gantt/checks.py                      열 검사, 날짜 보정 안내, 요약
   gantt/build.py                       템플릿에 데이터 내장 (TEMPLATE_VERSION)
   template/master-schedule-gantt.html  템플릿 (git 관리)
-  out/                                 결과물 (git 제외, -o 기본값 out/gantt.html)
+  out/                                 결과물 (git 제외, -o 기본값 out/gantt_master.html)
 결과물은 데이터가 내장된 단일 HTML 파일이라 브라우저로 열기만 하면 됩니다.
 
 변경 이력
@@ -219,9 +220,9 @@ from gantt.sample import sample_table
 from gantt.sources import SourceError, describe, resolve
 
 HERE = Path(__file__).resolve().parent
-# 시험용 파일(gantt_test.html)이 읽는 Notion 데이터베이스 "APCU Master Schedule"
+# 시험용 파일(gantt_master_test.html)이 읽는 Notion 데이터베이스 "APCU Master Schedule"
 DEFAULT_SOURCE = "notion:418086dcd073805eaf83e15dcaddbbbf"
-TEST_DB_URL = "https://app.notion.com/p/418086dcd073805eaf83e15dcaddbbbf"  # 시험용 파일(gantt_test.html)의 DB URL 칸에 미리 채우는 값
+TEST_DB_URL = "https://app.notion.com/p/418086dcd073805eaf83e15dcaddbbbf"  # 시험용 파일(gantt_master_test.html)의 DB URL 칸에 미리 채우는 값
 
 
 def main():
@@ -229,11 +230,11 @@ def main():
         description="표 형태의 일정 데이터를 Gantt HTML로 변환",
         epilog="입력 형식:\n" + describe(), formatter_class=argparse.RawDescriptionHelpFormatter,
     )
-    ap.add_argument("source", nargs="?", help="소스 스펙 (파일 경로, notion:<id>, gsheet:<id>, word:<path>). 생략하면 gantt.html 은 내장 예시 데이터, NOTION_TOKEN 이 있으면 gantt_test.html 은 Notion DB")
+    ap.add_argument("source", nargs="?", help="소스 스펙 (파일 경로, notion:<id>, gsheet:<id>, word:<path>). 생략하면 gantt_master.html 은 내장 예시 데이터, NOTION_TOKEN 이 있으면 gantt_master_test.html 은 Notion DB")
     ap.add_argument("--page-id", help="(호환용) notion:<id> 와 같음")
     ap.add_argument("--token", default=os.environ.get("NOTION_TOKEN"), help="Notion 통합 토큰 (기본: $NOTION_TOKEN)")
     ap.add_argument("--template", default=str(HERE / "template" / "master-schedule-gantt.html"))
-    ap.add_argument("-o", "--output", default=str(HERE / "out" / "gantt.html"))
+    ap.add_argument("-o", "--output", default=str(HERE / "out" / "gantt_master.html"))
     ap.add_argument("--theme", choices=THEMES, default="system",
                     help="결과물 기본 테마 (system: OS 설정 따름). 화면의 자동/밝게/어둡게 버튼으로 바꿀 수 있음")
     ap.add_argument("--list-sources", action="store_true", help="사용 가능한 소스 목록")
@@ -257,7 +258,7 @@ def main():
         except (SourceError, ValueError) as e:
             sys.exit(f"오류: {e}")
         return
-    # 소스 생략: 배포용 gantt.html 은 Notion 을 읽지 않고 내장 예시 데이터로 만든다 (URL·토큰·일정 내용 없음).
+    # 소스 생략: 배포용 gantt_master.html 은 Notion 을 읽지 않고 내장 예시 데이터로 만든다 (URL·토큰·일정 내용 없음).
     # 토큰이 있으면(환경변수 NOTION_TOKEN 또는 --token) Notion DB 데이터를 담고 DB URL 이 채워진 시험용 <이름>_test.html 도 만든다.
     emit(sample_table(), args.output)
     if args.token:
@@ -268,7 +269,7 @@ def main():
             sys.exit(f"오류: {e}")
         emit(table, o.with_name(f"{o.stem}_test{o.suffix}"), notion_token=args.token, db_url=TEST_DB_URL)
     else:
-        print("[안내] NOTION_TOKEN 이 없어 시험용 파일(gantt_test.html)은 만들지 않았습니다.", file=sys.stderr)
+        print("[안내] NOTION_TOKEN 이 없어 시험용 파일(gantt_master_test.html)은 만들지 않았습니다.", file=sys.stderr)
 
 
 if __name__ == "__main__":

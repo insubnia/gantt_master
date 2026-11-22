@@ -1,5 +1,4 @@
-out/
-gantt.html
-gantt_test.html
+out/*
+!out/gantt_master.html
 __pycache__/
 .DS_Store
