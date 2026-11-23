@@ -347,19 +347,50 @@ const CAN_EDIT=!document.querySelector('meta[name="gantt-edit"][content="off"]')
 let EDIT=false; // 편집 모드 (CSV 연결 후 켤 수 있음)
 let LOADED=""; // 마지막으로 그린 표 텍스트 (동적 HTML 저장 시 이 데이터를 담는다)
 let view=null; // 마지막 render의 좌표계 {mn, ppd, LW, today, W}
-const r=(a,b,c,n,s,e,sh,fz)=>["",a,b,c,n,s,e,sh||"","","","","",fz||"","","",""];
-const SAMPLE=[["ID","L1","L2","L3","Name","Start Date","End Date","Shape","Description","Status","착수일","완료일","Font Size","Figure Scale","Start Dependency","End Dependency"],
-r("HKMC","JX2","Dev","","2027-01-15","2027-10-31","-",10),r("HKMC","JX2","Dev","PROTO","","2027-01-15","()",10),
-r("HKMC","JX2","Dev","M/Car","","2027-09-30","()"),r("HKMC","JX2","Dev","P1","","2028-01-15","()"),r("HKMC","JX2","Dev","P2","","2028-04-15","()"),
-r("HKMC","JX2","V&V","PROTO V&V","2027-05-15","2027-10-31"),
-r("HKMC","LX3 PE","Dev","PROTO","","2027-02-15","()"),r("HKMC","LX3 PE","Dev","","2027-02-15","2027-07-30","="),
-r("Mobis","CCPLEX","BSP","","2026-11-11","2026-11-25"),r("Mobis","CCPLEX","VAF","","2026-10-15","2026-12-31"),r("Mobis","CCPLEX","RoV","","2026-12-15","2027-03-02"),
-r("Mobis","FSI","BSW","","2026-11-11","2026-11-31"),r("Mobis","FSI","USS","","2026-11-11","2026-11-25"),r("Mobis","FSI","비기능","","2026-12-01","2026-12-31"),
-r("Mobis","SMCU","BSW","","2026-11-11","2026-11-25"),r("Mobis","SMCU","비기능","","2026-11-26","2026-12-15"),
-r("NVIDIA","","","No NDAS","","2027-05-15","<>"),r("NVIDIA","","","L2","","2027-06-30","<>"),
-r("NVIDIA","","","L2+","","2027-07-30","()"),r("NVIDIA","","","L2++","","2027-08-30","[]"),
-r("NVIDIA","Dev","","2) Feature Complete","2027-05-15","2027-09-30"),r("NVIDIA","Dev","","3) Perf. Optimization","2027-10-01","2027-11-15"),
-r("NVIDIA","Dev","","4) Tuning & Bug-fix","2027-11-15","2028-04-01")];
+// 내장 예시: 데이터가 비어 있는 파일(배포용 gantt_master.html)을 열 때 보이는 표. 날짜는 '오늘'(이 컴퓨터의 날짜) 기준 일수로 열 때마다 계산해 언제 열어도 오늘 선 주변에 일정이 온다
+const SAMPLE=(()=>{const t0=todayDay(),d=n=>n==null?"":new Date((t0+n)*D).toISOString().slice(0,10),R=[];
+  R.push(["ID","L1","L2","L3","L4","Name","Description","Start Date","End Date","Shape","착수일","완료일","Status","Color","L1 Color","Font Size","Figure Scale","Predecessors"]);
+  const row=(l1,l2,l3,l4,name,s,e,shape,o={})=>R.push([o.id||"",l1,l2,l3,l4,name,o.desc||"",d(s),d(e),shape||"",d(o.act),d(o.done),o.status||"",o.color||"",o.l1c||"",o.fz||"",o.fig||"",o.pre||""]);
+  const A="Program Alpha",B="Platform SW",C="Validation";
+  // 기간 막대: 완료(초록)/진행/지연(빨강), 실적 막대(착수일~완료일), 설명, 의존성, 서로 겹치는 막대(트랙 분리)
+  row(A,"Design","","","Concept",-150,-85,"",{id:"A01",status:"완료",act:-148,done:-80,l1c:"#002c5f",desc:"요구사항 정리와 기본 구조 확정"});
+  row(A,"Design","","","Detailed Design",-84,20,"",{id:"A02",pre:"A01",act:-80,desc:"마우스를 올리면 설명·선행/후행·기간이 카드로 보입니다"});
+  row(A,"Development","Platform","","Core Module A",36,110,"",{id:"B01",pre:"A03",status:"지연",act:38});
+  row(A,"Development","Platform","","Core Module B",40,140,"",{id:"B02",pre:"A03",color:"#e07b00",desc:"Color 열에 색을 적으면 이 막대만 그 색으로 칠합니다"});
+  row(A,"Development","Platform","","Integration",141,200,"",{id:"B03",pre:"B01, B02"});
+  row(A,"Development","Application","","UI v1",36,85,"",{id:"C01",pre:"A03"});
+  row(A,"Development","Application","","UI v2",86,150,"",{id:"C02",pre:"C01"});
+  row(A,"Development","Application","","Beta Test",201,250,"",{id:"C03",pre:"C02, B03"});
+  // 마일스톤 줄: 도형 7종, 별(강조), 여러 줄 이름, 도형 크기, -/= 띠와 선
+  row(A,"Phases","","","Prototype",-10,140,"=",{desc:"Shape 가 = 이면 굵은 띠 안에 이름이 들어갑니다"});
+  row(A,"Phases","","","Tooling",150,250,"-",{desc:"Shape 가 - 이면 가는 선 위에 이름이 들어갑니다"});
+  row(A,"Milestones","","","Kick-off",null,-150,"()");
+  row(A,"Milestones","","","Design\nReview",null,35,"<>",{id:"A03",pre:"A02",desc:"마일스톤은 날짜가 하나인 행입니다. Shape 로 도형을 고릅니다"});
+  row(A,"Milestones","","","Beta",null,130,"[]");
+  row(A,"Milestones","","","Gate 1",null,70,"^");
+  row(A,"Milestones","","","Gate 2",null,110,"v");
+  row(A,"Milestones","","","Safety\nReview",null,170,"()",{fig:"1.3",desc:"이름 안 줄바꿈은 여러 줄로 보입니다"});
+  row(A,"Milestones","","","Release",null,260,"*",{fz:"+1",desc:"별은 강조용이라 더 크게 그려집니다"});
+  row(A,"Milestones","","","Code Freeze",null,230,"|",{desc:"Shape 가 | 이면 그룹 전체에 걸친 세로선입니다"});
+  row(B,"Kernel","","","Boot",-60,-10,"",{id:"D01",status:"완료",act:-60,done:-8,l1c:"#00796b"});
+  row(B,"Kernel","","","Scheduler",-9,70,"",{id:"D02",pre:"D01"});
+  row(B,"Kernel","","","Memory",20,110,"",{id:"D03",pre:"D01"});
+  row(B,"Kernel","","","Power",71,150,"",{id:"D04",pre:"D02"});
+  row(B,"Drivers","","","Display",0,60);
+  row(B,"Drivers","","","Camera",40,130);
+  row(B,"Drivers","","","Sensor Fusion",90,180,"",{desc:"같은 기간이 겹치면 막대가 위아래 줄로 갈라집니다"});
+  row(B,"Release","","","Driver Freeze",null,120,"[]");
+  row(B,"Release","","","RC1",null,160,"^");
+  row(B,"Release","","","RC2",null,190,"v");
+  row(B,"Release","","","GA",null,220,"*");
+  row(C,"Bench","Unit","","Unit Test",-20,60,"",{id:"E01",l1c:"#6a1b9a"});
+  row(C,"Bench","Integration","","Integration Test",61,140,"",{id:"E02",pre:"E01"});
+  row(C,"Field","Winter","","Cold Start",141,190,"",{id:"E03",pre:"E02"});
+  row(C,"Field","Summer","","Heat Soak",191,240,"",{id:"E04",pre:"E03"});
+  row(C,"Field","Sign-off","","Sign-off",null,245,"<>",{pre:"E04"});
+  row(C,"Field","Winter","Highway","Endurance Run",110,170,"",{desc:"L4 까지 계층을 쓸 수 있습니다 (L5 도 가능)"});
+  return R})();
+const sampleText=()=>SAMPLE.map(r=>r.map(c=>/[\t\n"]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c).join("\t")).join("\n");
 let M=[];const collapsed=new Set(),gk=(c,p)=>c+"›"+p.slice(0,c+1).join("›");
 
 function parse(t){
@@ -376,11 +407,11 @@ function parse(t){
 }
 const k=s=>(s||"").toLowerCase().replace(/[\s_]/g,"");
 function pd(s){s=(s||"").trim();if(!s)return null;
-  const m=s.match(/(\d{4})[-./](\d{1,2})[-./](\d{1,2})/);
+  const m=s.match(/(\d{4})\s*[-./년]\s*(\d{1,2})\s*[-./월]\s*(\d{1,2})/);
   if(m){const y=+m[1],mo=+m[2]-1,last=new Date(Date.UTC(y,mo+1,0)).getUTCDate();
     return Math.floor(Date.UTC(y,mo,Math.min(+m[3],last))/D)} // 없는 날짜는 가장 가까운 전날(월말)로 보정
   const t=Date.parse(s+" UTC");return isNaN(t)?null:Math.floor(t/D)}
-const okd=s=>{const m=(s||"").match(/(\d{4})[-./](\d{1,2})[-./](\d{1,2})/);if(!m)return true;
+const okd=s=>{const m=(s||"").match(/(\d{4})\s*[-./년]\s*(\d{1,2})\s*[-./월]\s*(\d{1,2})/);if(!m)return true;
   const t=new Date(Date.UTC(+m[1],m[2]-1,+m[3]));return t.getUTCMonth()==m[2]-1&&t.getUTCDate()==+m[3]};
 // Font Size 값 해석: 부호가 있으면(+1, -2) 기본 12px 에 더하거나 빼고, 부호 없는 숫자는 그 값 자체(절대값)로 쓴다. 비어 있으면 기본값. 결과는 8~20px.
 // (Figure Scale 은 대상마다 기본 크기가 달라 배율로 쓴다: 아래 o.fs)
@@ -807,7 +838,7 @@ $("l1chips").addEventListener("click",e=>{const b=e.target.closest("button[data-
 $("l1rst").onclick=()=>{L1S.clear();$("l1in").value="";l1Draw();render()};
 document.addEventListener("pointerdown",e=>{if(!$("l1box").contains(e.target))l1Open(false)}); // 바깥 클릭으로 닫기
 const emb=($("data")?.textContent||"").trim();
-$("src").value=emb||SAMPLE.map(r=>r.join("\t")).join("\n");
+$("src").value=emb||sampleText();
 $("src").addEventListener("change",()=>load($("src").value)); // 표를 직접 고치고 입력창을 벗어나면 다시 그린다
 $("chart").addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("button.tg");if(!b)return;
   const k=b.dataset.k;
@@ -1229,6 +1260,7 @@ function staticHtml(){
   walk(ss.cssRules,css);
   const rs=getComputedStyle(document.documentElement),vv=vars.map(n=>`${n}:${rs.getPropertyValue(n).trim()}`).join(";");
   const ch=$("chart").cloneNode(true);ch.classList.remove("edit","mv");ch.querySelectorAll(".xsel,.xcp,.xband").forEach(e=>e.remove());ch.querySelectorAll(".osel").forEach(e=>e.classList.remove("osel"));
+  ch.querySelectorAll(".td").forEach(e=>e.remove());ch.querySelectorAll('svg.ov [fill="var(--today)"],svg.ov [stroke="var(--today)"]').forEach(e=>e.remove()); // 정적 HTML 에는 차트 안 Today 표시(헤더 배지·세로선·음영)를 넣지 않는다. 기준 날짜는 제목 옆에만
   ch.querySelectorAll("button,.rz,input").forEach(e=>e.remove()); // 접기 버튼·열 너비 조절 막대(동작하지 않음)
   ch.querySelectorAll("[data-i]").forEach(e=>{const o=M[+e.dataset.i];if(o&&!e.getAttribute("title"))e.setAttribute("title",plainTip(o))}); // 마우스 올림 설명은 기본 툴팁(title)으로
   [ch,...ch.querySelectorAll("*")].forEach(e=>{[...e.attributes].forEach(a=>{if(/^(data-|tabindex|aria-label|on)/.test(a.name))e.removeAttribute(a.name)})});
@@ -1362,6 +1394,25 @@ async function readNotion(spec){const id=nid(spec),db=await nreq("GET","/databas
   if(!hd.some(h=>h.trim().toLowerCase()==="id")){hd.push("ID");rows=rows.map((r,i)=>r.concat(pages[i].id.replace(/-/g,"")))}
   FM.bom=false;FM.eol="\n";return[hd].concat(rows).map(r=>r.map(csvCell).join(",")).join("\n")+"\n"}
 async function attachNotion(u){const t=await readNotion(u);FH=null;SRCURL=u;LASTURL="";connected(t,u,false,"Notion 연결됨(읽기 전용, 편집 불가)")}
+// ---- Google 스프레드시트 (읽기 전용): 링크 공유('링크가 있는 모든 사용자 - 뷰어' 이상)된 시트의 한 탭.
+// 시트의 CSV 내보내기 주소는 브라우저가 CORS 로 막으므로 읽을 수 없다. 대신 시각화 API(gviz)를 <script> 로 불러온다(스크립트 로드는 CORS 대상이 아님).
+const isGsheet=v=>/^https?:\/\/docs\.google\.com\/spreadsheets\/d\/[\w-]+/i.test(v);
+function readGsheet(u){return new Promise((res,rej)=>{
+  const id=u.match(/\/d\/([\w-]+)/)[1],g=u.match(/[#?&]gid=(\d+)/),cb="__gs"+Date.now(),sc=document.createElement("script");
+  const fail=()=>{done();rej(new Error("시트에 접근할 수 없습니다 — 공유 → 일반 액세스를 '링크가 있는 모든 사용자(뷰어)'로 설정했는지 확인하세요"))};
+  const eh=e=>{if(e.filename&&e.filename.includes("docs.google.com"))fail()}; // 비공개 시트는 스크립트 대신 로그인 페이지(HTML)가 와서 구문 오류가 난다
+  const done=()=>{clearTimeout(tm);window.removeEventListener("error",eh);delete window[cb];sc.remove()};
+  window.addEventListener("error",eh);
+  const tm=setTimeout(()=>{done();rej(new Error("응답 시간 초과"))},20000);
+  window[cb]=r=>{done();
+    if(r.status!=="ok"){rej(new Error((r.errors&&r.errors[0]&&(r.errors[0].detailed_message||r.errors[0].message))||"읽을 수 없는 시트"));return}
+    const t=r.table,iso=v=>{const m=/^Date\((\d+),(\d+),(\d+)/.exec(v);return m?`${m[1]}-${String(+m[2]+1).padStart(2,"0")}-${m[3].padStart(2,"0")}`:null}; // 날짜 칸은 표시 형식(2027. 1. 15 등)이 아니라 원래 값으로 ISO 날짜를 만든다
+    const rows=[t.cols.map(c=>c.label||"")].concat(t.rows.map(x=>t.cols.map((c,i)=>{const z=x.c[i];if(!z)return"";if((c.type==="date"||c.type==="datetime")&&typeof z.v==="string"){const d=iso(z.v);if(d)return d}return z.f!=null?String(z.f):z.v==null?"":String(z.v)})));
+    FM.bom=false;FM.eol="\n";res(rows.map(r=>r.map(csvCell).join(",")).join("\n")+"\n")};
+  sc.onerror=fail;
+  sc.src=`https://docs.google.com/spreadsheets/d/${id}/gviz/tq?headers=1&tqx=out:json;responseHandler:${cb}`+(g?`&gid=${g[1]}`:"");
+  document.head.appendChild(sc)})}
+async function attachGsheet(u){const t=await readGsheet(u);FH=null;SRCURL=u;LASTURL="";connected(t,u,false,"Google 스프레드시트 연결됨(읽기 전용, 편집 불가)")}
 async function pickFile(){
   if(!window.showOpenFilePicker){fst("이 브라우저는 파일 연결을 지원하지 않습니다 (Chrome/Edge 필요)");return}
   if(!await guard())return;
@@ -1373,6 +1424,8 @@ $("fopen").onclick=pickFile;
 // 입력칸: http(s) 주소는 바로 불러오고, 그 밖의 경로는 브라우저가 직접 열 수 없어 파일 선택 창을 연다
 $("dburl").addEventListener("keydown",async e=>{if(e.key!=="Enter")return;e.preventDefault();e.stopPropagation();
   const v=$("dburl").value.trim();if(!v)return;
+  if(isGsheet(v)){if(!await guard()){$("dburl").value=FH?FH.name:SRCURL;return}fst("Google 스프레드시트 불러오는 중…");
+    try{await attachGsheet(v)}catch(err){fst("스프레드시트를 불러오지 못했습니다: "+err.message)}return}
   if(isNotion(v)){if(!NTOK){fst("Notion 토큰이 없습니다 — 환경변수 NOTION_TOKEN 을 설정하고 make_gantt.py 로 다시 빌드한 파일에서 쓸 수 있습니다");return}
     if(!await guard()){$("dburl").value=FH?FH.name:SRCURL;return}fst("Notion 불러오는 중…");
     try{await attachNotion(v)}catch(err){fst("Notion 을 불러오지 못했습니다: "+err.message)}return}

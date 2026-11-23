@@ -4,7 +4,7 @@ import re
 import sys
 from datetime import datetime
 
-DATE_RE = re.compile(r"(\d{4})[-./](\d{1,2})[-./](\d{1,2})")
+DATE_RE = re.compile(r"(\d{4})\s*[-./년]\s*(\d{1,2})\s*[-./월]\s*(\d{1,2})")  # 2027-1-15, 2027. 1. 15(구글 시트 한국어 표시), 2027년 1월 15일
 
 
 def warn(msg):

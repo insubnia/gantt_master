@@ -23,7 +23,7 @@ def build(table, template, output, theme="system", notion_token=None, db_url=Non
     """theme: 결과물을 처음 열었을 때의 테마. system은 OS 설정을 따르고, 사용자는 화면에서 바꿀 수 있다."""
     if theme not in THEMES:
         sys.exit(f"테마는 {', '.join(THEMES)} 중 하나여야 합니다: {theme}")
-    tsv = to_tsv(table)
+    tsv = to_tsv(table) if table is not None else ""  # table=None: 데이터 없이 만든다 (열면 템플릿 내장 예시가 오늘 기준으로 그려진다)
     if "</script" in tsv.lower():
         sys.exit("데이터에 '</script' 문자열이 있어 삽입할 수 없습니다.")
     html = Path(template).read_text(encoding="utf-8")
@@ -33,7 +33,8 @@ def build(table, template, output, theme="system", notion_token=None, db_url=Non
               "최신 template/master-schedule-gantt.html을 사용하세요.", file=sys.stderr)
     if MARKER not in html:
         sys.exit("템플릿에서 데이터 삽입 위치를 찾지 못했습니다. 최신 템플릿을 사용하세요.")
-    html = html.replace(MARKER, f'<script id="data" type="text/plain">{tsv}</script>')
+    if tsv:
+        html = html.replace(MARKER, f'<script id="data" type="text/plain">{tsv}</script>')
     if notion_token:  # 환경변수 NOTION_TOKEN(또는 --token)이 있을 때만 화면에서 Notion DB 를 직접 읽을 수 있도록 토큰을 넣는다 (내보내기 파일에는 넣지 않음)
         if re.search(r"[<>&\s]", notion_token):
             sys.exit("Notion 토큰 형식이 올바르지 않습니다.")
