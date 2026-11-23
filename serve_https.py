@@ -6,13 +6,13 @@
 왜 https 인가
   브라우저는 https / localhost 에서만 파일 편집(File System Access)을 허용한다. 팀원이 내 PC 의 IP 로 접속해도 편집하려면
   https 이고, 그 인증서를 팀원 PC 가 신뢰해야 한다. 이 스크립트는 mkcert 로 'IP 용 인증서'를 만들어 서빙하고,
-  팀원이 내려받아 설치할 루트 인증서(rootCA.pem)도 같은 주소로 제공한다.
+  팀원이 내려받아 설치할 루트 인증서(rootCA.crt)도 같은 주소로 제공한다.
 
 처음 실행하면
   1. mkcert 가 없으면 OS 별 설치 방법을 안내하고 멈춘다 (Windows: winget / choco / scoop, macOS: brew).
   2. 있으면 `mkcert -install`(내 PC 에 루트 CA 등록) 후 이 PC 의 IP 로 certs/cert.pem, certs/key.pem 을 만든다.
      IP 가 바뀌면 자동으로 다시 만든다.
-  3. https://<내 IP>:<포트>/ 로 서빙한다. 팀원은 https://<내 IP>:<포트>/rootCA.pem 을 내려받아 한 번만 설치한다.
+  3. https://<내 IP>:<포트>/ 로 서빙한다. 팀원은 https://<내 IP>:<포트>/rootCA.crt 을 내려받아 한 번만 설치한다.
 
 주의
   - 서빙하는 것은 out/ 의 파일뿐이다. 개인 키(rootCA-key.pem, certs/key.pem)는 서빙하지 않으며 외부에 주면 안 된다.
@@ -98,15 +98,38 @@ def root_ca(mk):
     return p if r.returncode == 0 and os.path.exists(p) else None
 
 
+def installer_bat(pem):
+    """Windows 용 설치 스크립트: 공개 루트 인증서를 파일에 풀어 현재 사용자의 '신뢰할 수 있는 루트 인증 기관'에 등록한다.
+    관리자 권한은 필요 없고, Windows 가 '이 인증서를 설치할까요?' 확인 창을 한 번 띄운다 (예 를 누른다)."""
+    L = ["@echo off", "chcp 65001 >nul", 'set "F=%TEMP%\\gantt_master_rootCA.crt"', 'if exist "%F%" del "%F%"']
+    L += ['>>"%%F%%" echo %s' % ln for ln in pem.strip().splitlines()]  # 리다이렉트를 앞에 둔다 (줄 끝 숫자가 핸들 번호로 해석되는 것 방지)
+    L += ["echo.", "echo Gantt Master 서버 인증서를 설치합니다. 곧 나오는 보안 경고 창에서 [예] 를 누르세요.",
+          'certutil -user -addstore -f Root "%F%"', "if errorlevel 1 (", "  echo.", "  echo [실패] 설치하지 못했습니다. 위 메시지를 관리자에게 알려 주세요.", ") else (",
+          "  echo.", "  echo [완료] 설치했습니다. 열려 있는 브라우저를 모두 닫았다가 다시 여세요.", ")",
+          'del "%F%" >nul 2>&1', "echo.", "pause"]
+    return "\r\n".join(L) + "\r\n"
+
+
 class Handler(http.server.SimpleHTTPRequestHandler):
     ca_path = None
 
     def do_GET(self):
-        if self.path.split("?")[0] == "/rootCA.pem" and self.ca_path:  # 공개 인증서만 제공 (개인 키 아님)
+        name = self.path.split("?")[0]
+        if name in ("/rootCA.crt", "/rootCA.pem") and self.ca_path:  # 공개 인증서만 제공 (개인 키 아님)
+            # .crt 로 받으면 Windows 에서 더블클릭만으로 '인증서 설치' 창이 열린다 (내용은 .pem 과 같은 PEM 텍스트)
             data = open(self.ca_path, "rb").read()
             self.send_response(200)
-            self.send_header("Content-Type", "application/x-pem-file")
-            self.send_header("Content-Disposition", 'attachment; filename="rootCA.pem"')
+            self.send_header("Content-Type", "application/x-x509-ca-cert")
+            self.send_header("Content-Disposition", 'attachment; filename="%s"' % name[1:])
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+            return
+        if name == "/install-rootCA.bat" and self.ca_path:  # Windows: 더블클릭 한 번으로 설치 (certutil 자동 실행)
+            data = installer_bat(open(self.ca_path, encoding="ascii").read()).encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "application/octet-stream")
+            self.send_header("Content-Disposition", 'attachment; filename="install-rootCA.bat"')
             self.send_header("Content-Length", str(len(data)))
             self.end_headers()
             self.wfile.write(data)
@@ -159,8 +182,9 @@ def main():
     print("\n서빙 중: %s  (폴더: %s)" % (a.dir, os.path.relpath(a.dir)))
     print("  열기       : %s/gantt_master.html" % base)
     if Handler.ca_path:
-        print("  팀원 설치용: %s/rootCA.pem  (내려받아 '신뢰할 수 있는 루트 인증 기관'에 한 번 설치)" % base)
-        print("    Windows: 더블클릭 → 인증서 설치 → 로컬 컴퓨터 → '신뢰할 수 있는 루트 인증 기관' (관리자 권한)")
+        print("  팀원 설치용: %s/rootCA.crt  (내려받아 '신뢰할 수 있는 루트 인증 기관'에 한 번 설치)" % base)
+        print("    Windows 간편 설치: %s/install-rootCA.bat 을 내려받아 더블클릭 → [예]  (관리자 권한 불필요)" % base)
+        print("    Windows 수동   : rootCA.crt 더블클릭 → 인증서 설치 → 로컬 컴퓨터 → '신뢰할 수 있는 루트 인증 기관' (관리자 권한)")
         print("    macOS  : 키체인 접근에 추가 → 인증서 열기 → 신뢰 → '항상 신뢰'")
         print("    설치 후 브라우저를 완전히 다시 시작하세요. Firefox 는 설정에서 별도로 가져와야 합니다.")
     print("종료: Ctrl+C\n")
