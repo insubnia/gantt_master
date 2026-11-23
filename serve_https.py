@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """out/ 폴더를 https 로 서빙한다 (Windows · macOS · Linux 공통, 파이썬 표준 라이브러리만 사용).
 
-  python serve_https.py [--port 6666] [--dir out] [--host <IP 또는 이름>]
+  python serve_https.py [--port 6060] [--dir out] [--host <IP 또는 이름>]
 
 왜 https 인가
   브라우저는 https / localhost 에서만 파일 편집(File System Access)을 허용한다. 팀원이 내 PC 의 IP 로 접속해도 편집하려면
@@ -120,7 +120,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--port", type=int, default=6666)
+    ap.add_argument("--port", type=int, default=6060)
     ap.add_argument("--dir", default=os.path.join(ROOT, "out"), help="서빙할 폴더 (기본 out/)")
     ap.add_argument("--host", action="append", default=[], help="인증서에 추가할 IP/이름 (여러 번 지정 가능)")
     a = ap.parse_args()
