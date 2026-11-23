@@ -4,9 +4,10 @@ from .file import FileSource
 from .gsheet import GoogleSheetSource
 from .notion import NotionSource
 from .word import WordSource
+from .xlsx import XlsxSource
 
 # 앞에 있을수록 우선. 접두어가 명시된 spec은 어차피 하나만 맞는다.
-SOURCES = [NotionSource, GoogleSheetSource, WordSource, FileSource]
+SOURCES = [NotionSource, GoogleSheetSource, XlsxSource, WordSource, FileSource]
 
 
 def resolve(spec, opts):

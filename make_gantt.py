@@ -229,7 +229,7 @@ def main():
         description="표 형태의 일정 데이터를 Gantt HTML로 변환",
         epilog="입력 형식:\n" + describe(), formatter_class=argparse.RawDescriptionHelpFormatter,
     )
-    ap.add_argument("source", nargs="?", help="소스 스펙 (파일 경로, notion:<id>, gsheet:<id>, word:<path>). 생략하면 gantt_master.html 은 데이터 없음(내장 예시), NOTION_TOKEN 이 있으면 gantt_master_test.html 은 Notion DB")
+    ap.add_argument("source", nargs="?", help="소스 스펙 (파일 경로 .csv/.tsv/.xlsx[#시트], notion:<id>, gsheet:<id>, word:<path>). 생략하면 gantt_master.html 은 데이터 없음(내장 예시), NOTION_TOKEN 이 있으면 gantt_master_test.html 은 Notion DB")
     ap.add_argument("--page-id", help="(호환용) notion:<id> 와 같음")
     ap.add_argument("--token", default=os.environ.get("NOTION_TOKEN"), help="Notion 통합 토큰 (기본: $NOTION_TOKEN)")
     ap.add_argument("--template", default=str(HERE / "template" / "master-schedule-gantt.html"))

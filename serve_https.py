@@ -70,7 +70,7 @@ def run(*cmd):
     # mkcert 는 Java(keytool)·Firefox(NSS) 저장소도 건드리려 하는데, JDK 가 깨져 있으면 keytool 오류로 실패한다.
     # 브라우저(Chrome/Edge/Safari)에는 시스템 저장소만 필요하므로 system 만 쓴다 (Firefox 는 rootCA.pem 을 직접 가져온다).
     env = dict(os.environ, TRUST_STORES=os.environ.get("TRUST_STORES", "system"))
-    return subprocess.run(cmd, capture_output=True, text=True, env=env)
+    return subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", env=env)
 
 
 def ensure_cert(hosts):
@@ -118,6 +118,23 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         super().end_headers()
 
 
+class QuietServer(http.server.ThreadingHTTPServer):
+    """브라우저가 연결을 먼저 끊는 경우(ConnectionResetError, 인증서 미신뢰로 인한 TLS 거부 등)는 흔한 정상 상황이라
+    트레이스백 대신 한 줄만 남긴다. 그 밖의 예외는 기본 동작대로 전부 출력한다."""
+    daemon_threads = True
+    _warned = set()
+
+    def handle_error(self, request, client_address):
+        e = sys.exc_info()[1]
+        if isinstance(e, (ConnectionError, ssl.SSLError, TimeoutError)):
+            ip = client_address[0]
+            if isinstance(e, ssl.SSLError) and ip not in self._warned:  # 같은 PC 는 한 번만 안내
+                self._warned.add(ip)
+                print("[안내] %s 와 TLS 연결을 맺지 못했습니다(%s). 그 PC 가 rootCA.pem 을 아직 설치하지 않았을 수 있습니다." % (ip, e.reason or type(e).__name__))
+            return
+        super().handle_error(request, client_address)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--port", type=int, default=6060)
@@ -135,7 +152,7 @@ def main():
 
     ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
     ctx.load_cert_chain(CERT, KEY)
-    srv = http.server.ThreadingHTTPServer(("0.0.0.0", a.port), partial(Handler, directory=a.dir))
+    srv = QuietServer(("0.0.0.0", a.port), partial(Handler, directory=a.dir))
     srv.socket = ctx.wrap_socket(srv.socket, server_side=True)
 
     base = "https://%s:%d" % (ip, a.port)
