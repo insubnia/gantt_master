@@ -1413,13 +1413,24 @@ function readGsheet(u){return new Promise((res,rej)=>{
   sc.src=`https://docs.google.com/spreadsheets/d/${id}/gviz/tq?headers=1&tqx=out:json;responseHandler:${cb}`+(g?`&gid=${g[1]}`:"");
   document.head.appendChild(sc)})}
 async function attachGsheet(u){const t=await readGsheet(u);FH=null;SRCURL=u;LASTURL="";connected(t,u,false,"Google 스프레드시트 연결됨(읽기 전용, 편집 불가)")}
+// 브라우저가 파일 접근(File System Access)을 막는 환경(http 주소, Confluence 같은 iframe/샌드박스, Safari/Firefox)에서는
+// 일반 파일 선택 창(<input type=file>)으로 CSV 를 읽는다. 이 경우 읽기 전용(편집·저장 불가)이다.
+function pickFallback(why){return new Promise(res=>{const i=document.createElement("input");i.type="file";i.accept=".csv,.tsv,.txt,text/csv";
+  i.onchange=async()=>{const f=i.files[0];if(!f){res();return}
+    try{const buf=new Uint8Array(await f.arrayBuffer());FM.bom=buf[0]===0xEF&&buf[1]===0xBB&&buf[2]===0xBF;const t=new TextDecoder("utf-8").decode(buf);FM.eol=t.includes("\r\n")?"\r\n":"\n";
+      FH=null;SRCURL=f.name;LASTURL="";connected(t,f.name,false,`파일 불러옴(읽기 전용, 편집 불가: ${why})`)}
+    catch(e){fst("파일을 열지 못했습니다: "+(e&&e.message||e))}res()};
+  i.click()})}
+const noFsWhy=()=>!window.isSecureContext?"http 주소는 보안 연결이 아니라 파일 접근 불가 — https 또는 localhost 로 여세요":window.top!==window?"iframe 안에서는 파일 접근 불가 — 새 탭으로 여세요":"이 브라우저는 파일 접근 미지원";
 async function pickFile(){
-  if(!window.showOpenFilePicker){fst("이 브라우저는 파일 연결을 지원하지 않습니다 (Chrome/Edge 필요)");return}
   if(!await guard())return;
+  if(!window.showOpenFilePicker){await pickFallback(noFsWhy());return}
   try{const[h]=await showOpenFilePicker({types:[{description:"CSV",accept:{"text/csv":[".csv"]}}],startIn:"downloads"});
     let w=false;if(CAN_EDIT)try{w=(await h.requestPermission({mode:"readwrite"}))==="granted"}catch(e){}
     await attach(h,w)}
-  catch(e){if(!e||e.name!=="AbortError")fst("파일을 열지 못했습니다: "+(e&&e.message||e))}}
+  catch(e){if(e&&e.name==="AbortError")return;
+    if(e&&e.name==="SecurityError"){await pickFallback(noFsWhy());return}
+    fst("파일을 열지 못했습니다: "+(e&&e.message||e))}}
 $("fopen").onclick=pickFile;
 // 입력칸: http(s) 주소는 바로 불러오고, 그 밖의 경로는 브라우저가 직접 열 수 없어 파일 선택 창을 연다
 $("dburl").addEventListener("keydown",async e=>{if(e.key!=="Enter")return;e.preventDefault();e.stopPropagation();
