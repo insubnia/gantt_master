@@ -1,4 +1,5 @@
 out/*
 !out/gantt_master.html
 __pycache__/
+certs/
 .DS_Store
