@@ -208,6 +208,13 @@ svg.dep path.halo.on{stroke-width:10px;stroke-opacity:.45}
 #chart.edit{border-color:#e8a317;box-shadow:inset 0 0 0 3px rgb(232 163 23/.28),0 0 0 2px rgb(232 163 23/.25)}
 #chart.edit .pl[data-i]:hover,#chart.edit .ms[data-i]:hover,#chart.edit .mn[data-i]:hover,#chart.edit .bl[data-i]:hover,#chart.edit .dt[data-i]:hover,#chart.edit .vl[data-i]:hover{outline:2px solid #e8a317;outline-offset:1px}
 #chart.edit .c[data-lv]:hover{box-shadow:inset 0 0 0 2px #e8a317}
+#chart.edit svg.dep path.hit{cursor:pointer}
+/* 의존성 연결: 편집 모드에서 막대·마일스톤에 마우스를 올리면 오른쪽에 나타나는 연결 점. 끌어서 다른 항목에 놓는다 */
+#dport{position:fixed;z-index:20;width:14px;height:14px;box-sizing:border-box;border-radius:50%;border:2px solid var(--dep);background:var(--bg);cursor:crosshair;touch-action:none}
+#dport:hover{background:var(--dep)}
+#dlink[hidden]{display:none}
+#dlink{position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:21;pointer-events:none}
+.lktgt{outline:3px solid var(--dep);outline-offset:2px}
 .xsel,.xcp{position:absolute;pointer-events:none;box-sizing:border-box;z-index:7;border:2px solid #1d7a46}
 .xcp{border-style:dashed}
 .c input.ren{position:absolute;inset:0;width:100%;height:100%;box-sizing:border-box;border:2px solid #1d7a46;background:var(--bg);color:var(--fg);font:inherit;padding:0 6px;z-index:8;border-radius:0}
@@ -784,10 +791,10 @@ function render(){
   const pos={};let nDep=0,dv="";flat.forEach(f=>{pos[f.o.id||("#"+f.o.i)]=f});
   const ends=p=>p.o.ms?X(p.o.d):X(p.o.e+1),begs=p=>p.o.ms?X(p.o.d):X(p.o.s);
   flat.forEach(({o,i,tk})=>{if(o.s==null&&o.e==null)return;
-    [[o.sd,begs],[o.ed,ends]].forEach(([v,fx])=>{
+    [[o.sd,begs],[o.ed,ends]].forEach(([v,fx],ki)=>{
       (v||"").split(/[,\s;]+/).filter(Boolean).forEach(id=>{const p=pos[id];if(!p||(p.o.s==null&&p.o.e==null))return;
         const x1=ends(p),y1=RY[p.i]+trk[p.i].pad+p.tk*RH+RH/2,x2=fx({o}),y2=RY[i]+trk[i].pad+tk*RH+RH/2;
-        const c=depPath(x1,y1,x2,y2,ppd,msRects(p.o),msRects(o));nDep++;dv+=`<path class="halo" d="${c.d}" data-a="${esc(p.o.id||"")}" data-b="${esc(o.id||"")}" fill="none"/><path d="${c.d}" data-a="${esc(p.o.id||"")}" data-b="${esc(o.id||"")}" fill="none" stroke="var(--dep)" stroke-width="${DEP_W}" stroke-dasharray="${DEP_DASH}" stroke-linejoin="round" shape-rendering="geometricPrecision" marker-end="url(#ar)"><title>${esc(p.o.text)} → ${esc(o.text)}</title></path><path class="hit" d="${c.d}" data-a="${esc(p.o.id||"")}" data-b="${esc(o.id||"")}" fill="none" stroke="transparent" stroke-width="${DEP_HIT}"><title>${esc(p.o.text)} → ${esc(o.text)}</title></path>`})})});
+        const c=depPath(x1,y1,x2,y2,ppd,msRects(p.o),msRects(o));nDep++;dv+=`<path class="halo" d="${c.d}" data-a="${esc(p.o.id||"")}" data-b="${esc(o.id||"")}" fill="none"/><path d="${c.d}" data-a="${esc(p.o.id||"")}" data-b="${esc(o.id||"")}" fill="none" stroke="var(--dep)" stroke-width="${DEP_W}" stroke-dasharray="${DEP_DASH}" stroke-linejoin="round" shape-rendering="geometricPrecision" marker-end="url(#ar)"><title>${esc(p.o.text)} → ${esc(o.text)}</title></path><path class="hit" d="${c.d}" data-a="${esc(p.o.id||"")}" data-b="${esc(o.id||"")}" data-k="${ki?"e":"s"}" fill="none" stroke="transparent" stroke-width="${DEP_HIT}"><title>${esc(p.o.text)} → ${esc(o.text)}</title></path>`})})});
   const svg=`<svg class="ov" shape-rendering="crispEdges" width="${W}" height="${TH}"><defs></defs>${ov}</svg>`;
   // 의존성 화살표는 화면의 모든 것(막대·마일스톤·실적 막대·세로선 라벨) 위에 그린다
   const dsvg=nDep?`<svg class="dep" width="${W}" height="${TH}"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--dep)"/></marker></defs>${dv}</svg>`:"";
@@ -1539,7 +1546,7 @@ $("dburl").addEventListener("keydown",async e=>{if(e.key!=="Enter")return;e.prev
   if(/^https?:\/\//i.test(v)){if(!await guard()){$("dburl").value=FH?FH.name:SRCURL;return}fst("불러오는 중…");try{await attachUrl(v)}catch(err){fst("URL 을 불러오지 못했습니다: "+err.message+" (주소·CORS 허용 여부 확인)")}}
   else{fst("입력한 경로는 브라우저가 직접 열 수 없어 파일 선택 창을 엽니다");pickFile()}});
 if(!CAN_EDIT)["modesw","savebtn","undo","redo","cpy","pst","del"].forEach(i=>$(i).hidden=true); // 편집 막힘: 모드·저장·되돌리기 버튼을 숨긴다
-window.__attachFile=attach;window.__xlsx=xlsxToText; // 시험용
+window.__attachFile=attach;window.__xlsx=xlsxToText;window.__addDep=addDep; // 시험용
 // 모드
 function setMode(m){EDIT=m==="edit"&&canWrite;$("chart").classList.toggle("edit",EDIT);
   $("modesw").querySelectorAll("button").forEach(b=>b.setAttribute("aria-checked",b.dataset.m===(EDIT?"edit":"view")));
@@ -1561,7 +1568,7 @@ function commitRows(nr){undoS.push({rows:[cloneRows(),nr.map(r=>r.slice())]});re
 function updSel(){$("cpy").disabled=!(OSEL.size||CSEL);$("pst").disabled=!CPY;$("del").disabled=!(OSEL.size||CSEL)}
 function region(s){if(!s||!view)return null;let a=-1,b=-1;
   view.out.forEach((r,i)=>{if(pref(r.p.slice(0,s.lv+1),s.path)){if(a<0)a=i;b=i}});return a<0?null:{a,b}}
-function selDraw(){const ch=$("chart");if(!ch)return;
+function selDraw(){const ch=$("chart");if(!ch)return;if(window.__hidePort)window.__hidePort();
   ch.querySelectorAll(".osel").forEach(x=>x.classList.remove("osel"));ch.querySelectorAll(".xsel,.xcp,.xband").forEach(x=>x.remove());
   if(EDIT&&view){OSEL.forEach(i=>ch.querySelectorAll(`[data-i="${i}"]`).forEach(x=>{if(x.matches(".pl,.ms,.mn,.bl,.dt,.vl"))x.classList.add("osel")}));
     const cs=ch.querySelector(".cs"),rt=$("right");
@@ -1671,6 +1678,68 @@ function endEd(cancel){if(!ed)return;const q=ed;ed=null;tipEl.hidden=true;$("cha
   if(!q.on)return;dragged=true;setTimeout(()=>{dragged=false},0);
   if(!cancel&&q.days)commit(q.multi.length>1?q.multi.flatMap(x=>x.ms?datesCh(x,x.d+q.days,x.d+q.days):datesCh(x,x.s+q.days,x.e+q.days)):datesCh(q.o,q.s,q.e))}
 window.addEventListener("pointerup",()=>endEd(false));window.addEventListener("pointercancel",()=>endEd(true));
+// ---- 의존성 연결 ----
+// 연결: 막대·마일스톤에 마우스를 올리면 오른쪽에 점(#dport)이 뜨고, 그것을 다른 항목으로 끌어 놓는다. 놓은 항목의 왼쪽 절반 = 선행의 종료 → 이 항목의 '시작'(Predecessors),
+// 오른쪽 절반 = 선행의 종료 → 이 항목의 '종료'(End Dependency). 선행·후행 항목에 ID 가 없으면 자동으로 매기고, 열이 없으면 만든다. 순환 연결은 막는다.
+// 삭제: Edit 모드에서 화살표 선을 클릭하면 삭제 확인 창이 뜬다.
+const DEPC=["Predecessors","Start Dependency","Dependencies","선행"];
+const depList=v=>(v||"").split(/[,\s;]+/).filter(Boolean);
+function ensureCol(nr,names){for(const n of names){const c=nr[0].map(k).indexOf(k(n));if(c>=0)return c}const c=nr[0].length;nr[0].push(names[0]);for(let r=1;r<nr.length;r++)nr[r].push("");return c}
+function reach(from,to){const succ={};M.forEach(o=>[o.sd,o.ed].forEach(v=>depList(v).forEach(p=>(succ[p]=succ[p]||[]).push(o.id))));
+  const seen=new Set([from]),st=[from];while(st.length){const a=st.pop();if(a===to)return true;(succ[a]||[]).forEach(b=>{if(b&&!seen.has(b)){seen.add(b);st.push(b)}})}return false}
+function addDep(src,tgt,side){
+  if(src.i===tgt.i)return;
+  if((side==="e"?depList(tgt.ed):depList(tgt.sd)).includes(src.id)){fst("이미 연결되어 있습니다");return}
+  if(src.id&&tgt.id&&reach(tgt.id,src.id)){fst("순환 의존성이라 연결할 수 없습니다");return}
+  const nr=cloneRows();nr.forEach(r=>{while(r.length<nr[0].length)r.push("")});
+  const ic=ensureCol(nr,["ID"]),ids=new Set(nr.slice(1).map(r=>r[ic]).filter(Boolean));
+  const give=o=>{const r=nr[o.i+1];if(!r[ic]){let n=1,id;do{id="T"+String(n++).padStart(3,"0")}while(ids.has(id));r[ic]=id;ids.add(id)}return r[ic]};
+  const a=give(src);give(tgt);const dc=side==="e"?ensureCol(nr,["End Dependency"]):ensureCol(nr,DEPC),r=nr[tgt.i+1],list=depList(r[dc]);
+  if(!list.includes(a))list.push(a);r[dc]=list.join(", ");
+  commitRows(nr);if($("chart").classList.contains("nodep"))setDep(true,true);fst(`연결됨: ${src.text} → ${tgt.text} (${side==="e"?"종료":"시작"})`)}
+async function delDep(a,b,kd){const A=M.find(o=>o.id===a),B=M.find(o=>o.id===b);
+  if(await dlg("의존성 삭제",`${A?A.text:a} → ${B?B.text:b}  (${kd==="e"?"종료":"시작"} 연결)\n이 연결을 삭제할까요?`,[["삭제","y"],["취소","n"]])!=="y")return;
+  const nr=cloneRows(),H=nr[0].map(k),idc=H.indexOf("id"),cols=(kd==="e"?["End Dependency"]:DEPC).map(n=>H.indexOf(k(n))).filter(c=>c>=0);
+  nr.forEach((r,i)=>{if(i&&(r[idc]||"").trim()===b)cols.forEach(c=>{r[c]=depList(r[c]).filter(x=>x!==a).join(", ")})});
+  commitRows(nr);fst("연결을 삭제했습니다")}
+const dport=(()=>{const d=document.createElement("div");d.id="dport";d.hidden=true;d.title="끌어서 다른 항목에 놓으면 의존성 연결 (왼쪽 절반 = 시작, 오른쪽 절반 = 종료)";document.body.appendChild(d);return d})();
+const dlink=(()=>{const s=document.createElementNS("http://www.w3.org/2000/svg","svg");s.id="dlink";s.setAttribute("hidden","");s.innerHTML='<line stroke="#e0201b" stroke-width="2.5" stroke-dasharray="6 4"/>';document.body.appendChild(s);return s})();
+let portO=null,portT=null,lk=null;
+const hidePort=window.__hidePort=()=>{dport.hidden=true;portO=null};
+const linkable=o=>o&&!o.vl&&!o.line&&!o.bandSh&&(o.s!=null||o.e!=null);
+$("chart").addEventListener("pointerover",e=>{if(!EDIT||lk)return;const el=e.target.closest&&e.target.closest(ESEL);if(!el)return;const o=M[+el.dataset.i];if(!linkable(o))return;
+  clearTimeout(portT);const r=el.getBoundingClientRect(),c=$("chart").getBoundingClientRect(),x=r.right+8,y=r.top+r.height/2;
+  if(x>c.right-18||x<c.left+view.LW||y<c.top+HH||y>c.bottom-10){hidePort();return}
+  portO=o;dport.style.left=x-7+"px";dport.style.top=y-7+"px";dport.hidden=false});
+$("chart").addEventListener("pointerout",e=>{if(lk||!e.target.closest||!e.target.closest(ESEL))return;clearTimeout(portT);portT=setTimeout(()=>{if(!dport.matches(":hover"))hidePort()},250)});
+dport.addEventListener("pointerout",()=>{if(!lk){clearTimeout(portT);portT=setTimeout(()=>{if(!dport.matches(":hover"))hidePort()},250)}});
+// 어떤 스크롤·창 크기 변경이든 떠 있는 점은 숨긴다(화면 고정 위치라 막대와 어긋나므로). 끌고 있는 중에는 선·점을 차트 내용 기준으로 다시 맞춘다
+window.addEventListener("scroll",()=>{if(lk)updLink();else hidePort()},true);window.addEventListener("resize",()=>{if(lk)endLk(true);else hidePort()});
+dport.addEventListener("pointerdown",e=>{if(!EDIT||!portO||e.button!==0)return;e.preventDefault();e.stopPropagation();closeEd();hideCard();
+  const r=dport.getBoundingClientRect(),x=r.left+7,y=r.top+7,rr=$("right").getBoundingClientRect();
+  lk={src:portO,ax:x-rr.left,ay:y-rr.top,px:x,py:y,tgt:null,side:"s",id:e.pointerId}; // ax/ay: 시작점(차트 내용 기준 좌표) — 스크롤해도 막대 오른쪽 끝에 붙어 있다
+  try{dport.setPointerCapture(e.pointerId)}catch(_){} // 창 밖에서 놓아도 pointerup 을 받는다
+  dlink.removeAttribute("hidden");document.body.style.cursor="crosshair";updLink()});
+const lkClear=()=>$("chart").querySelectorAll(".lktgt").forEach(x=>x.classList.remove("lktgt"));
+// 선·점·대상 표시를 현재 스크롤 위치와 마지막 마우스 위치로 다시 계산
+function updLink(){if(!lk)return;const rr=$("right").getBoundingClientRect(),c=$("chart").getBoundingClientRect(),x1=rr.left+lk.ax,y1=rr.top+lk.ay,l=dlink.firstChild;
+  l.setAttribute("x1",x1);l.setAttribute("y1",y1);l.setAttribute("x2",lk.px);l.setAttribute("y2",lk.py);
+  dlink.style.clipPath=`inset(${c.top}px ${innerWidth-c.right}px ${innerHeight-c.bottom}px ${c.left}px)`; // 차트 밖(헤더·왼쪽 패널 위)으로는 그리지 않는다
+  dport.style.left=x1-7+"px";dport.style.top=y1-7+"px";dport.style.visibility=x1>c.left+view.LW&&x1<c.right&&y1>c.top+HH&&y1<c.bottom?"":"hidden";
+  lkClear();lk.tgt=null;
+  for(const el of document.elementsFromPoint(lk.px,lk.py)){const t=el.closest&&el.closest(ESEL);if(!t||!$("chart").contains(t))continue;const o=M[+t.dataset.i];
+    if(!linkable(o)||o.i===lk.src.i)continue;const r=t.getBoundingClientRect();lk.tgt=o;lk.side=!o.ms&&lk.px>r.left+r.width/2?"e":"s";
+    document.querySelectorAll(`#chart [data-i="${o.i}"]`).forEach(x=>{if(x.matches(".pl,.ms"))x.classList.add("lktgt")});break}
+  tipEl.hidden=false;tipEl.style.left=lk.px+14+"px";tipEl.style.top=lk.py+16+"px";
+  tipEl.textContent=lk.tgt?`${lk.src.text} → ${lk.tgt.text} · ${lk.side==="e"?"종료":"시작"}에 연결`:"연결할 항목 위에 놓으세요"}
+window.addEventListener("pointermove",e=>{if(!lk)return;lk.px=e.clientX;lk.py=e.clientY;updLink()});
+function endLk(cancel){if(!lk)return;const q=lk;lk=null;try{dport.releasePointerCapture(q.id)}catch(_){}
+  dlink.setAttribute("hidden","");dlink.style.clipPath="";[...dlink.firstChild.attributes].forEach(a=>{if(/^[xy][12]$/.test(a.name))dlink.firstChild.setAttribute(a.name,0)});dport.style.visibility="";tipEl.hidden=true;lkClear();document.body.style.cursor="";hidePort();
+  dragged=true;setTimeout(()=>{dragged=false},0);if(!cancel&&q.tgt)addDep(q.src,q.tgt,q.side)}
+window.addEventListener("pointerup",()=>endLk(false));window.addEventListener("pointercancel",()=>endLk(true));
+window.addEventListener("blur",()=>endLk(true));dport.addEventListener("lostpointercapture",()=>{if(lk)endLk(true)});
+document.addEventListener("keydown",e=>{if(lk&&e.key==="Escape"){e.stopPropagation();endLk(true)}},true);
+$("chart").addEventListener("click",e=>{if(!EDIT||dragged)return;const h=e.target.closest&&e.target.closest("svg.dep path.hit");if(!h)return;delDep(h.dataset.a,h.dataset.b,h.dataset.k)});
 // ---- 클릭: 편집 창(이름·날짜·Shape) ----
 const ESH_MS=[["v","▽","아래 삼각형"],["^","△","위 삼각형"],["<>","◇","마름모"],["()","○","원"],["[]","□","네모"],["*","★","별"],["|","│","세로선"]],ESH_BAR=[["","▬","일반 막대"],["-","─","가는 띠(-)"],["=","═","굵은 띠(=)"]];
 const shKey=o=>o.ms?(o.vl?"|":o.kind==="ci"?"()":o.kind==="sq"?"[]":o.kind==="up"?"^":o.kind==="dn"?"v":o.kind==="st"?"*":"<>"):((o.bandSh||o.line)===6?"-":(o.bandSh||o.line)===14?"=":"");
