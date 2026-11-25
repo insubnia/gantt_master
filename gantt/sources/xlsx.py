@@ -11,9 +11,20 @@ spec 형식
   - 헤더 위치: 맨 위에 제목·빈 줄이 있어도, 알려진 열 이름(L1, Name, Start Date …)이 2개 이상 있는 첫 줄을 헤더로 쓴다.
   - 열 이름이 비어 있고 값도 없는 열, 완전히 빈 행은 버린다.
   - 수식 칸은 엑셀이 저장해 둔 계산 결과를 읽는다 (다시 계산하지 않음).
+
+보안 문서 (Microsoft AIP / Purview 민감도 레이블, IRM, 암호)
+  - '레이블만 붙은(암호화 없음)' 문서는 평문 xlsx 와 같아 그대로 읽힌다.
+  - '암호화' 가 걸린 문서는 zip 이 아니라 암호화된 OLE 컨테이너다. 복호화 키는 Microsoft 계정 인증으로만 받으므로
+    파이썬이 직접 풀 수 없다. 대신 Windows 에 설치된 Excel 을 (COM, 읽기 전용, 화면 없이) 열어 사용자 권한으로 읽는다.
+    Excel 이 없거나 macOS/Linux 면 안내 오류를 낸다. 쓰기(편집 저장)는 지원하지 않는다.
 """
 import datetime as dt
+import json
+import os
+import platform
 import re
+import subprocess
+import tempfile
 import zipfile
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -42,8 +53,111 @@ def is_date_format(code):
     return bool(re.search(r"[ymdhs]", code, re.I))
 
 
+CFB_MAGIC = b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1"  # 암호화된 Office 문서(OLE 컨테이너) 시그니처
+
+# PowerShell: Excel 을 숨김·읽기 전용으로 열어 사용 범위를 JSON 으로 내보낸다. 인자: 파일, 시트(빈 값=첫 시트), 출력 JSON
+PS_READ = r"""
+param($Path,$Sheet,$Out)
+$ErrorActionPreference='Stop'
+$xl=$null;$wb=$null
+try{
+  $xl=New-Object -ComObject Excel.Application
+  $xl.Visible=$false;$xl.DisplayAlerts=$false;$xl.AskToUpdateLinks=$false;$xl.EnableEvents=$false
+  # 비밀번호 칸에 임의 값을 줘서, 암호 문서일 때 대화상자가 떠 멈추는 대신 오류로 끝나게 한다 (AIP/IRM 문서는 무시됨)
+  $wb=$xl.Workbooks.Open($Path,0,$true,[Type]::Missing,'gantt-master-no-password')
+  $names=@();foreach($w in $wb.Worksheets){$names+=$w.Name}
+  $ws=$null
+  if($Sheet){foreach($w in $wb.Worksheets){if($w.Name -ieq $Sheet){$ws=$w;break}}
+    if(-not $ws -and $Sheet -match '^\d+$' -and [int]$Sheet -ge 1 -and [int]$Sheet -le $names.Count){$ws=$wb.Worksheets.Item([int]$Sheet)}
+    if(-not $ws){throw ('SHEET:'+($names -join ', '))}}
+  else{$ws=$wb.Worksheets.Item(1)}
+  $ur=$ws.UsedRange
+  $r0=$ur.Row;$c0=$ur.Column;$nr=$ur.Rows.Count;$nc=$ur.Columns.Count
+  $v=$ur.Value2;$cells=New-Object System.Collections.ArrayList
+  $anyMerge=$ur.MergeCells -ne $false
+  # 열 단위 서식 (섞여 있으면 null -> 칸마다 조회)
+  $fmt=@{};for($j=1;$j -le $nc;$j++){$fmt[$j]=$ur.Columns.Item($j).NumberFormat}
+  for($i=1;$i -le $nr;$i++){for($j=1;$j -le $nc;$j++){
+    if($nr -eq 1 -and $nc -eq 1){$x=$v}else{$x=$v[$i,$j]}
+    if($null -eq $x){
+      if($anyMerge){$c=$ws.Cells.Item($r0+$i-1,$c0+$j-1)
+        if($c.MergeCells){$x=$c.MergeArea.Cells.Item(1,1).Value2;if($null -eq $x){continue}}else{continue}}
+      else{continue}}
+    $t='s'
+    if($x -is [double]){$t='n'}elseif($x -is [bool]){$t='b'}elseif($x -is [int]){$t='n';$x=[double]$x}
+    $f=''
+    if($t -eq 'n'){$f=$fmt[$j];if($null -eq $f){$f=$ws.Cells.Item($r0+$i-1,$c0+$j-1).NumberFormat}}
+    [void]$cells.Add(@{r=$i-1;c=$j-1;t=$t;v=$x;f=$f})}}
+  $obj=@{name=$ws.Name;nr=$nr;nc=$nc;cells=@($cells)}
+  [IO.File]::WriteAllText($Out,(ConvertTo-Json -InputObject $obj -Depth 4 -Compress),(New-Object Text.UTF8Encoding($false)))
+}finally{
+  if($wb){try{$wb.Close($false)}catch{}}
+  if($xl){try{if($xl.Workbooks.Count -eq 0){$xl.Quit()}}catch{};[void][Runtime.InteropServices.Marshal]::ReleaseComObject($xl)}
+}
+"""
+
+
+def read_via_excel(path, sheet=None):
+    """암호화(AIP/IRM/암호) 문서를 Windows 의 Excel 로 읽는다 (사용자 권한으로 복호화). read_xlsx 와 같은 반환 형식."""
+    if platform.system() != "Windows":
+        raise SourceError(
+            f"보안(암호화)이 걸린 Excel 파일입니다: {path}\n"
+            "파이썬은 Microsoft 인증 없이 복호화할 수 없고, 이 방식(Excel 연동)은 Windows 에서만 됩니다.\n"
+            "대안: Excel 에서 열어 [다른 이름으로 저장] → CSV(UTF-8) 로 저장한 파일을 입력하세요.")
+    out = tempfile.NamedTemporaryFile(suffix=".json", delete=False)
+    out.close()
+    script = tempfile.NamedTemporaryFile("w", suffix=".ps1", delete=False, encoding="utf-8-sig")
+    script.write(PS_READ)
+    script.close()
+    try:
+        try:
+            r = subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", script.name,
+                                str(Path(path).resolve()), sheet or "", out.name],
+                               capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=180)
+        except subprocess.TimeoutExpired:
+            raise SourceError("Excel 이 180초 안에 응답하지 않았습니다. 로그인(Microsoft 계정) 창이나 비밀번호 창이 떠 있는지 확인하세요.") from None
+        except FileNotFoundError:
+            raise SourceError("PowerShell 을 찾지 못했습니다.") from None
+        err = (r.stderr or "").strip()
+        if r.returncode != 0 or not os.path.getsize(out.name):
+            if "SHEET:" in err:
+                raise SourceError("시트를 찾지 못했습니다 (있는 시트: %s)" % err.split("SHEET:", 1)[1].splitlines()[0].strip())
+            if "Excel.Application" in err or "80040154" in err:
+                raise SourceError("이 PC 에 Excel 이 설치되어 있지 않아 보안 문서를 읽을 수 없습니다.")
+            raise SourceError("Excel 로 파일을 열지 못했습니다. 이 계정에 열람 권한이 있는지, Office 에 로그인되어 있는지 확인하세요.\n" + err[:600])
+        with open(out.name, encoding="utf-8") as f:
+            data = json.load(f)
+    finally:
+        for n in (out.name, script.name):
+            try:
+                os.unlink(n)
+            except OSError:
+                pass
+    grid = {}
+    for c in data["cells"]:
+        v = c["v"]
+        if c["t"] == "n":
+            v = number(repr(float(v)), is_date_format(c.get("f") or ""))
+        elif c["t"] == "b":
+            v = "TRUE" if v else "FALSE"
+        else:
+            v = str(v)
+        grid[(c["r"], c["c"])] = v
+    if not grid:
+        raise SourceError(f"시트 '{data['name']}' 가 비어 있습니다.")
+    nr, nc = max(r for r, _ in grid) + 1, max(c for _, c in grid) + 1
+    # UsedRange 가 A1 이 아닌 곳에서 시작해도 위치만 맞추면 되므로 상대 좌표 그대로 쓴다
+    return [[grid.get((r, c), "") for c in range(nc)] for r in range(nr)], data["name"]
+
+
 def read_xlsx(path, sheet=None):
     """시트 하나를 문자열 2차원 목록으로 읽는다. 날짜 칸은 ISO 문자열."""
+    try:
+        with open(path, "rb") as f:
+            if f.read(8) == CFB_MAGIC:
+                return read_via_excel(path, sheet)
+    except OSError:
+        pass
     try:
         z = zipfile.ZipFile(path)
     except (zipfile.BadZipFile, OSError) as e:
