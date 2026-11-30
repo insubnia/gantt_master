@@ -10,7 +10,7 @@
 <style>
 *{box-sizing:border-box}
 :root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
---bg:#fbfbfa;--fg:#1d2430;--mut:#6a7383;--line:#e3e6ea;--grp:#e4e9ee;--plan:#2f6f73;--late:#c2412d;--today:#0e7490;--today-fg:#ffffff;--dep-glow:#1fc24b;--dep:#e0201b;--done:#5b8a3c;--prog:#2f6f73;--none:#8a97a6;--ms:#d98e04;--act:#1d2430;--yr:#4a5565;--bd:#2a3340;--hl:#7e22ce;--sat:#2563eb;--sun:#dc2626;--b0:#05785b;--b1:#9f5102;--b2:#0470a5;--b3:#ab413e;--b4:#7354ae;--b5:#267d30;--b6:#3c65b9;--b7:#607200;--b8:#9a4485;--b9:#8c6802;color-scheme:light}
+--bg:#fbfbfa;--fg:#1d2430;--mut:#6a7383;--line:#e3e6ea;--grp:#e4e9ee;--plan:#2f6f73;--late:#c2412d;--today:#0e7490;--today-fg:#ffffff;--dep-glow:#1fc24b;--dep:#e0201b;--done:#5b8a3c;--prog:#2f6f73;--none:#8a97a6;--ms:#d98e04;--act:#1d2430;--yr:#4a5565;--bd:#2a3340;--hl:#7e22ce;--mline:color-mix(in srgb,var(--mut) 45%,var(--bg));--sat:#2563eb;--sun:#dc2626;--b0:#05785b;--b1:#9f5102;--b2:#0470a5;--b3:#ab413e;--b4:#7354ae;--b5:#267d30;--b6:#3c65b9;--b7:#607200;--b8:#9a4485;--b9:#8c6802;color-scheme:light}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14181e;--fg:#e6e9ee;--mut:#97a1b0;--line:#2a313b;--grp:#232b36;--plan:#5fb3b6;--late:#ef7a66;--today:#22d3ee;--today-fg:#04222a;--dep-glow:#5cff5c;--dep:#ff5a4d;--done:#8fc06a;--prog:#5fb3b6;--none:#7f8b9a;--ms:#f0b429;--act:#e6e9ee;--yr:#9aa6b6;--bd:#d5dbe4;--hl:#d8b4fe;--sat:#60a5fa;--sun:#f87171;--b0:#10a981;--b1:#d07c3d;--b2:#379ddb;--b3:#d8716a;--b4:#9c81d9;--b5:#5ca860;--b6:#6992e3;--b7:#8a9f38;--b8:#c672af;--b9:#b88c19;color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#14181e;--fg:#e6e9ee;--mut:#97a1b0;--line:#2a313b;--grp:#232b36;--plan:#5fb3b6;--late:#ef7a66;--today:#22d3ee;--today-fg:#04222a;--dep-glow:#5cff5c;--dep:#ff5a4d;--done:#8fc06a;--prog:#5fb3b6;--none:#7f8b9a;--ms:#f0b429;--act:#e6e9ee;--yr:#9aa6b6;--bd:#d5dbe4;--hl:#d8b4fe;--sat:#60a5fa;--sun:#f87171;--b0:#10a981;--b1:#d07c3d;--b2:#379ddb;--b3:#d8716a;--b4:#9c81d9;--b5:#5ca860;--b6:#6992e3;--b7:#8a9f38;--b8:#c672af;--b9:#b88c19;color-scheme:dark}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
@@ -80,7 +80,7 @@ body>*{flex:none}
 .c.le{color:var(--mut);justify-content:center;padding:0}
 .yr{position:absolute;top:0;height:22px;display:flex;border-left:2px solid var(--yr);border-bottom:1px solid var(--line);font-size:13px;font-weight:700;white-space:nowrap}
 .yr span{position:sticky;padding:2px 8px;line-height:18px} /* left 는 렌더 때 왼쪽 패널 폭으로 지정 */
-.mo{position:absolute;top:22px;height:20px;padding:2px 0;border-left:1px solid var(--line);font-size:12px;color:var(--mut);text-align:center;overflow:hidden}
+.mo{position:absolute;top:22px;height:20px;padding:2px 0;border-left:1px solid var(--mline);font-size:12px;color:var(--mut);text-align:center;overflow:hidden}
 .mo.jan{border-left:2px solid var(--yr)}
 .wk{position:absolute;height:18px;box-sizing:border-box;border-left:1px solid var(--line);border-top:1px solid var(--line);font-size:10px;line-height:17px;color:var(--mut);text-align:center;overflow:hidden;white-space:nowrap}
 .dy{position:absolute;height:18px;box-sizing:border-box;border-top:1px solid var(--line);color:var(--mut);text-align:center;line-height:17px;overflow:hidden;white-space:nowrap;letter-spacing:-.2px}
@@ -317,7 +317,7 @@ svg.dep path.halo.on{stroke-width:10px;stroke-opacity:.45}
   <div class="rt">
   <label class="sw" id="depsw" title="의존성(선행 → 후행) 화살표 표시/숨김" hidden><input type="checkbox" id="dep" role="switch" checked aria-label="의존성 화살표 표시"><span class="tr"></span><svg width="22" height="12" viewBox="0 0 24 12" aria-hidden="true"><path d="M1 9C8 9 8 3 15 3" stroke="var(--dep)" stroke-width="2.5" stroke-dasharray="5 3" fill="none"/><path d="M14 0L23 3L14 6z" fill="var(--dep)"/></svg><span>Dependencies</span></label>
   <div class="zoom"><label for="zoom">Zoom</label>
-    <input type="range" id="zoom" min="1" max="13" value="3" step="1">
+    <input type="range" id="zoom" min="1" max="12" value="4" step="1">
     <button id="zm" class="zb" title="축소 (Alt+휠 아래)" aria-label="축소">−</button><button id="zp" class="zb" title="확대 (Alt+휠 위)" aria-label="확대">+</button></div>
   </div>
 </div>
@@ -605,11 +605,12 @@ function vlineSpans(out,vls){return vls.map(o=>{let k=-1;o.p.forEach((v,j)=>{if(
     const hit=[];out.forEach((row,i)=>{if(row.its.some(it=>{for(let j=0;j<=k;j++)if(it.p[j]!==o.p[j])return false;return true}))hit.push(i)});
     return hit.length?{o,i1:Math.min(...hit),i2:Math.max(...hit)}:null}).filter(Boolean)}
 
-// Zoom 단계(1~8)를 하루당 픽셀로. 한 단계 = 0.6px/일, 최소 1px/일 ~ 최대 5.2px/일 (1, 1.6, 2.2, 2.8, 3.4, 4, 4.6, 5.2)
-const PPD_MIN=1,PPD_STEP=.6,PPD=lvl=>Math.round((PPD_MIN+PPD_STEP*(lvl-+$("zoom").min))*100)/100;
+// Zoom 단계(1~12)를 하루당 픽셀로. 등비(곱) 방식: 한 단계마다 ×1.3 (모든 단계에서 체감 확대 정도가 같다). 최소 1px/일 ~ 최대 약 17.9px/일.
+// 1, 1.3, 1.69, 2.2(기본 4단계), 2.86, 3.71, 4.83, 6.27, 8.16, 10.6, 13.8, 17.9
+const PPD_MIN=1,PPD_RATIO=1.3,PPD=lvl=>Math.round(PPD_MIN*Math.pow(PPD_RATIO,lvl-+$("zoom").min)*100)/100;
 // 하루당 DY_PPD px 이상으로 확대하면 월 아래에 ISO 주(W23) 줄과 그 아래 날짜(일) 줄이 더해진다. 토요일은 파랑, 일요일은 빨강 음영.
 // 월 칸이 충분히 넓으면(가장 짧은 달 기준) 월 번호 뒤에 영문 약자를 붙인다: 1 (Jan), 2 (Feb) …
-const DY_PPD=7.6,HW=18,MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const DY_PPD=10,HW=18,MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const monLong=ppd=>28*ppd>=Math.max(...MON.map((n,i)=>textW(`${i+1} (${n})`,12,400)))+10;
 const moTxt=(m,long)=>long?`${m+1} (${MON[m]})`:String(m+1);
 const dowOf=d=>(d+3)%7; // 0=월 … 6=일 (1970-01-01 은 목요일)
@@ -804,13 +805,13 @@ function render(){
     const e=Math.floor(Date.UTC(y,m+1,1)/D),jan=m==0||ys==null;
     if(jan){flush(s);ys=s;yy=y}
     mo+=`<div class="mo${jan?" jan":""}" style="left:${X(s)}px;width:${(e-s)*ppd}px">${moTxt(m,moL)}</div>`;
-    lines+=jan?`<line x1="${X(s)+1}" x2="${X(s)+1}" y1="0" y2="${TH}" stroke="var(--yr)" stroke-width="2"/>`:`<line x1="${X(s)+.5}" x2="${X(s)+.5}" y1="0" y2="${TH}" stroke="var(--line)"/>`;
+    lines+=jan?`<line x1="${X(s)+1}" x2="${X(s)+1}" y1="0" y2="${TH}" stroke="var(--yr)" stroke-width="2"/>`:`<line x1="${X(s)+.5}" x2="${X(s)+.5}" y1="0" y2="${TH}" stroke="var(--mline)"/>`;
     if(++m>11){m=0;y++}}
   flush(mx);
   // 확대 단계에 따라 월 아래에 ISO 주 줄, 그 아래에 요일 줄(토 파랑·일 빨강)을 더하고, 요일 줄이 있으면 본문에도 토·일 옅은 음영을 깐다
   let wk="",dy="",we="";
   if(wkOn)for(let ws=mn-dowOf(mn);ws<mx;ws+=7){const s0=Math.max(ws,mn),e0=Math.min(ws+7,mx);wk+=`<div class="wk" style="left:${X(s0)}px;width:${(e0-s0)*ppd}px;top:42px">W${isoWeek(ws)}</div>`}
-  if(dyOn){const fz=Math.round(Math.min(11,(ppd-.4)/1.1)*10)/10,ty=42+HW; // 두 자리 날짜가 한 칸에 들어가는 글자 크기
+  if(dyOn){const fz=Math.round(Math.min(12,(ppd-.4)/1.1)*10)/10,ty=42+HW; // 두 자리 날짜가 한 칸에 들어가는 글자 크기
     for(let d=mn;d<mx;d++){const w=dowOf(d),c=w===5?" sat":w===6?" sun":"";dy+=`<div class="dy${c}${w===0?" mon":""}" style="left:${X(d)}px;width:${ppd}px;top:${ty}px;font-size:${fz}px">${new Date(d*D).getUTCDate()}</div>`;
       if(c)we+=`<i class="${c.trim()}" style="left:${X(d)}px;width:${ppd}px"></i>`}}
   const weDiv=we?`<div class="we" style="top:${HH}px;width:${W}px;height:${TH}px">${we}</div>`:"";
@@ -1057,7 +1058,7 @@ function toDrawio(){if(!view)return"";
   const {mn,mx,ppd,LW,W,CX,out,today,RY,TH,trk}=view,n=out.length,X=d=>(d-mn)*ppd,XC=d=>(d-mn)*ppd+ppd/2,H=HH+TH;
   // 색은 지금 보고 있는 화면(밝게/어둡게/자동)의 CSS 토큰에서 읽는다. 그래서 내보낸 결과가 화면과 같은 테마가 된다
   const tok=(n,d)=>rgbOf(getComputedStyle(document.documentElement).getPropertyValue(n))||d,bgc=bgRGB(),hx=n=>hexOf(tok(n,[128,128,128]));
-  const K={bg:hexOf(bgc),grp:L1MIX.map(t=>hexOf(mixRGB(tok("--grp",bgc),bgc,t))),line:hx("--line"),yr:hx("--yr"),bd:hx("--bd"),fg:hx("--fg"),mut:hx("--mut"),
+  const K={bg:hexOf(bgc),grp:L1MIX.map(t=>hexOf(mixRGB(tok("--grp",bgc),bgc,t))),line:hx("--line"),mline:hexOf(mixRGB(tok("--mut",bgc),bgc,.45)),yr:hx("--yr"),bd:hx("--bd"),fg:hx("--fg"),mut:hx("--mut"),
     hl:hx("--hl"),today:hx("--today"),todayFg:hx("--today-fg"),dep:hx("--dep"),b:Array.from({length:BARC},(_,i)=>hx("--b"+i)),done:hx("--done"),late:hx("--late"),ms:hx("--ms"),act:hx("--act"),sm:hexOf(mixRGB(tok("--mut",[128,128,128]),bgc,.45))}; // sm: 화면의 요약 막대 색
   const r2=v=>Math.round(v*100)/100;let id=2;const cells=[];let sink=cells; // 도형은 sink 에 쌓는다 (층별로 모았다가 화면과 같은 순서로 cells 에 옮김)
   // 도형은 객체로 쌓는다(문자열로 변환될 때 부모/상대 좌표가 정해짐). grp() 로 묶으면 부모가 그룹 셀이 되고 좌표는 그룹 왼쪽 위 기준 상대 좌표가 된다
@@ -1084,7 +1085,7 @@ function toDrawio(){if(!view)return"";
   for(;;){const s=Math.floor(Date.UTC(y,m,1)/D);if(s>=mx)break;const e=Math.floor(Date.UTC(y,m+1,1)/D),jan=m==0||ys==null;
     if(jan){flush(s);ys=s;yy=y}
     rect(LW+X(s),22,(e-s)*ppd,22,moTxt(m,moL),box+`fillColor=${K.bg};fontColor=${K.mut};fontSize=11;`);
-    line(LW+X(s),HH,LW+X(s),H,`strokeColor=${jan?K.yr:K.line};strokeWidth=${jan?2:1};`);
+    line(LW+X(s),HH,LW+X(s),H,`strokeColor=${jan?K.yr:K.mline};strokeWidth=${jan?2:1};`);
     if(++m>11){m=0;y++}}
   flush(mx);
   if(ppd>=DY_PPD-1e-6){for(let ws=mn-dowOf(mn);ws<mx;ws+=7){const s0=Math.max(ws,mn),e0=Math.min(ws+7,mx);rect(LW+X(s0),44,(e0-s0)*ppd,HW,"W"+isoWeek(ws),box+`fillColor=${K.bg};fontColor=${K.mut};fontSize=9;`)} // 화면과 같은 ISO 주 줄
