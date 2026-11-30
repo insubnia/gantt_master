@@ -21,6 +21,7 @@
 """
 import argparse
 import http.server
+import json
 import os
 import platform
 import shutil
@@ -29,6 +30,8 @@ import ssl
 import subprocess
 import sys
 from functools import partial
+
+from gantt.config import config_path, google_client_id, load_config, public_config
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 CERT_DIR = os.path.join(ROOT, "certs")
@@ -115,6 +118,14 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
     def do_GET(self):
         name = self.path.split("?")[0]
+        if name == "/gantt.config.public.json":  # 화면이 구글 로그인에 쓸 client_id 만 알려 준다 (설정 파일의 client_secret 등 나머지는 절대 내보내지 않는다)
+            data = json.dumps(public_config(), ensure_ascii=False).encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+            return
         if name in ("/rootCA.crt", "/rootCA.pem") and self.ca_path:  # 공개 인증서만 제공 (개인 키 아님)
             # .crt 로 받으면 Windows 에서 더블클릭만으로 '인증서 설치' 창이 열린다 (내용은 .pem 과 같은 PEM 텍스트)
             data = open(self.ca_path, "rb").read()
@@ -187,6 +198,13 @@ def main():
         print("    Windows 수동   : rootCA.crt 더블클릭 → 인증서 설치 → 로컬 컴퓨터 → '신뢰할 수 있는 루트 인증 기관' (관리자 권한)")
         print("    macOS  : 키체인 접근에 추가 → 인증서 열기 → 신뢰 → '항상 신뢰'")
         print("    설치 후 브라우저를 완전히 다시 시작하세요. Firefox 는 설정에서 별도로 가져와야 합니다.")
+    cid = google_client_id()
+    if cid:
+        print("  구글 시트 편집: %s 의 client_id 를 화면에 알려 줍니다." % config_path().name)
+        print("    Cloud 콘솔 → 해당 클라이언트(웹 애플리케이션) → '승인된 JavaScript 원본'에 https://localhost:%d 을 등록하고," % a.port)
+        print("    https://localhost:%d/gantt_master.html 로 여세요 (구글은 IP 주소를 원본으로 받지 않습니다)." % a.port)
+    else:
+        print("  구글 시트 편집: 설정 파일(gantt.config.json)에 google.client_id 가 없습니다 (gantt.config.example.json 참고).")
     print("종료: Ctrl+C\n")
     try:
         srv.serve_forever()

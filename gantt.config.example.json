@@ -1,0 +1,8 @@
+{
+  "_readme": "이 파일을 gantt.config.json 으로 복사해 값을 채우세요. gantt.config.json 은 git 에 올라가지 않습니다(.gitignore). 아직 코드가 읽지는 않는 설계안입니다.",
+
+  "google": {
+    "client_id": "<숫자>-<문자열>.apps.googleusercontent.com",
+    "client_secret": "GOCSPX-<서버 전용: HTML 에 넣지 않음, 방법 B 에서만 필요>"
+  }
+}
