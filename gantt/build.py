@@ -1,4 +1,5 @@
 """Table을 템플릿에 내장해 단일 HTML을 만든다."""
+import os
 import re
 import sys
 from pathlib import Path
@@ -40,6 +41,11 @@ def build(table, template, output, theme="system", notion_token=None, db_url=Non
             sys.exit("Notion 토큰 형식이 올바르지 않습니다.")
         html = html.replace('<script id="data"', f'<script id="ntok" type="text/plain">{notion_token}</script>\n<script id="data"', 1)
         print("[주의] 시험용 파일에는 Notion 토큰이 들어갑니다. 공유하지 마세요 (동적/정적 내보내기 파일에는 들어가지 않습니다).", file=sys.stderr)
+    gcid = os.environ.get("GOOGLE_CLIENT_ID", "").strip()  # Google OAuth 클라이언트 ID (비밀 아님): 구글 시트 편집 로그인에 쓴다
+    if gcid:
+        if not re.fullmatch(r"[\w.-]+\.apps\.googleusercontent\.com", gcid):
+            sys.exit("GOOGLE_CLIENT_ID 형식이 올바르지 않습니다 (…apps.googleusercontent.com).")
+        html = html.replace('<meta name="google-client-id" content="">', f'<meta name="google-client-id" content="{gcid}">', 1)
     if db_url:  # 시험용 파일: DB URL 입력칸을 미리 채운다
         if re.search(r'[<>&"\s]', db_url) or 'id="dburl"' not in html:
             sys.exit("DB URL 을 넣을 수 없습니다.")
