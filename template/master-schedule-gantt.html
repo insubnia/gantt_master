@@ -1576,11 +1576,17 @@ const gHash=v=>{const t=JSON.stringify(v);let h=5381;for(let i=0;i<t.length;i++)
 async function gVals(){const j=await gApi(`/spreadsheets/${GS.id}/values/${gRange(GS.title)}?valueRenderOption=FORMATTED_VALUE`),v=j.values||[];
   while(v.length&&v[v.length-1].every(x=>x===""||x==null))v.pop();return v}
 // 화면의 표(ROWS)와 시트의 실제 칸이 같은 위치인지 확인 (열 이름 줄과 모든 값 비교, 날짜 칸은 표시 형식이 달라 값이 있는지만 본다)
-function gAligned(v){const R=ROWS,n=x=>String(x==null?"":x).trim();if(!v.length)return false;
-  for(let c=0;c<R[0].length;c++)if(n(R[0][c])!==n(v[0][c]))return false;
-  if(Math.abs(v.length-R.length)>0&&R.slice(v.length).some(r=>r.some(x=>n(x))))return false;
-  for(let r=1;r<R.length&&r<v.length;r++)for(let c=0;c<R[0].length;c++){const a=n(R[r][c]),b=n(v[r][c]);if(a===b)continue;if(/^\d{4}-\d{2}-\d{2}/.test(a)&&b)continue;return false}
-  return true}
+// 화면의 표(ROWS)와 시트의 실제 칸을 견준다. 어긋나면 어디가 다른지 설명 문자열을, 맞으면 null 을 돌려준다.
+function gAligned(v){const R=ROWS,n=x=>String(x==null?"":x).replace(/\r\n?/g,"\n").trim().replace(/[ \t\u00a0]+/g," "),A1=(r,c)=>{let s="",k=c+1;while(k>0){s=String.fromCharCode(65+(k-1)%26)+s;k=Math.floor((k-1)/26)}return s+(r+1)};
+  const num=x=>/^-?[\d,]*\.?\d+(e[+-]?\d+)?%?$/i.test(x)?parseFloat(x.replace(/[,%]/g,"")):null;
+  if(!v.length)return "시트에서 읽은 값이 없습니다";
+  for(let c=0;c<R[0].length;c++)if(n(R[0][c])!==n(v[0][c]))return `열 이름이 다릅니다 — ${A1(0,c)}: 화면 '${n(R[0][c])}' / 시트 '${n(v[0][c])}'`;
+  if(R.slice(v.length).some(r=>r.some(x=>n(x))))return `화면에는 있는데 시트에는 없는 행이 있습니다 (시트는 ${v.length}행까지)`;
+  for(let r=1;r<R.length&&r<v.length;r++)for(let c=0;c<R[0].length;c++){const a=n(R[r][c]),b=n(v[r][c]);if(a===b)continue;
+    if(/^\d{4}-\d{2}-\d{2}/.test(a)&&b)continue; // 날짜는 시트 표시 형식이 달라도 같은 칸으로 본다
+    const x=num(a),y=num(b);if(x!=null&&y!=null&&x===y)continue;
+    return `${A1(r,c)} 칸(${R[0][c]||"열 "+(c+1)})의 값이 다릅니다 — 화면 '${a.slice(0,40)}' / 시트 '${b.slice(0,40)}'`}
+  return null}
 const gsFile={gs:true,name:"",
   async getFile(){return{lastModified:gHash(await gVals())}},
   async createWritable(){return{async write(){},async close(){await gsPush()}}}};
@@ -1666,7 +1672,8 @@ async function gsEnter(){if(!GS)return;
     if(!sh)throw new Error("주소의 탭(gid)을 시트에서 찾지 못했습니다");
     GS.title=sh.properties.title;GS.sheetId=sh.properties.sheetId;
     const v=await gVals();
-    if(!gAligned(v)){await dlg("이 시트는 편집할 수 없습니다","화면의 표와 시트의 칸 위치가 맞지 않습니다.\n맨 윗줄(A1)이 열 이름이고 그 아래가 데이터여야 합니다 (위에 제목·빈 줄이 있거나 병합 셀이 있으면 위치가 어긋납니다).\n표를 A1 부터 시작하게 정리한 뒤 다시 시도하세요.",[["확인","ok"]]);fst("편집할 수 없는 시트 구조입니다");return}
+    const why=gAligned(v);
+    if(why){await dlg("이 시트는 편집할 수 없습니다","화면의 표와 시트의 칸 위치가 맞지 않습니다.\n"+why+"\n맨 윗줄(A1)이 열 이름이고 그 아래가 데이터여야 합니다 (위에 제목·빈 줄이 있거나 병합 셀이 있으면 위치가 어긋납니다).",[["확인","ok"]]);fst("편집할 수 없는 시트 구조입니다");return}
     gsFile.name=GS.title;FH=gsFile;FMOD=gHash(v);await gsBind();canWrite=true;updSave();
     $("modesw").querySelector('[data-m="edit"]').disabled=false;setMode("edit");fst("편집 중: Google 스프레드시트 ‘"+GS.title+"’ (저장하면 시트에 바로 반영됩니다)")}
   catch(e){fst("Google 편집을 시작하지 못했습니다: "+(e&&e.message||e))}}
