@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Gantt Master Pro</title>
-<meta name="template-version" content="0.34.0">
+<meta name="template-version" content="0.35.0">
 <meta name="google-client-id" content="">
 <meta name="theme-default" content="system">
 <style>
@@ -57,6 +57,12 @@ textarea{width:100%;height:150px;margin-top:8px;font:12px/1.4 ui-monospace,Menlo
 .seg button:focus-visible{outline:2px solid var(--plan);outline-offset:-2px}
 body>*{flex:none}
 #chart{flex:0 1 auto;min-height:160px;overflow:auto;border:2px solid var(--yr);border-radius:8px} /* 차트 높이 = 내용 높이. 내용이 많으면 남은 화면 높이(브라우저 맨 아래)까지만 늘어나고 그 안에서 스크롤, 적으면 내용 바로 아래(가로 스크롤바 포함)에서 끝난다 */
+#foot{flex:none;display:flex;align-items:baseline;gap:12px;min-height:19px}
+#foot{align-items:center;min-height:30px;padding-top:3px}
+#foot #fst{flex:1;min-width:0;font-size:14px;font-weight:500;line-height:20px;padding:4px 10px;border-radius:6px;color:var(--fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#foot #fst:empty{padding:0}
+#foot #fst.fl{animation:fstfl 1.6s ease-out}
+@keyframes fstfl{0%,35%{background:color-mix(in srgb,var(--plan) 28%,transparent)}100%{background:transparent}} /* 새 메시지는 잠깐 배경이 깜박여 눈에 띈다 */ /* 상태 메시지는 아래 고정 위치: 모드를 바꿔도 버튼 줄이 변해 글자가 움직이지 않는다 */
 #ver{flex:none;text-align:right;font-size:10px;line-height:14px;padding:2px 4px 3px;color:var(--mut);opacity:.75;user-select:none} /* 차트 오른쪽 아래(가로 스크롤바 밑)의 작은 버전 표기 */
 #chart:focus{outline:none}#chart:focus-visible{outline:2px solid var(--plan);outline-offset:2px}
 #helpbtn{position:static;width:24px;height:24px;line-height:20px;font-size:17px;border-radius:50%}
@@ -84,6 +90,7 @@ body>*{flex:none}
 .c.lb2{background:color-mix(in srgb,var(--grp) 30%,var(--bg))}
 .c.lb3{background:color-mix(in srgb,var(--grp) 15%,var(--bg))}
 .yr{position:absolute;top:0;height:22px;display:flex;border-left:2px solid var(--yr);border-bottom:1px solid var(--line);font-size:13px;font-weight:700;white-space:nowrap}
+.yr{background:color-mix(in srgb,var(--plan) 20%,var(--bg));color:var(--fg);border-bottom-color:color-mix(in srgb,var(--plan) 55%,var(--line))} /* 연도 행: 월 행과 구분되는 청록(--plan) 음영 한 가지 */
 .yr span{position:sticky;padding:2px 8px;line-height:18px} /* left 는 렌더 때 왼쪽 패널 폭으로 지정 */
 .mo{position:absolute;top:22px;height:20px;padding:2px 0;border-left:1px solid var(--mline);font-size:12px;color:var(--mut);text-align:center;overflow:hidden}
 .mo.jan{border-left:2px solid var(--yr)}
@@ -203,6 +210,11 @@ svg.dep path.halo.on{stroke-width:10px;stroke-opacity:.45}
 .fb{display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 10px;font-size:13px;font-weight:600;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:6px}
 .fb:hover:not(:disabled){border-color:var(--plan)}
 .fb[hidden],.seg[hidden]{display:none}
+.fb.ib{width:32px;padding:0;justify-content:center;background:color-mix(in srgb,var(--plan) 14%,var(--bg));border-color:color-mix(in srgb,var(--plan) 45%,var(--line))} /* 편집 도구 버튼: 아이콘만, 다른 버튼과 구분되는 옅은 강조색 */
+.fb.ib:hover:not(:disabled){background:color-mix(in srgb,var(--plan) 26%,var(--bg))}
+.fb.ib:disabled{opacity:.45}
+#del.ib:hover:not(:disabled){color:var(--late);border-color:var(--late)}
+
 .seg.off{opacity:.45;filter:grayscale(1);cursor:not-allowed}
 #savebtn{position:relative;width:34px;padding:0;justify-content:center}
 #savebtn:disabled{opacity:.4;cursor:not-allowed}
@@ -273,6 +285,24 @@ svg.dep path.halo.on{stroke-width:10px;stroke-opacity:.45}
 #cal .c-ft{display:flex;gap:6px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
 #cal .c-ft button{flex:1;height:30px;line-height:30px;border:1px solid var(--line);font-size:13px;font-weight:600}
 #cal .c-ft button.c-tdy{background:#e8a317;color:#1d2430;border-color:#e8a317}
+#dbm{position:fixed;z-index:30;width:420px;max-width:calc(100vw - 16px);max-height:min(70vh,520px);overflow:auto;padding:6px;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 32px rgb(0 0 0/.32);font-size:13px}
+#dbm h5{margin:8px 8px 4px;font-size:11px;font-weight:700;letter-spacing:.05em;color:var(--mut);display:flex;align-items:center;justify-content:space-between}
+#dbm h5 button{all:unset;cursor:pointer;font-size:11px;font-weight:600;color:var(--mut);padding:0 2px}#dbm h5 button:hover{color:var(--fg)}
+#dbm .it{display:flex;align-items:center;gap:6px;padding:5px 6px;border-radius:7px}
+#dbm .it:hover{background:color-mix(in srgb,var(--mut) 16%,transparent)}
+#dbm .it .mn2{flex:1;min-width:0;cursor:pointer;border:0;background:none;color:inherit;font:inherit;text-align:left;padding:0}
+#dbm .it .nm{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#dbm .it .sb{display:flex;gap:6px;align-items:center;font-size:11px;color:var(--mut);white-space:nowrap;overflow:hidden}
+#dbm .it .sb i{font-style:normal;flex:none;padding:0 5px;border:1px solid var(--line);border-radius:4px;font-weight:700}
+#dbm .it .sb span{overflow:hidden;text-overflow:ellipsis}
+#dbm .it .ic{all:unset;box-sizing:border-box;cursor:pointer;flex:none;width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;border-radius:6px;color:var(--mut)}
+#dbm .it .ic:hover{background:color-mix(in srgb,var(--mut) 25%,transparent);color:var(--fg)}
+#dbm .it .ic.on{color:var(--ms)}#dbm .it .ic.on svg path{fill:currentColor}
+#dbm .it .ic.x{visibility:hidden}#dbm .it:hover .ic.x,#dbm .it:focus-within .ic.x{visibility:visible}
+#dbm .it input{flex:1;min-width:0;height:26px;padding:0 7px;font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--plan);border-radius:5px}
+#redo,#cpy,#pst,#del{margin-left:-5px} /* 편집 버튼 사이 간격을 절반(10→5px)으로 */
+#fbook{margin-left:-5px;margin-right:5px} /* 폴더 버튼과의 간격을 절반(10→5px)으로 줄이고, 오른쪽 여백을 늘려 View/Edit 위치는 그대로 */
+#dbm .em{padding:8px 10px;color:var(--mut);font-size:12px}
 #edp .shp{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
 #edp .shp button{min-width:34px;height:30px;padding:0 7px;font-size:14px;line-height:1;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:6px;font-weight:600}
 #edp .shp button{display:inline-flex;align-items:center;justify-content:center}
@@ -313,11 +343,12 @@ svg.dep path.halo.on{stroke-width:10px;stroke-opacity:.45}
   <div class="dbin"><input type="text" id="dburl" autocomplete="off" spellcheck="false" aria-label="DB URL 또는 파일" title="CSV 주소를 입력하고 Enter"></div>
   <button id="fopen" class="fb" title="로컬 CSV 또는 Excel(.xlsx) 파일을 선택해 연결합니다. 연결하면 편집 모드(도형·날짜 수정)를 쓸 수 있고, 저장 버튼으로 파일에 반영합니다 (Chrome/Edge)" aria-label="파일 선택">
     <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 3.5h5l1.5 1.5h6.5v7.5h-13z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg></button>
+  <button id="fbook" class="fb" title="Favorites &amp; recent DBs (saved only in this browser)" aria-label="Favorites and recent DBs" aria-haspopup="true" aria-expanded="false">
+    <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8l1.9 3.9 4.3.6-3.1 3 .7 4.3L8 11.6l-3.8 2 .7-4.3-3.1-3 4.3-.6z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg></button>
   <div class="seg off" id="modesw" role="radiogroup" aria-label="모드"><button data-m="view" aria-checked="true" disabled title="보기 모드: 모든 보기 기능">View</button><button data-m="edit" aria-checked="false" disabled title="편집 모드: 도형·막대를 끌어 날짜를 바꾸고, 클릭해서 이름·날짜·Shape 를 고칩니다. 바꾼 내용은 저장 버튼(Ctrl/⌘+S)을 눌러야 파일에 반영됩니다">Edit</button></div>
   <button id="savebtn" class="fb" title="저장 (Ctrl/⌘+S)" aria-label="저장" disabled><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 2.5h8.2l2.8 2.8v8.2h-11z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M5 2.5v3.3h5V2.5M4.8 13.5V9.2h6.4v4.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg><i class="dot" hidden></i></button>
-  <button id="undo" class="fb" title="Undo (Ctrl/⌘+Z)" hidden>Undo</button><button id="redo" class="fb" title="Redo (Ctrl/⌘+Shift+Z)" hidden>Redo</button>
-  <button id="cpy" class="fb" title="복사 (Ctrl/⌘+C): 선택한 객체, 또는 왼쪽 패널에서 선택한 행 그룹" hidden>Copy</button><button id="pst" class="fb" title="붙여넣기 (Ctrl/⌘+V): 행 그룹은 왼쪽 패널에서 고른 위치 아래에 Copy of … 로, 객체는 고른 lane 에 (고르지 않으면 같은 lane 에)" hidden>Paste</button><button id="del" class="fb" title="삭제 (Delete): 선택한 객체, 또는 왼쪽 패널에서 선택한 lane(행 그룹) 전체" hidden>Delete</button>
-  <span id="fst" class="mut"></span>
+  <button id="undo" class="fb ib" title="Undo (Ctrl/⌘+Z)" aria-label="Undo" hidden><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 3.5 2.5 6.5l3 3M2.5 6.5H9a4 4 0 0 1 0 8H6"/></svg></button><button id="redo" class="fb ib" title="Redo (Ctrl/⌘+Shift+Z)" aria-label="Redo" hidden><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10.5 3.5 3 3-3 3M13.5 6.5H7a4 4 0 0 0 0 8h3"/></svg></button>
+  <button id="cpy" class="fb ib" title="복사 (Ctrl/⌘+C): 선택한 객체, 또는 왼쪽 패널에서 선택한 행 그룹" aria-label="Copy" hidden><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5v-2a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2"/></svg></button><button id="pst" class="fb ib" title="붙여넣기 (Ctrl/⌘+V): 행 그룹은 왼쪽 패널에서 고른 위치 아래에 Copy of … 로, 객체는 고른 lane 에 (고르지 않으면 같은 lane 에)" aria-label="Paste" hidden><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="10" height="11.5" rx="1.5"/><rect x="5.5" y="1.5" width="5" height="3" rx="1"/></svg></button><button id="del" class="fb ib" title="삭제 (Delete): 선택한 객체, 또는 왼쪽 패널에서 선택한 lane(행 그룹) 전체" aria-label="Delete" hidden><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4.5h11M6 4.5V3h4v1.5M4 4.5l.6 8.5h6.8l.6-8.5M6.8 7v4M9.2 7v4"/></svg></button>
   <div id="dlg" hidden role="alertdialog" aria-modal="true"><div class="bx"><h4></h4><p></p><div class="bt"></div></div></div>
 </div>
 <!--/FSRC-->
@@ -351,7 +382,7 @@ svg.dep path.halo.on{stroke-width:10px;stroke-opacity:.45}
   </div>
 </div>
 <div id="chart" tabindex="0" aria-label="Gantt 차트 (클릭하면 단축키 사용 가능)"></div>
-<div id="ver" aria-hidden="true"></div>
+<div id="foot"><span id="fst" class="mut" role="status" aria-live="polite"></span><div id="ver" aria-hidden="true"></div></div>
 <div id="tip" hidden aria-hidden="true"></div>
 <div id="card" hidden aria-hidden="true"></div>
 
@@ -1141,7 +1172,7 @@ function toDrawio(){if(!view)return"";
   // 시간축 헤더(연/월) + 세로 구분선
   const moL=monLong(ppd);
   let y=new Date(mn*D).getUTCFullYear(),m=new Date(mn*D).getUTCMonth(),ys=null,yy=y;
-  const flush=end=>{if(ys!=null)rect(LW+X(ys),0,X(end)-X(ys),22,String(yy),box+`fillColor=${K.bg};align=left;spacingLeft=6;fontStyle=1;strokeColor=${K.yr};`)};
+  const flush=end=>{if(ys!=null)rect(LW+X(ys),0,X(end)-X(ys),22,String(yy),box+`fillColor=${hexOf(mixRGB(tok("--plan",bgc),bgc,.2))};align=left;spacingLeft=6;fontStyle=1;strokeColor=${K.yr};`)};
   for(;;){const s=Math.floor(Date.UTC(y,m,1)/D);if(s>=mx)break;const e=Math.floor(Date.UTC(y,m+1,1)/D),jan=m==0||ys==null;
     if(jan){flush(s);ys=s;yy=y}
     if(m%2===0){const odd=hexOf(mixRGB(tok("--fg",[128,128,128]),bgc,.06)); // 홀수 달(1·3·5…월): 화면과 같은 옅은 음영 (헤더 칸과 본문 열)
@@ -1454,7 +1485,7 @@ let PG=null,PGP=null,PGT=null; // 붙여넣기 미리보기 켜짐 / 마지막 �
 let DSEL=null; // 편집 모드에서 고른 의존성 선 {a,b,k}
 let OSEL=new Set(),CSEL=null,CPY=null; // 선택한 객체(항목 번호), 선택한 왼쪽 칸 {lv,path}, 복사해 둔 것
 const FM={bom:false,eol:"\r\n"};let FH=null,canWrite=false,FMOD=0,saving=false,dirty=false,saveT=null,undoS=[],redoS=[];
-const fst=t=>{$("fst").textContent=t},hms=()=>new Date().toTimeString().slice(0,8);
+const fst=t=>{const e=$("fst");e.textContent=t;e.classList.remove("fl");if(t){void e.offsetWidth;e.classList.add("fl")}},hms=()=>new Date().toTimeString().slice(0,8);
 const colOf=n=>ROWS[0].map(k).indexOf(k(n));
 const csvText=()=>ROWS.map(r=>r.map(csvCell).join(",")).join(FM.eol)+FM.eol;
 async function readFile(){if(FH&&FH.gs){const t=await readGsheet(SRCURL),v=await gVals();FMOD=gHash(v);GS.base=parse(t).map(r=>r.slice());return t} // 구글 시트: 다시 불러오기
@@ -1729,7 +1760,7 @@ async function gsEnter(){if(!GS)return;
     fst("Google 로그인…");await gToken();fst("시트 확인 중…");
     const info=await gApi(`/spreadsheets/${GS.id}?fields=sheets.properties(sheetId,title)`),sh=(GS.gid==null?info.sheets[0]:info.sheets.find(x=>x.properties.sheetId===GS.gid));
     if(!sh)throw new Error("주소의 탭(gid)을 시트에서 찾지 못했습니다");
-    GS.title=sh.properties.title;GS.sheetId=sh.properties.sheetId;
+    GS.title=sh.properties.title;GS.sheetId=sh.properties.sheetId;hSub(SRCURL,GS.title);
     const v=await gVals();
     // 화면을 읽은 gviz 는 열의 자료형(숫자/글자)이 섞이면 소수 쪽 칸을 비워 돌려준다(예: Predecessors 열의 "356, 216"). 열 이름이 맞고 화면이 빈 칸인 곳은 시트 값으로 채운 뒤 비교한다.
     let healed=0;if(v.length&&ROWS[0].every((h,c)=>String(h==null?"":h).trim()===String(v[0][c]==null?"":v[0][c]).trim()))
@@ -1920,8 +1951,8 @@ async function buildXlsx(){const X=XL;if(!X)throw new Error("xlsx 정보가 없�
 // 일반 파일 선택 창(<input type=file>)으로 CSV 를 읽는다. 이 경우 읽기 전용(편집·저장 불가)이다.
 function pickFallback(why){return new Promise(res=>{const i=document.createElement("input");i.type="file";i.accept=".csv,.tsv,.txt,.xlsx,text/csv";
   i.onchange=async()=>{const f=i.files[0];if(!f){res();return}
-    try{const buf=new Uint8Array(await f.arrayBuffer());protCheck(buf);if(isXlsx(buf)){FH=null;SRCURL=f.name;LASTURL="";connected(await xlsxToText(buf),f.name,false,`Excel 불러옴(첫 시트, 읽기 전용, 편집 불가)`);res();return}FM.bom=buf[0]===0xEF&&buf[1]===0xBB&&buf[2]===0xBF;const t=new TextDecoder("utf-8").decode(buf);FM.eol=t.includes("\r\n")?"\r\n":"\n";
-      FH=null;SRCURL=f.name;LASTURL="";connected(t,f.name,false,`파일 불러옴(읽기 전용, 편집 불가: ${why})`)}
+    try{const buf=new Uint8Array(await f.arrayBuffer());protCheck(buf);if(isXlsx(buf)){FH=null;SRCURL=f.name;LASTURL="";connected(await xlsxToText(buf),f.name,false,`Excel 불러옴(첫 시트, 읽기 전용, 편집 불가)`);hRecord("file",f.name,f.name);res();return}FM.bom=buf[0]===0xEF&&buf[1]===0xBB&&buf[2]===0xBF;const t=new TextDecoder("utf-8").decode(buf);FM.eol=t.includes("\r\n")?"\r\n":"\n";
+      FH=null;SRCURL=f.name;LASTURL="";connected(t,f.name,false,`파일 불러옴(읽기 전용, 편집 불가: ${why})`);hRecord("file",f.name,f.name)}
     catch(e){fst("파일을 열지 못했습니다: "+(e&&e.message||e))}res()};
   i.click()})}
 const noFsWhy=()=>!window.isSecureContext?"http 주소는 보안 연결이 아니라 파일 접근 불가 — https 또는 localhost 로 여세요":window.top!==window?"iframe 안에서는 파일 접근 불가 — 새 탭으로 여세요":"이 브라우저는 파일 접근 미지원";
@@ -1935,6 +1966,71 @@ async function pickFile(){
     if(e&&e.name==="SecurityError"){await pickFallback(noFsWhy());return}
     fst("파일을 열지 못했습니다: "+(e&&e.message||e))}}
 $("fopen").onclick=pickFile;
+// ---- 즐겨찾기·최근 DB: 이 브라우저(localStorage)에만 저장. 로컬 파일은 파일 핸들을 IndexedDB 에 둔다 (Chrome/Edge: 다시 열 때 권한을 한 번 확인) ----
+const HK="gantt-db-list",HMAX=30,HSHOW=12;
+const hLoad=()=>{try{const v=JSON.parse(localStorage.getItem(HK)||"[]");return Array.isArray(v)?v:[]}catch(e){return[]}};
+const hSave=l=>{try{localStorage.setItem(HK,JSON.stringify(l))}catch(e){}};
+const idbOpen=()=>new Promise((res,rej)=>{try{const r=indexedDB.open("gantt-master",1);r.onupgradeneeded=()=>r.result.createObjectStore("h");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}});
+const idbDo=async(m,k,v)=>{try{const d=await idbOpen();return await new Promise(res=>{const t=d.transaction("h",m==="get"?"readonly":"readwrite"),st=t.objectStore("h"),q=m==="get"?st.get(k):m==="put"?st.put(v,k):st.delete(k);q.onsuccess=()=>res(q.result);q.onerror=()=>res(undefined)})}catch(e){return undefined}};
+const hKind=u=>isGsheet(u)?"gs":isNotion(u)?"nt":"url";
+const hKey=(k,u)=>{if(k==="gs"){const m=u.match(/\/d\/([\w-]+)/),g=u.match(/[#?&]gid=(\d+)/);return"gs:"+(m?m[1]:u)+"#"+(g?g[1]:"")}return k+":"+u};
+const hName=(k,u)=>{if(k==="gs"){const m=u.match(/\/d\/([\w-]+)/);return"Google 시트 …"+(m?m[1].slice(-6):"")}if(k==="nt"){const m=u.replace(/-/g,"").match(/([0-9a-f]{32})/i);return"Notion …"+(m?m[1].slice(-6):"")}
+  try{const x=new URL(u);return decodeURIComponent(x.pathname.split("/").filter(Boolean).pop()||x.hostname)}catch(e){return u}};
+async function hRecord(kind,src,name,handle){
+  let l=hLoad(),key=hKey(kind,src),old=null;
+  if(kind==="file"&&handle){for(const it of l){if(it.kind!=="file"||!it.h)continue;const h=await idbDo("get",it.key);try{if(h&&await h.isSameEntry(handle)){key=it.key;break}}catch(e){}}
+    if(key===hKey(kind,src)&&!l.some(x=>x.key===key&&x.h))key="file:"+src+"@"+Date.now().toString(36)} // 같은 이름의 다른 파일이면 별도 항목
+  old=l.find(x=>x.key===key);l=l.filter(x=>x.key!==key);
+  const it={key,kind,src,name:name||hName(kind,src),alias:old?old.alias||"":"",fav:old?!!old.fav:false,t:Date.now(),h:kind==="file"&&!!handle};
+  if(old&&old.alias===undefined)it.alias="";if(old&&!name&&old.name)it.name=old.name;
+  l.unshift(it);
+  const drop=l.filter(x=>!x.fav).slice(HMAX);drop.forEach(x=>{if(x.h)idbDo("del",x.key)});l=l.filter(x=>!drop.includes(x));
+  if(handle)await idbDo("put",key,handle);hSave(l);return key}
+const hSub=(src,name)=>{const l=hLoad(),key=hKey(hKind(src),src),it=l.find(x=>x.key===key);if(it&&name&&it.name!==name){it.name=name;hSave(l)}};
+// 연결에 성공하면 기록 (원래 함수를 감싼다)
+attach=(o=>async function(h,w){const r=await o(h,w);hRecord("file",h.name,h.name,h);return r})(attach);
+attachUrl=(o=>async function(u){const r=await o(u);hRecord("url",u);return r})(attachUrl);
+attachNotion=(o=>async function(u){const r=await o(u);hRecord("nt",u);return r})(attachNotion);
+attachGsheet=(o=>async function(u){const r=await o(u);hRecord("gs",u);return r})(attachGsheet);
+const hTime=t=>{const d=new Date(t),p=n=>String(n).padStart(2,"0");return `${d.getMonth()+1}/${d.getDate()} ${p(d.getHours())}:${p(d.getMinutes())}`}; // 브라우저는 보안상 파일의 전체 경로를 알려주지 않아 파일 이름과 마지막으로 연 시각을 보여 준다
+const KT={gs:"Google",nt:"Notion",url:"URL",file:"File"};
+const HI={star:'<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M8 1.8l1.9 3.9 4.3.6-3.1 3 .7 4.3L8 11.6l-3.8 2 .7-4.3-3.1-3 4.3-.6z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>',
+  pen:'<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2.5 13.5l.7-3L10.8 3l2.2 2.2-7.6 7.6zM9.4 4.4l2.2 2.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  x:'<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="m3.5 3.5 9 9m0-9-9 9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>'};
+function closeDbm(){const m=$("dbm");if(m)m.remove();$("fbook").setAttribute("aria-expanded","false")}
+function openDbm(){closeDbm();const m=document.createElement("div");m.id="dbm";m.setAttribute("role","menu");document.body.appendChild(m);$("fbook").setAttribute("aria-expanded","true");drawDbm(m);
+  const r=$("fbook").getBoundingClientRect(),w=m.offsetWidth;m.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left))+"px";m.style.top=r.bottom+6+"px"}
+function drawDbm(m,editKey){const l=hLoad(),fav=l.filter(x=>x.fav),rec=l.filter(x=>!x.fav).slice(0,HSHOW);
+  const row=x=>{const t=x.alias||x.name;
+    if(editKey===x.key)return`<div class="it" data-k="${esc(x.key)}"><input type="text" value="${esc(x.alias||"")}" placeholder="${esc(x.name)}" aria-label="Nickname" maxlength="60"></div>`;
+    return`<div class="it" data-k="${esc(x.key)}"><button class="ic${x.fav?" on":""}" data-a="fav" title="${x.fav?"Remove from favorites":"Add to favorites"}" aria-label="Favorite">${HI.star}</button>
+      <button class="mn2" data-a="open" title="${esc(x.src)}"><span class="nm">${esc(t)}</span><span class="sb"><i>${KT[x.kind]}</i><span>${x.alias?esc(x.name)+" · ":""}${x.kind==="file"?esc(x.src)+" · "+hTime(x.t)+(x.h?"":" · re-select needed"):esc(x.src)}</span></span></button>
+      <button class="ic" data-a="ren" title="Rename (nickname)" aria-label="Rename">${HI.pen}</button><button class="ic x" data-a="del" title="Remove from list" aria-label="Remove">${HI.x}</button></div>`};
+  m.innerHTML=`<h5>Favorites</h5>${fav.length?fav.map(row).join(""):'<div class="em">Click the star on a recent DB to pin it here</div>'}
+    <h5>Recent${rec.length?'<button data-a="clr" title="Remove all recent items (favorites are kept)">Clear</button>':""}</h5>${rec.length?rec.map(row).join(""):'<div class="em">No DB opened yet</div>'}`;
+  const inp=m.querySelector("input");if(inp){inp.focus();inp.select();let done=0;
+    const fin=ok=>{if(done)return;done=1;if(ok){const l2=hLoad(),it=l2.find(x=>x.key===editKey);if(it){it.alias=inp.value.trim();hSave(l2)}}drawDbm(m)};
+    inp.addEventListener("keydown",e=>{e.stopPropagation();if(e.key==="Enter"){e.preventDefault();fin(true)}else if(e.key==="Escape"){e.preventDefault();fin(false)}});inp.addEventListener("blur",()=>fin(true))}}
+async function openHist(it){closeDbm();if(!await guard())return;
+  try{
+    if(it.kind==="gs"){fst("Google 스프레드시트 불러오는 중…");await attachGsheet(it.src)}
+    else if(it.kind==="nt"){if(!NTOK){fst("Notion 토큰이 없습니다 — 환경변수 NOTION_TOKEN 을 설정하고 make_gantt.py 로 다시 빌드한 파일에서 쓸 수 있습니다");return}fst("Notion 불러오는 중…");await attachNotion(it.src)}
+    else if(it.kind==="url"){fst("불러오는 중…");await attachUrl(it.src)}
+    else{const h=it.h?await idbDo("get",it.key):null;if(!h){fst("이 파일은 다시 선택해야 합니다");const d=dirty;dirty=false;try{await pickFile()}finally{dirty=d||dirty}return}
+      let w=false;try{let q=await h.queryPermission({mode:CAN_EDIT?"readwrite":"read"});if(q!=="granted")q=await h.requestPermission({mode:CAN_EDIT?"readwrite":"read"});w=CAN_EDIT&&q==="granted";if(q!=="granted"){fst("파일 접근 권한이 거부되었습니다");return}}catch(e){}
+      await attach(h,w)}
+  }catch(err){fst("열지 못했습니다: "+(err&&err.message||err)+(it.kind==="file"?" (파일이 옮겨졌거나 지워졌다면 목록에서 지우고 다시 선택하세요)":""))}}
+window.__hist={hRecord,hLoad,hSave}; // 시험용
+$("fbook").onclick=e=>{e.stopPropagation();$("dbm")?closeDbm():openDbm()};
+document.addEventListener("pointerdown",e=>{const m=$("dbm");if(m&&!m.contains(e.target)&&!e.target.closest("#fbook"))closeDbm()},true);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("dbm")&&!e.target.closest("#dbm input")){closeDbm();e.stopPropagation()}},true);
+document.addEventListener("click",e=>{const m=$("dbm");if(!m||!m.contains(e.target))return;const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,row=b.closest(".it"),key=row&&row.dataset.k,l=hLoad(),it=l.find(x=>x.key===key);
+  if(a==="clr"){l.filter(x=>!x.fav&&x.h).forEach(x=>idbDo("del",x.key));hSave(l.filter(x=>x.fav));drawDbm(m)}
+  else if(!it)return;
+  else if(a==="fav"){it.fav=!it.fav;hSave(l);drawDbm(m)}
+  else if(a==="ren")drawDbm(m,key)
+  else if(a==="del"){if(it.h)idbDo("del",key);hSave(l.filter(x=>x.key!==key));drawDbm(m)}
+  else if(a==="open")openHist(it)});
 // 입력칸: http(s) 주소는 바로 불러오고, 그 밖의 경로는 브라우저가 직접 열 수 없어 파일 선택 창을 연다
 $("dburl").addEventListener("keydown",async e=>{if(e.key!=="Enter")return;e.preventDefault();e.stopPropagation();
   const v=$("dburl").value.trim();if(!v)return;
