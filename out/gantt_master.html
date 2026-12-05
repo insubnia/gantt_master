@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Gantt Master Pro</title>
-<meta name="template-version" content="0.39.0">
+<meta name="template-version" content="0.40.0">
 <meta name="google-client-id" content="">
 <meta name="theme-default" content="system">
 <style>
 *{box-sizing:border-box}
 :root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
---bg:#fbfbfa;--fg:#1d2430;--mut:#6a7383;--line:#e3e6ea;--grp:#e4e9ee;--plan:#2f6f73;--late:#c2412d;--today:#0e7490;--today-fg:#ffffff;--dep-glow:#1fc24b;--dep:#0057ff;--done:#5b8a3c;--prog:#2f6f73;--none:#8a97a6;--ms:#e5a305;--star:#d98e04;--s-ok:#6fb82a;--s-o:#ff6a1f;--s-r:#e5303a;--act:#1d2430;--yr:#4a5565;--bd:#2a3340;--hl:#a21caf;--mline:color-mix(in srgb,var(--mut) 45%,var(--bg));--sat:#2563eb;--sun:#dc2626;--b0:#05785b;--b1:#9f5102;--b2:#0470a5;--b3:#ab413e;--b4:#7354ae;--b5:#267d30;--b6:#3c65b9;--b7:#607200;--b8:#9a4485;--b9:#8c6802;color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--mbp:6%;--bg:#1b1f27;--fg:#d6dbe3;--mut:#8f99a8;--line:#2d343f;--grp:#262c37;--plan:#6aa8aa;--late:#d98473;--today:#52b6cb;--today-fg:#0c262d;--dep-glow:#86d08c;--dep:#3d9bff;--done:#86ad6a;--prog:#6aa8aa;--none:#7f8b9a;--ms:#e6ba4b;--star:#dcae4e;--s-ok:#9ad04a;--s-o:#ff7d45;--s-r:#ff5c70;--act:#c6ccd6;--yr:#8f9bab;--bd:#a7b0be;--hl:#c7a9ea;--sat:#7aa6dc;--sun:#df8585;--b0:#5db0a0;--b1:#c8906b;--b2:#72acd5;--b3:#d5908a;--b4:#ad99d2;--b5:#7dad7e;--b6:#8ea3db;--b7:#9fa465;--b8:#cc8fb1;--b9:#b49c5f;color-scheme:dark}}
-:root[data-theme="dark"]{--mbp:6%;--bg:#1b1f27;--fg:#d6dbe3;--mut:#8f99a8;--line:#2d343f;--grp:#262c37;--plan:#6aa8aa;--late:#d98473;--today:#52b6cb;--today-fg:#0c262d;--dep-glow:#86d08c;--dep:#3d9bff;--done:#86ad6a;--prog:#6aa8aa;--none:#7f8b9a;--ms:#e6ba4b;--star:#dcae4e;--s-ok:#9ad04a;--s-o:#ff7d45;--s-r:#ff5c70;--act:#c6ccd6;--yr:#8f9bab;--bd:#a7b0be;--hl:#c7a9ea;--sat:#7aa6dc;--sun:#df8585;--b0:#5db0a0;--b1:#c8906b;--b2:#72acd5;--b3:#d5908a;--b4:#ad99d2;--b5:#7dad7e;--b6:#8ea3db;--b7:#9fa465;--b8:#cc8fb1;--b9:#b49c5f;color-scheme:dark}
+--bg:#fbfbfa;--fg:#1d2430;--mut:#6a7383;--line:#e3e6ea;--grp:#e4e9ee;--plan:#2f6f73;--late:#c2412d;--today:#e0245e;--today-fg:#ffffff;--dep-glow:#1fc24b;--dep:#0057ff;--done:#5b8a3c;--prog:#2f6f73;--none:#8a97a6;--ms:#e5a305;--star:#d98e04;--s-ok:#6fb82a;--s-o:#ff6a1f;--s-r:#e5303a;--act:#1d2430;--yr:#4a5565;--bd:#2a3340;--hl:#a21caf;--mline:color-mix(in srgb,var(--mut) 45%,var(--bg));--sat:#2563eb;--sun:#dc2626;--b0:#05785b;--b1:#9f5102;--b2:#0470a5;--b3:#ab413e;--b4:#7354ae;--b5:#267d30;--b6:#3c65b9;--b7:#607200;--b8:#9a4485;--b9:#8c6802;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--mbp:6%;--bg:#1b1f27;--fg:#d6dbe3;--mut:#8f99a8;--line:#2d343f;--grp:#262c37;--plan:#6aa8aa;--late:#d98473;--today:#ff6b9a;--today-fg:#2b0a16;--dep-glow:#86d08c;--dep:#3d9bff;--done:#86ad6a;--prog:#6aa8aa;--none:#7f8b9a;--ms:#e6ba4b;--star:#dcae4e;--s-ok:#9ad04a;--s-o:#ff7d45;--s-r:#ff5c70;--act:#c6ccd6;--yr:#8f9bab;--bd:#a7b0be;--hl:#c7a9ea;--sat:#7aa6dc;--sun:#df8585;--b0:#5db0a0;--b1:#c8906b;--b2:#72acd5;--b3:#d5908a;--b4:#ad99d2;--b5:#7dad7e;--b6:#8ea3db;--b7:#9fa465;--b8:#cc8fb1;--b9:#b49c5f;color-scheme:dark}}
+:root[data-theme="dark"]{--mbp:6%;--bg:#1b1f27;--fg:#d6dbe3;--mut:#8f99a8;--line:#2d343f;--grp:#262c37;--plan:#6aa8aa;--late:#d98473;--today:#ff6b9a;--today-fg:#2b0a16;--dep-glow:#86d08c;--dep:#3d9bff;--done:#86ad6a;--prog:#6aa8aa;--none:#7f8b9a;--ms:#e6ba4b;--star:#dcae4e;--s-ok:#9ad04a;--s-o:#ff7d45;--s-r:#ff5c70;--act:#c6ccd6;--yr:#8f9bab;--bd:#a7b0be;--hl:#c7a9ea;--sat:#7aa6dc;--sun:#df8585;--b0:#5db0a0;--b1:#c8906b;--b2:#72acd5;--b3:#d5908a;--b4:#ad99d2;--b5:#7dad7e;--b6:#8ea3db;--b7:#9fa465;--b8:#cc8fb1;--b9:#b49c5f;color-scheme:dark}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;padding:16px 16px 0;height:100vh;height:100dvh;box-sizing:border-box;display:flex;flex-direction:column;background:var(--bg);color:var(--fg);font:14px/1.45 "Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
 h1{font-size:20px;margin:0 0 4px}
@@ -104,8 +104,8 @@ body>*{flex:none}
 .we i{position:absolute;top:0;bottom:0}
 .we i.mb{background:color-mix(in srgb,var(--fg) var(--mbp,3.5%),transparent)}
 .mo.od{background:color-mix(in srgb,var(--fg) var(--mbp,3.5%),transparent)}
-.we i.sat{background:color-mix(in srgb,var(--sat) 8%,transparent)}
-.we i.sun{background:color-mix(in srgb,var(--sun) 8%,transparent)}
+.we i.sat{background:color-mix(in srgb,var(--sat) 4%,transparent)}
+.we i.sun{background:color-mix(in srgb,var(--sun) 4%,transparent)}
 /* 오늘 표시: 헤더의 배지(Today M/D) + 세로 실선 + 오늘 하루 칸의 옅은 음영. 의존성(빨강)·세로선(보라)과 겹치지 않는 청록 계열 */
 .td{position:absolute;top:3px;transform:translateX(-50%);z-index:3;padding:0 8px;height:17px;line-height:17px;border-radius:9px;background:var(--today);color:var(--today-fg);font-size:11px;font-weight:700;white-space:nowrap;pointer-events:none;box-shadow:0 1px 4px rgb(0 0 0/.3)}
 .td::after{content:"";position:absolute;left:50%;top:100%;transform:translateX(-50%);border:4px solid transparent;border-top-color:var(--today);border-bottom:0}
@@ -1041,7 +1041,7 @@ function render(){
     ov+=`<line x1="${x}" x2="${x}" y1="${v.y1}" y2="${RY[i2+1]}" stroke="var(--hl)" stroke-width="2" stroke-dasharray="6 3"/>`;
     vlab+=`<span class="vl" data-y0="${HH+RY[i1]+2}" data-y1="${HH+RY[i2+1]-2}" style="left:${x}px;top:${HH+RY[i1]+2}px"${oidA(o)}><b>${nl(o.text)}</b></span>`});
   const tdOn=today>=mn&&today<mx,tx=X(today)+ppd/2; // 오늘 하루 칸의 가운데
-  if(tdOn)ov+=`<rect x="${X(today)}" y="0" width="${Math.max(ppd,2)}" height="${TH}" fill="var(--today)" opacity=".14"/><line x1="${tx}" x2="${tx}" y1="0" y2="${TH}" stroke="var(--today)" stroke-width="2"/>`;
+  if(tdOn)ov+=`<rect x="${tx-Math.max(ppd,6)/2}" y="0" width="${Math.max(ppd,6)}" height="${TH}" fill="var(--today)" opacity=".14"/><line class="tdh" x1="${tx}" x2="${tx}" y1="0" y2="${TH}" stroke="var(--bg)" stroke-width="5" opacity=".85"/><line x1="${tx}" x2="${tx}" y1="0" y2="${TH}" stroke="var(--today)" stroke-width="2"/><circle cx="${tx}" cy="4" r="4.5" fill="var(--today)" stroke="var(--bg)" stroke-width="1.5"/>`;
   const tdp=tdOn?`<span class="td" style="left:${tx}px">Today ${fmd(today)}</span>`:"";
   const pos={};let nDep=0,dv="";flat.forEach(f=>{pos[f.o.id||("#"+f.o.i)]=f});
   const ends=p=>p.o.ms?XC(dvd(p.o)):XC(p.o.e),begs=p=>p.o.ms?XC(dvd(p.o)):XC(p.o.s);
@@ -1388,7 +1388,7 @@ function toDrawio(){if(!view)return"";
     const nh=vlLabelH(o)-4,nw=textW(o.text,10,700)+8;
     sink=vlCells;rect(x-nw/2,HH+RY[i1]+2,nw,nh,`<b>${nl(o.text)}</b>`,`text;html=1;strokeColor=none;fillColor=none;fontSize=10;align=center;verticalAlign=middle;fontColor=${K.hl};`);sink=cells})});
   if(today>=mn&&today<mx){const tx=LW+X(today)+ppd/2,tl=`Today ${fmd(today)}`,tw=textW(tl,10,700)+16;
-    rect(LW+X(today),HH,Math.max(ppd,2),TH,"",`html=0;fillColor=${K.today};strokeColor=none;opacity=14;`);
+    rect(tx-Math.max(ppd,6)/2,HH,Math.max(ppd,6),TH,"",`html=0;fillColor=${K.today};strokeColor=none;opacity=14;`);
     line(tx,HH,tx,H,`strokeColor=${K.today};strokeWidth=2;`);
     rect(tx-tw/2,3,tw,17,tl,`rounded=1;arcSize=50;html=0;fillColor=${K.today};strokeColor=none;fontColor=${K.todayFg};fontSize=10;fontStyle=1;`)}
   // 행 내용
@@ -1640,7 +1640,7 @@ function staticHtml(){
   walk(ss.cssRules,css);
   const rs=getComputedStyle(document.documentElement),vv=vars.map(n=>`${n}:${rs.getPropertyValue(n).trim()}`).join(";");
   const ch=$("chart").cloneNode(true);ch.classList.remove("edit","mv");ch.querySelectorAll(".xsel,.xcp,.xband,.pgh").forEach(e=>e.remove());ch.querySelectorAll(".osel").forEach(e=>e.classList.remove("osel"));
-  ch.querySelectorAll(".td").forEach(e=>e.remove());ch.querySelectorAll('svg.ov [fill="var(--today)"],svg.ov [stroke="var(--today)"]').forEach(e=>e.remove()); // 정적 HTML 에는 차트 안 Today 표시(헤더 배지·세로선·음영)를 넣지 않는다. 기준 날짜는 제목 옆에만
+  ch.querySelectorAll(".td").forEach(e=>e.remove());ch.querySelectorAll('svg.ov [fill="var(--today)"],svg.ov [stroke="var(--today)"],svg.ov .tdh').forEach(e=>e.remove()); // 정적 HTML 에는 차트 안 Today 표시(헤더 배지·세로선·음영)를 넣지 않는다. 기준 날짜는 제목 옆에만
   ch.querySelectorAll("button,.rz,input").forEach(e=>e.remove()); // 접기 버튼·열 너비 조절 막대(동작하지 않음)
   ch.querySelectorAll("[data-i]").forEach(e=>{const o=M[+e.dataset.i];if(o&&!e.getAttribute("title"))e.setAttribute("title",plainTip(o))}); // 마우스 올림 설명은 기본 툴팁(title)으로
   [ch,...ch.querySelectorAll("*")].forEach(e=>{[...e.attributes].forEach(a=>{if(/^(data-|tabindex|aria-label|on)/.test(a.name))e.removeAttribute(a.name)})});
