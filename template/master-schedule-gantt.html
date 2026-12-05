@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Gantt Master Pro</title>
-<meta name="template-version" content="0.36.0">
+<meta name="template-version" content="0.37.0">
 <meta name="google-client-id" content="">
 <meta name="theme-default" content="system">
 <style>
 *{box-sizing:border-box}
 :root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
---bg:#fbfbfa;--fg:#1d2430;--mut:#6a7383;--line:#e3e6ea;--grp:#e4e9ee;--plan:#2f6f73;--late:#c2412d;--today:#0e7490;--today-fg:#ffffff;--dep-glow:#1fc24b;--dep:#e0201b;--done:#5b8a3c;--prog:#2f6f73;--none:#8a97a6;--ms:#d98e04;--act:#1d2430;--yr:#4a5565;--bd:#2a3340;--hl:#a21caf;--mline:color-mix(in srgb,var(--mut) 45%,var(--bg));--sat:#2563eb;--sun:#dc2626;--b0:#05785b;--b1:#9f5102;--b2:#0470a5;--b3:#ab413e;--b4:#7354ae;--b5:#267d30;--b6:#3c65b9;--b7:#607200;--b8:#9a4485;--b9:#8c6802;color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1f27;--fg:#d6dbe3;--mut:#8f99a8;--line:#2d343f;--grp:#262c37;--plan:#6aa8aa;--late:#d98473;--today:#52b6cb;--today-fg:#0c262d;--dep-glow:#86d08c;--dep:#e5786c;--done:#86ad6a;--prog:#6aa8aa;--none:#7f8b9a;--ms:#dcae4e;--act:#c6ccd6;--yr:#8f9bab;--bd:#a7b0be;--hl:#c7a9ea;--sat:#7aa6dc;--sun:#df8585;--b0:#5db0a0;--b1:#c8906b;--b2:#72acd5;--b3:#d5908a;--b4:#ad99d2;--b5:#7dad7e;--b6:#8ea3db;--b7:#9fa465;--b8:#cc8fb1;--b9:#b49c5f;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#1b1f27;--fg:#d6dbe3;--mut:#8f99a8;--line:#2d343f;--grp:#262c37;--plan:#6aa8aa;--late:#d98473;--today:#52b6cb;--today-fg:#0c262d;--dep-glow:#86d08c;--dep:#e5786c;--done:#86ad6a;--prog:#6aa8aa;--none:#7f8b9a;--ms:#dcae4e;--act:#c6ccd6;--yr:#8f9bab;--bd:#a7b0be;--hl:#c7a9ea;--sat:#7aa6dc;--sun:#df8585;--b0:#5db0a0;--b1:#c8906b;--b2:#72acd5;--b3:#d5908a;--b4:#ad99d2;--b5:#7dad7e;--b6:#8ea3db;--b7:#9fa465;--b8:#cc8fb1;--b9:#b49c5f;color-scheme:dark}
+--bg:#fbfbfa;--fg:#1d2430;--mut:#6a7383;--line:#e3e6ea;--grp:#e4e9ee;--plan:#2f6f73;--late:#c2412d;--today:#0e7490;--today-fg:#ffffff;--dep-glow:#1fc24b;--dep:#e0201b;--done:#5b8a3c;--prog:#2f6f73;--none:#8a97a6;--ms:#d98e04;--star:#d98e04;--s-ok:#3f9d62;--s-o:#f2711c;--s-r:#cc3340;--act:#1d2430;--yr:#4a5565;--bd:#2a3340;--hl:#a21caf;--mline:color-mix(in srgb,var(--mut) 45%,var(--bg));--sat:#2563eb;--sun:#dc2626;--b0:#05785b;--b1:#9f5102;--b2:#0470a5;--b3:#ab413e;--b4:#7354ae;--b5:#267d30;--b6:#3c65b9;--b7:#607200;--b8:#9a4485;--b9:#8c6802;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1f27;--fg:#d6dbe3;--mut:#8f99a8;--line:#2d343f;--grp:#262c37;--plan:#6aa8aa;--late:#d98473;--today:#52b6cb;--today-fg:#0c262d;--dep-glow:#86d08c;--dep:#e5786c;--done:#86ad6a;--prog:#6aa8aa;--none:#7f8b9a;--ms:#dcae4e;--star:#dcae4e;--s-ok:#6cc58a;--s-o:#f4894a;--s-r:#e8636b;--act:#c6ccd6;--yr:#8f9bab;--bd:#a7b0be;--hl:#c7a9ea;--sat:#7aa6dc;--sun:#df8585;--b0:#5db0a0;--b1:#c8906b;--b2:#72acd5;--b3:#d5908a;--b4:#ad99d2;--b5:#7dad7e;--b6:#8ea3db;--b7:#9fa465;--b8:#cc8fb1;--b9:#b49c5f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1b1f27;--fg:#d6dbe3;--mut:#8f99a8;--line:#2d343f;--grp:#262c37;--plan:#6aa8aa;--late:#d98473;--today:#52b6cb;--today-fg:#0c262d;--dep-glow:#86d08c;--dep:#e5786c;--done:#86ad6a;--prog:#6aa8aa;--none:#7f8b9a;--ms:#dcae4e;--star:#dcae4e;--s-ok:#6cc58a;--s-o:#f4894a;--s-r:#e8636b;--act:#c6ccd6;--yr:#8f9bab;--bd:#a7b0be;--hl:#c7a9ea;--sat:#7aa6dc;--sun:#df8585;--b0:#5db0a0;--b1:#c8906b;--b2:#72acd5;--b3:#d5908a;--b4:#ad99d2;--b5:#7dad7e;--b6:#8ea3db;--b7:#9fa465;--b8:#cc8fb1;--b9:#b49c5f;color-scheme:dark}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;padding:16px 16px 0;height:100vh;height:100dvh;box-sizing:border-box;display:flex;flex-direction:column;background:var(--bg);color:var(--fg);font:14px/1.45 "Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
 h1{font-size:20px;margin:0 0 4px}
@@ -132,6 +132,8 @@ body>*{flex:none}
 .ms.ci{border-radius:50%;transform:none}
 .ms.sq{border-radius:2px;transform:none}
 .ms.tri{transform:none;background:none;border:0;overflow:visible}
+.ms.ghost{opacity:.3;pointer-events:none}.msl{position:absolute;top:25px;height:0;border-top:1.5px dashed var(--s-r);opacity:.55;z-index:2;pointer-events:none}
+.ms.st-ok{--ms:var(--s-ok)}.ms.st-o{--ms:var(--s-o)}.ms.st-r{--ms:var(--s-r)} /* 마일스톤 기한 상태색 (Finish 대비 Completed Date) */
 .ms.tri polygon{fill:var(--ms);stroke:var(--bd);stroke-width:1.5;stroke-linejoin:round}
 .ms.sm2{width:8px;height:8px;top:20px}
 .ms.tri.sm2{width:8px;height:8px}
@@ -271,10 +273,10 @@ svg.dep path.halo.on{stroke-width:10px;stroke-opacity:.45}
 #rband{position:fixed;z-index:21;pointer-events:none;border:1px solid #1d7a46;background:rgb(29 122 70/.14)}
 #edp .dl{margin-top:8px;text-align:right}
 #edtip{position:fixed;z-index:22;padding:3px 8px;border-radius:5px;background:#e8a317;color:#1d2430;font:600 12px/1.5 ui-monospace,Menlo,Consolas,monospace;pointer-events:none;white-space:nowrap}
-#edp{position:fixed;z-index:23;width:272px;padding:12px;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 28px rgb(0 0 0/.3);font-size:13px}
+#edp{position:fixed;z-index:23;width:340px;padding:12px;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 28px rgb(0 0 0/.3);font-size:13px}
 #edp h4{margin:0 0 8px;font-size:12px;color:var(--mut);font-weight:600;display:flex;justify-content:space-between;align-items:center}
 #edp h4 button{all:unset;cursor:pointer;color:var(--mut);padding:4px;line-height:0;display:inline-flex}
-#edp label{display:grid;grid-template-columns:48px 1fr;align-items:center;gap:6px;margin:5px 0}
+#edp label{display:grid;grid-template-columns:104px 1fr;white-space:nowrap;align-items:center;gap:6px;margin:5px 0}
 #edp input[type=text],#edp input[type=date]{width:100%;min-width:0;padding:4px 7px;font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:5px}
 #cal{position:fixed;z-index:24;width:308px;padding:10px 12px 12px;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 32px rgb(0 0 0/.35);font-size:14px;user-select:none}
 #cal .c-hd{display:grid;grid-template-columns:34px 34px 1fr 34px 34px;gap:2px;align-items:center;margin-bottom:6px}
@@ -306,7 +308,7 @@ svg.dep path.halo.on{stroke-width:10px;stroke-opacity:.45}
 #dbm .it .sb span{overflow:hidden;text-overflow:ellipsis}
 #dbm .it .ic{all:unset;box-sizing:border-box;cursor:pointer;flex:none;width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;border-radius:6px;color:var(--mut)}
 #dbm .it .ic:hover{background:color-mix(in srgb,var(--mut) 25%,transparent);color:var(--fg)}
-#dbm .it .ic.on{color:var(--ms)}#dbm .it .ic.on svg path{fill:currentColor}
+#dbm .it .ic.on{color:var(--star)}#dbm .it .ic.on svg path{fill:currentColor}
 #dbm .it .ic.x{visibility:hidden}#dbm .it:hover .ic.x,#dbm .it:focus-within .ic.x{visibility:visible}
 #dbm .it input{flex:1;min-width:0;height:26px;padding:0 7px;font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--plan);border-radius:5px}
 #redo,#cpy,#pst,#del{margin-left:-5px} /* 편집 버튼 사이 간격을 절반(10→5px)으로 */
@@ -464,8 +466,8 @@ let LOADED=""; // 마지막으로 그린 표 텍스트 (동적 HTML 저장 시 �
 let view=null; // 마지막 render의 좌표계 {mn, ppd, LW, today, W}
 // 내장 예시: 데이터가 비어 있는 파일(배포용 gantt_master.html)을 열 때 보이는 표. 날짜는 '오늘'(이 컴퓨터의 날짜) 기준 일수로 열 때마다 계산해 언제 열어도 오늘 선 주변에 일정이 온다
 const SAMPLE=(()=>{const t0=todayDay(),d=n=>n==null?"":new Date((t0+n)*D).toISOString().slice(0,10),R=[];
-  R.push(["ID","L1","L2","L3","L4","Name","Description","Start Date","End Date","Shape","착수일","완료일","Status","Color","L1 Color","Font Size","Figure Scale","Predecessors"]);
-  const row=(l1,l2,l3,l4,name,s,e,shape,o={})=>R.push([o.id||"",l1,l2,l3,l4,name,o.desc||"",d(s),d(e),shape||"",d(o.act),d(o.done),o.status||"",o.color||"",o.l1c||"",o.fz||"",o.fig||"",o.pre||""]);
+  R.push(["ID","L1","L2","L3","L4","Name","Description","Start Date","Finish Date","Shape","착수일","완료일","Status","Color","L1 Color","Font Size","Figure Scale","Predecessors","Completed Date"]);
+  const row=(l1,l2,l3,l4,name,s,e,shape,o={})=>R.push([o.id||"",l1,l2,l3,l4,name,o.desc||"",d(s),d(e),shape||"",d(o.act),d(o.done),o.status||"",o.color||"",o.l1c||"",o.fz||"",o.fig||"",o.pre||"",d(o.cdone)]);
   const A="Program Alpha",B="Platform SW",C="Validation";
   // 기간 막대: 완료(초록)/진행/지연(빨강), 실적 막대(착수일~완료일), 설명, 의존성, 서로 겹치는 막대(트랙 분리)
   row(A,"Design","","","Concept",-150,-85,"",{id:"A01",status:"완료",act:-148,done:-80,l1c:"#002c5f",desc:"요구사항 정리와 기본 구조 확정"});
@@ -479,11 +481,12 @@ const SAMPLE=(()=>{const t0=todayDay(),d=n=>n==null?"":new Date((t0+n)*D).toISOS
   // 마일스톤 줄: 도형 7종, 별(강조), 여러 줄 이름, 도형 크기, -/= 띠와 선
   row(A,"Phases","","","Prototype",-10,140,"=",{desc:"Shape 가 = 이면 굵은 띠 안에 이름이 들어갑니다"});
   row(A,"Phases","","","Tooling",150,250,"-",{desc:"Shape 가 - 이면 가는 선 위에 이름이 들어갑니다"});
-  row(A,"Milestones","","","Kick-off",null,-150,"()");
-  row(A,"Milestones","","","Design\nReview",null,35,"<>",{id:"A03",pre:"A02",desc:"마일스톤은 날짜가 하나인 행입니다. Shape 로 도형을 고릅니다"});
+  row(A,"Milestones","","","Kick-off",null,-150,"()",{cdone:-152,desc:"Completed Date 가 Finish 이내면 초록(기한 준수)"});
+  row(A,"Milestones","","","Design\nReview",null,35,"<>",{id:"A03",pre:"A02",cdone:38,desc:"마일스톤은 날짜가 하나인 행입니다. Shape 로 도형을 고릅니다"});
   row(A,"Milestones","","","Beta",null,130,"[]");
-  row(A,"Milestones","","","Gate 1",null,70,"^");
-  row(A,"Milestones","","","Gate 2",null,110,"v");
+  row(A,"Milestones","","","Gate 1",null,70,"^",{cdone:90,desc:"Completed Date 가 Finish 보다 늦으면 빨강(지연)"});
+  row(A,"Milestones","","","Gate 2",null,110,"v",{desc:"Completed Date 가 비어 있고 기한이 멀면 기본색"});
+  row(A,"Milestones","","","Demo",null,2,"<>",{desc:"미완료: 기한 7일 전부터 주황, 지나면(1일 이상) 빨강"});
   row(A,"Milestones","","","Safety\nReview",null,170,"()",{fig:"1.3",desc:"이름 안 줄바꿈은 여러 줄로 보입니다"});
   row(A,"Milestones","","","Release",null,260,"*",{fz:"+1",desc:"별은 강조용이라 더 크게 그려집니다"});
   row(A,"Milestones","","","Code Freeze",null,230,"|",{desc:"Shape 가 | 이면 그룹 전체에 걸친 세로선입니다"});
@@ -520,7 +523,7 @@ function parse(t){
   row.push(f);rows.push(row);
   return rows.filter(x=>x.some(v=>v.trim()));
 }
-const k=s=>(s||"").toLowerCase().replace(/[\s_]/g,"");
+const k=s=>{const t=(s||"").toLowerCase().replace(/[\s_]/g,"");return t==="finishdate"?"enddate":t}; // "Finish Date" 와 예전 이름 "End Date" 는 같은 열로 본다
 function pd(s){s=(s||"").trim();if(!s)return null;
   const m=s.match(/(\d{4})\s*[-./년]\s*(\d{1,2})\s*[-./월]\s*(\d{1,2})/);
   if(m){const y=+m[1],mo=+m[2]-1,last=new Date(Date.UTC(y,mo+1,0)).getUTCDate();
@@ -540,7 +543,7 @@ function model(rows){
   return rows.slice(1).map((r,i)=>{
     const p=Array.from({length:MAXL},(_,j)=>g(r,"l"+(j+1)));
     const o={i,id:g(r,"id"),p,l1:p[0],name:g(r,"name"),desc:g(r,"description"),
-      rs:g(r,"startdate"),re:g(r,"enddate"),s:pd(g(r,"startdate")),e:pd(g(r,"enddate")),as:pd(g(r,"착수일")),ae:pd(g(r,"완료일")),
+      rs:g(r,"startdate"),re:g(r,"enddate"),s:pd(g(r,"startdate")),e:pd(g(r,"enddate")),as:pd(g(r,"착수일")),ae:pd(g(r,"완료일")),rcd:g(r,"completeddate"),cd:pd(g(r,"completeddate")),
       st:g(r,"status"),fzRaw:g(r,"fontsize"),figRaw:g(r,"figurescale")||g(r,"figuresize"),fz:sizeOf(sizeSpec(g(r,"fontsize")),12,8,20),fs:Math.min(2,Math.max(.5,parseFloat(g(r,"figurescale")||g(r,"figuresize"))||1)),
       sd:[g(r,"startdependency"),g(r,"predecessors"),g(r,"선행"),g(r,"dependencies")].filter(Boolean).join(", "),ed:g(r,"enddependency")}; // Predecessors(예전 이름 Dependencies): 선행 행의 ID 목록 (선행 종료 -> 이 항목 시작)
     const sh=g(r,"shape").replace(/[\\\s]/g,"");o.sh=sh;
@@ -548,6 +551,8 @@ function model(rows){
     o.kind=shapeKind(sh);
     o.ms=(o.s==null)!==(o.e==null)||(o.s!=null&&o.s===o.e);
     o.d=o.ms?(o.s??o.e):null;
+    o.late=o.ms&&o.d!=null&&o.cd!=null&&o.cd>o.d; // 기한을 넘겨 완료한 마일스톤: 보기 모드에서는 Completed Date 위치에 그리고 원래 기한 자리에 흐린 표시를 남긴다
+    o.stt=o.ms&&o.d!=null?msState(o):null; // 마일스톤 기한 상태 (Finish 와 Completed Date·오늘 비교, 해당 없으면 null = 기본색)
     o.text=o.name||[...p].reverse().find(Boolean)||"";
     o.color=g(r,"color")||g(r,"색상")||g(r,"색");
     o.l1c=g(r,"l1color")||g(r,"l1색상"); // L1 그룹 색 (색 이름 또는 hex). 같은 L1 의 아무 행에나 한 번 적으면 된다
@@ -620,7 +625,7 @@ const oidA=o=>(o.id?` data-oid="${esc(o.id)}"`:"")+` data-i="${o.i}"`; // 의존
 const starPts=(q,R=q/2-1)=>{const r=R*.42,cy=q/2;return Array.from({length:10},(_,i)=>{const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r:R;return(q/2+rr*Math.cos(a)).toFixed(1)+","+(cy+rr*Math.sin(a)).toFixed(1)}).join(" ")}; // 5각 별 꼭짓점 (한 변 q 인 정사각형 안, 위쪽 꼭짓점이 위)
 const starQ=s=>Math.round(s*24/17); // 별은 강조의 의미라 다른 도형(높이 s=17)보다 크게, 기본 상자 24px (Figure Scale 배율 적용)
 const starE=o=>{if(o.kind!=="st")return{u:0,d:0};const s=msSize(o).s,R=starQ(s)/2-1;return{u:Math.max(0,Math.round(R-s/2)),d:Math.max(0,Math.round(.809*R-s/2))}}; // 별이 커진 만큼 위(이름)·아래(날짜) 글자를 벌리는 거리(px). 별은 중심 위로 R, 아래로 0.809R 만큼 나온다
-const msEl=(o,cx,extra,tip)=>{const t=o.kind==="up"||o.kind==="dn",ttl=(tip?` title="${tip}"`:"")+oidA(o);
+const msEl=(o,cx,extra,tip)=>{extra=(extra||"")+(o.stt?" st-"+o.stt:"");const t=o.kind==="up"||o.kind==="dn",gh=extra.includes("ghost"),ttl=gh?"":(tip?` title="${tip}"`:"")+oidA(o);
   if(o.kind==="st"){
     if(extra.includes("sm2"))return `<svg class="ms tri sm2" style="left:${cx-4}px" viewBox="0 0 20 20"${ttl}><polygon points="${starPts(20)}"/></svg>`;
     const q=starQ(msSize(o).s);return `<svg class="ms tri ${extra}" style="left:${cx-q/2}px;top:${MS_C-q/2}px;width:${q}px;height:${q}px" viewBox="0 0 ${q} ${q}"${ttl}><polygon points="${starPts(q)}"/></svg>`}
@@ -637,8 +642,8 @@ function check(){
   M.forEach(o=>{
     if(o.blank)return;
     if(o.id){if(ids[o.id])w.push("ID 중복: "+o.id);ids[o.id]=1}
-    [["Start Date",o.rs],["End Date",o.re]].forEach(([k,v])=>{if(!okd(v))w.push(`${nm(o)}: ${k} ${v.trim()}는 존재하지 않는 날짜 → ${new Date(pd(v)*D).toISOString().slice(0,10)}로 보정해서 그림`)});
-    if(o.s!=null&&o.e!=null&&o.s>o.e)w.push(nm(o)+": Start Date가 End Date보다 늦음");
+    [["Start Date",o.rs],["Finish Date",o.re]].forEach(([k,v])=>{if(!okd(v))w.push(`${nm(o)}: ${k} ${v.trim()}는 존재하지 않는 날짜 → ${new Date(pd(v)*D).toISOString().slice(0,10)}로 보정해서 그림`)});
+    if(o.s!=null&&o.e!=null&&o.s>o.e)w.push(nm(o)+": Start Date가 Finish Date보다 늦음");
     const sh=isShape(o.sh),one=(o.s==null)!==(o.e==null);
     if(one&&!sh)w.push(nm(o)+": 날짜가 하나뿐인데 Shape가 비어 있음");
     if(sh&&o.s!=null&&o.e!=null&&o.s!==o.e&&!o.bandSh&&!o.line)w.push(nm(o)+": Shape가 있는데 기간(막대) 날짜가 입력됨");
@@ -731,7 +736,7 @@ function labLayout(list){const a=list.map((q,i)=>({q,i})).sort((u,v)=>u.q.x1-v.q
   return res}
 function assignTracks(its,X){
   const ivB=o=>{const x1=X(o.s),lw=drW(o.s,o.e)+4;return{x1,xe:X(o.e),lw,end:Math.max(X(o.e),x1+lw)}};
-  const ivM=o=>{const x=X(o.d);
+  const ivM=o=>{const x=X(dvd(o));
     const w=(Math.max(textW(o.text,o.fz)+8,20)+4)/2;return[x-w,x+w]};
   const free=(list,iv)=>list.every(([a,b])=>b<=iv[0]||iv[1]<=a);
   const fit=(list,q)=>list.every(p=>p.xe<=q.x1||q.xe<=p.x1)&&!!labLayout([...list,q]); // 막대 몸통은 겹치면 안 되고, 라벨은 비켜 앉아서 들어가면 된다
@@ -780,6 +785,14 @@ function assignTracks(its,X){
   const pad=Math.max(0,...its.filter(o=>o.ms).map(o=>(o.text.split("\n").length-1)*MS_LH));
   return{n,c,tk,band,pad,lab}}
 const MS_LH=14; // 마일스톤 이름 한 줄 높이(px). 이름의 맨 아랫줄은 도형 바로 위(y=17)에 놓인다
+// 마일스톤 기한 상태. Completed Date 가 있으면: Finish 이내 = ok(초록), 늦음 = r(빨강). 없으면 오늘 기준: Finish 가 지났으면(1일 이상) r, 7일 이내로 임박했으면 o(주황), 그 밖은 판정 없음(기본색 = 노랑)
+const DUE_O=7;
+const msState=o=>{if(o.cd!=null)return o.cd<=o.d?"ok":"r";const n=o.d-todayDay();return n<0?"r":n<=DUE_O?"o":null};
+const stText=o=>{if(!o.stt)return"";if(o.cd!=null)return o.stt==="ok"?(o.d-o.cd?o.d-o.cd+"일 일찍 완료":"기한 당일 완료")+" · <b>기한 준수</b>":o.cd-o.d+"일 늦게 완료 · <b>지연</b>";
+  const n=o.d-todayDay();return n<0?`미완료 · ${-n}일 지남 · <b>지연</b>`:`미완료 · ${n?n+"일 남음":"오늘 마감"} · <b>기한 임박</b>`};
+const shifted=o=>o.late&&!EDIT; // 편집 모드에서는 값을 고치는 칸(Finish)과 위치가 같아야 하므로 이월 표시를 하지 않는다
+const dvd=o=>shifted(o)?o.cd:o.d; // 화면에 그리는 날짜
+const msDt=o=>shifted(o)?`${fmd(o.d)} → ${fmd(o.cd)} (+${o.cd-o.d}d)`:fmd(o.d); // 마일스톤 날짜 글자: 이월되면 "11/1 → 11/5 (+4d)"
 const BAND_TOL=3; // 띠 이름·기간 문구 배치: 마일스톤이 기간의 시작·종료일에서 이 일수 안이면 '끝점'으로 본다
 // 띠(= / -)의 이름과 기간 문구("8.5M (1/15 ~ 10/31)")를 같은 중심 x 에 가운데 정렬로 놓는다.
 //  - 이름: 양 끝(±BAND_TOL) 마일스톤 라벨을 피한 구간 안, 기간 문구: 마일스톤 날짜 라벨(M/D)을 피한 띠 구간 안.
@@ -813,7 +826,7 @@ const DEP_ANGLE=90; // 의존성 선: 선행 끝~후행 시작을 이은 직선�
 // 직선일 때 양 끝은 도형 한가운데가 아니라 '도형 + 그 도형에 속한 글자(이름·날짜)' 덩어리의 바깥에서 시작/끝나도록 ra/rb(끝점 기준 사각형 목록)로 잘라낸다
 function msRects(o){if(!o.ms)return null; // 마일스톤: 도형, 위쪽 이름, 아래쪽 날짜 (끝점 = 행 가운데 기준 오프셋, 여유 2px)
   const se=starE(o),q=(o.kind==="st"?starQ(msSize(o).s)/2-1:msSize(o).s/2),L=o.text.split("\n").length,nt=(L>1?17-MS_LH*L:3)-RH/2-se.u,G=2,R=[o.kind==="st"?{l:-.951*q,r:.951*q,t:2-q,b:2+.809*q}:{l:-q,r:q,t:2-q,b:2+q}],add=(w,t,b)=>{if(w>0)R.push({l:-w/2,r:w/2,t,b})};
-  add(textW(o.text,o.fz,600),nt,nt+14*L);add(textW(fmd(o.d),11,400),34-RH/2+se.d,47-RH/2+se.d);
+  add(textW(o.text,o.fz,600),nt,nt+14*L);add(textW(msDt(o),11,400),34-RH/2+se.d,47-RH/2+se.d);
   return R.map(r=>({l:r.l-G,r:r.r+G,t:r.t-G,b:r.b+G}))}
 function clipOut(cx,cy,tx,ty,R){ // (cx,cy)에서 (tx,ty) 방향 광선이 사각형들의 합집합을 벗어나는 위치. 벗어나지 못하면(너무 가까우면) 원래 점
   if(!R)return[cx,cy];const dx=tx-cx,dy=ty-cy;let t=0;
@@ -861,11 +874,11 @@ function render(){
     else{sums[key]={i:l.i,sum:true,key,lv:g,cnt:1,its:[...l.its],p:[...p]};out.push(sums[key])}});
   // 접힌 행의 하위 레벨: 실제 값이 있던 레벨만 ELL(…)로, 원래 비어 있던 레벨은 빈 칸 그대로 (셀 병합·버튼 위치가 펼친 상태와 같아진다)
   out.forEach(r=>{if(r.sum)r.p=r.p.map((v,c)=>c<=r.lv?v:r.its.some(it=>it.p[c])?ELL:"")});
-  const all=[];sel.forEach(o=>[o.s,o.e,o.as,o.ae].forEach(v=>v!=null&&all.push(v)));
+  const all=[];sel.forEach(o=>[o.s,o.e,o.as,o.ae,shifted(o)?o.cd:null].forEach(v=>v!=null&&all.push(v)));
   // 시간축 경계: 맨 앞/뒤 마일스톤(이름·날짜 라벨 포함)이 잘리지 않도록 라벨이 차지하는 폭만큼 날짜 범위를 넓힌 뒤 월 단위로 맞춘다
-  sel.forEach(o=>{if(!o.ms||o.d==null)return;const hw=Math.max(textW(o.text,o.fz,600)/2,textW(fmd(o.d),11,400)/2,msSize(o).s/2)+6,dd=Math.ceil(hw/ppd);all.push(o.d-dd,o.d+dd)});
+  sel.forEach(o=>{if(!o.ms||o.d==null)return;const hw=Math.max(textW(o.text,o.fz,600)/2,textW(msDt(o),11,400)/2,msSize(o).s/2)+6,dd=Math.ceil(hw/ppd);all.push(dvd(o)-dd,dvd(o)+dd,o.d)});
   $("info").textContent="";
-  if(!all.length){root.innerHTML='<p class="mut" style="padding:12px">날짜가 있는 행이 없습니다. Start Date / End Date 열을 확인하세요.</p>';return}
+  if(!all.length){root.innerHTML='<p class="mut" style="padding:12px">날짜가 있는 행이 없습니다. Start Date / Finish Date 열을 확인하세요.</p>';return}
   const today=todayDay(),n=out.length;
   const a=new Date(Math.min(...all)*D),b=new Date(Math.max(...all)*D);
   const mn=Math.floor(Date.UTC(a.getUTCFullYear(),a.getUTCMonth(),1)/D);
@@ -932,15 +945,15 @@ function render(){
     if(row.sum){let a0=null,b0=null;
       row.its.forEach(o=>[o.ms?o.d:o.s,o.ms?o.d:o.e].forEach(v=>{if(v!=null){a0=a0==null?v:Math.min(a0,v);b0=b0==null?v:Math.max(b0,v)}}));
       if(a0!=null){tl+=`<div class="sm" style="left:${XC(a0)}px;width:${Math.max(2,(b0-a0)*ppd)}px"></div><span class="dr" style="left:${XC(b0)+6}px">${row.cnt}개 행 · ${spanDr(a0,b0)}</span>`}
-      row.its.forEach(o=>{if(o.ms)tm+=msEl(o,XC(o.d),"sm2","")});
+      row.its.forEach(o=>{if(o.ms)tm+=msEl(o,XC(dvd(o)),"sm2","")});
       rows+=`<div class="row${rowCls(i)} sumr" style="height:${rh}px">${trk[i].pad?`<div class="tk" style="top:${trk[i].pad}px">${tl}${tm}</div>`:tl+tm}</div>`;return}
     const T=Array.from({length:trk[i].n},()=>({tl:"",tb:"",tm:""}));
     row.its.forEach(o=>{const k=trk[i].tk.get(o)??trk[i].c,t=T[k];flat.push({o,i,tk:k});const tip=tipOf(o);
       const bh=Math.round((o.line||24)*o.fs),bt=o.line?Math.round(26-bh/2):Math.round((RH-14-bh)/2);
       const hasPl=!o.ms&&o.s!=null&&o.e!=null;
-      if(o.ms){const x=XC(o.d);
+      if(o.ms){const x=XC(dvd(o));
         const se=starE(o),ml=o.text.includes("\n")?`left:${x}px;top:${17-MS_LH*o.text.split("\n").length-se.u}px;text-align:center;font-size:${o.fz}px;`:`left:${x}px;top:${3-se.u}px;font-size:${o.fz}px;`; // 여러 줄: 맨 아랫줄이 도형 바로 위, lane 위쪽 여백(pad)이 그만큼 늘어난다
-        t.tm+=`<span class="mn" style="${ml}"${oidA(o)}>${nl(o.text)}</span>${msEl(o,x,"","")}<span class="dt" style="left:${x}px;top:${34+se.d}px"${oidA(o)}>${fmd(o.d)}</span>`}
+        t.tm+=`<span class="mn" style="${ml}"${oidA(o)}>${nl(o.text)}</span>${shifted(o)?`<span class="msl" style="left:${XC(o.d)}px;width:${x-XC(o.d)}px"></span>${msEl(o,XC(o.d),"ghost","")}`:""}${msEl(o,x,"","")}<span class="dt" style="left:${x}px;top:${34+se.d}px"${oidA(o)}>${msDt(o)}</span>`}
       else if(hasPl&&trk[i].band?.has(o)){ // 마일스톤 줄의 띠: 14px 띠 안에 이름(=), 또는 6px 선 위에 이름(-). 기간 문구는 툴팁
         const st=cls(o.st),pc=st||"c"+(bi++%BARC),h=Math.round((o.bandSh||14)*o.fs),cr=rgbOf(o.color)||(st?null:lineFill(o)),fz=Math.min(o.fz,11);
         const fill=cr||rgbOf(getComputedStyle(root).getPropertyValue(st?"--"+st:"--b"+pc.slice(1)))||[47,111,115]; // 띠 실제 색 (글자 대비 계산용)
@@ -973,7 +986,7 @@ function render(){
   if(tdOn)ov+=`<rect x="${X(today)}" y="0" width="${Math.max(ppd,2)}" height="${TH}" fill="var(--today)" opacity=".14"/><line x1="${tx}" x2="${tx}" y1="0" y2="${TH}" stroke="var(--today)" stroke-width="2"/>`;
   const tdp=tdOn?`<span class="td" style="left:${tx}px">Today ${fmd(today)}</span>`:"";
   const pos={};let nDep=0,dv="";flat.forEach(f=>{pos[f.o.id||("#"+f.o.i)]=f});
-  const ends=p=>p.o.ms?XC(p.o.d):XC(p.o.e),begs=p=>p.o.ms?XC(p.o.d):XC(p.o.s);
+  const ends=p=>p.o.ms?XC(dvd(p.o)):XC(p.o.e),begs=p=>p.o.ms?XC(dvd(p.o)):XC(p.o.s);
   flat.forEach(({o,i,tk})=>{if(o.s==null&&o.e==null)return;
     [[o.sd,begs],[o.ed,ends]].forEach(([v,fx],ki)=>{
       (v||"").split(/[,\s;]+/).filter(Boolean).forEach(id=>{const p=pos[id];if(!p||(p.o.s==null&&p.o.e==null))return;
@@ -993,7 +1006,7 @@ $("chart").addEventListener("scroll",stickVl,{passive:true});
 
 // Sourced DB 표 보기(읽기용): 머리글 고정, 줄 번호, 줄무늬, 날짜는 고정폭, 긴 칸은 … 로 줄이고 마우스를 올리면 전체
 function renderTbl(){const el=$("tbl");if(!el||!ROWS.length)return;
-  const H=ROWS[0],kk=H.map(k),isL=i=>/^l[1-5]$/.test(kk[i]),isD=i=>["startdate","enddate","착수일","완료일"].includes(kk[i]);
+  const H=ROWS[0],kk=H.map(k),isL=i=>/^l[1-5]$/.test(kk[i]),isD=i=>["startdate","enddate","completeddate","착수일","완료일"].includes(kk[i]);
   let h='<table><thead><tr><th class="n">#</th>'+H.map(c=>`<th title="${esc(c)}">${esc(c)}</th>`).join("")+"</tr></thead><tbody>";
   for(let r=1;r<ROWS.length;r++){const row=ROWS[r];h+=`<tr><td class="n">${r}</td>`+H.map((c,i)=>{const v=(row[i]||"").replace(/\r/g,"");
     return `<td class="${isL(i)?"l":isD(i)?"d":""}${v?"":" e"}" title="${esc(v)}">${v?esc(v).replace(/\n/g," ⏎ "):"·"}</td>`}).join("")+"</tr>"}
@@ -1190,6 +1203,7 @@ function cardHtml(o,color){
   const one=x=>`${nlb(x.text.replace(/\n/g," "))} <span style="color:var(--mut)">(${x.ms?fmd(x.d):x.e!=null?fmd(x.e)+" 종료":""})</span>`;
   const path=o.p.slice(0,NL).filter(Boolean).map(x=>x.replace(/\n/g," ")).join(" › ");
   if(o.ms)dd.push(["날짜",`${isoD(o.d)} (${WD[new Date(o.d*D).getUTCDay()]})`]);
+  if(o.ms&&o.stt)dd.push(["상태",(o.cd!=null?isoD(o.cd)+" · ":"")+stText(o)]);
   else if(o.s!=null&&o.e!=null)dd.push(["기간",`${isoD(o.s)} ~ ${isoD(o.e)}<br><b>${dur(o.s,o.e)}</b> · ${o.e-o.s+1}일`]);
   if(o.as!=null)dd.push(["실적",`${isoD(o.as)} ~ ${o.ae!=null?isoD(o.ae):"진행 중"}`+(o.ae==null?"":` · ${o.ae-o.as+1}일`)]);
   if(o.st)dd.push(["상태",nlb(o.st)]);
@@ -1221,7 +1235,7 @@ function toDrawio(){if(!view)return"";
   // 색은 지금 보고 있는 화면(밝게/어둡게/자동)의 CSS 토큰에서 읽는다. 그래서 내보낸 결과가 화면과 같은 테마가 된다
   const tok=(n,d)=>rgbOf(getComputedStyle(document.documentElement).getPropertyValue(n))||d,bgc=bgRGB(),hx=n=>hexOf(tok(n,[128,128,128]));
   const K={bg:hexOf(bgc),grp:L1MIX.map(t=>hexOf(mixRGB(tok("--grp",bgc),bgc,t))),line:hx("--line"),mline:hexOf(mixRGB(tok("--mut",bgc),bgc,.45)),yr:hx("--yr"),bd:hx("--bd"),fg:hx("--fg"),mut:hx("--mut"),
-    hl:hx("--hl"),today:hx("--today"),todayFg:hx("--today-fg"),dep:hx("--dep"),b:Array.from({length:BARC},(_,i)=>hx("--b"+i)),done:hx("--done"),late:hx("--late"),ms:hx("--ms"),act:hx("--act"),sm:hexOf(mixRGB(tok("--mut",[128,128,128]),bgc,.45))}; // sm: 화면의 요약 막대 색
+    hl:hx("--hl"),st:{ok:hx("--s-ok"),o:hx("--s-o"),r:hx("--s-r")},today:hx("--today"),todayFg:hx("--today-fg"),dep:hx("--dep"),b:Array.from({length:BARC},(_,i)=>hx("--b"+i)),done:hx("--done"),late:hx("--late"),ms:hx("--ms"),act:hx("--act"),sm:hexOf(mixRGB(tok("--mut",[128,128,128]),bgc,.45))}; // sm: 화면의 요약 막대 색
   const r2=v=>Math.round(v*100)/100;let id=2;const cells=[];let sink=cells; // 도형은 sink 에 쌓는다 (층별로 모았다가 화면과 같은 순서로 cells 에 옮김)
   // 도형은 객체로 쌓는다(문자열로 변환될 때 부모/상대 좌표가 정해짐). grp() 로 묶으면 부모가 그룹 셀이 되고 좌표는 그룹 왼쪽 위 기준 상대 좌표가 된다
   let curG=null;
@@ -1278,18 +1292,19 @@ function toDrawio(){if(!view)return"";
       if(a0!=null){grp(`${row.cnt}개 행 요약`,()=>{rect(LW+XC(a0),top+10,Math.max(2,(b0-a0)*ppd),8,"",`rounded=1;html=0;fillColor=${K.sm};strokeColor=${K.bd};`);
         text(LW+XC(b0)+4,top+4,200,20,`${row.cnt}개 행 · ${dur(a0,b0)}(${fmd(a0)}~${fmd(b0)})`,`fontSize=10;fontColor=${K.mut};align=left;`)})}
       sink=T[0].tm;
-      row.its.forEach(o=>{if(o.ms)rect(LW+XC(o.d)-4,top+10,8,8,"",`${shapeSt(o.kind)}html=0;fillColor=${K.ms};strokeColor=${K.bd};`)});
+      row.its.forEach(o=>{if(o.ms)rect(LW+XC(dvd(o))-4,top+10,8,8,"",`${shapeSt(o.kind)}html=0;fillColor=${o.stt?K.st[o.stt]:K.ms};strokeColor=${K.bd};`)});
       done();return}
     let bi=0;
     row.its.forEach(o=>{top=top0+trk[i].pad+(trk[i].tk.get(o)??trk[i].c)*RH; // 트랙 오프셋(+ lane 위쪽 여백)
       const bh=Math.round((o.line||24)*o.fs),bt=o.line?Math.round(26-bh/2):Math.round((RH-14-bh)/2),hasPl=!o.ms&&o.s!=null&&o.e!=null;
-      if(o.ms){const x=LW+XC(o.d),tri=o.kind=="up"||o.kind=="dn",{s,d}=msSize(o),sw=tri?Math.round(s*1.12):o.kind==="st"?1.902*(starQ(s)/2-1):s,sh=o.kind==="st"?1.809*(starQ(s)/2-1):s,st=shapeSt(o.kind),cyo=o.kind==="st"?starQ(s)/2-1:sh/2; // 화면과 같은 크기: 높이/대각선 17px×Figure Size
-        let cid;grp(`${nm1(o.text)} · ${fmd(o.d)}`,()=>{at(o,"tm");
+      if(o.ms){const x=LW+XC(dvd(o)),tri=o.kind=="up"||o.kind=="dn",{s,d}=msSize(o),sw=tri?Math.round(s*1.12):o.kind==="st"?1.902*(starQ(s)/2-1):s,sh=o.kind==="st"?1.809*(starQ(s)/2-1):s,st=shapeSt(o.kind),cyo=o.kind==="st"?starQ(s)/2-1:sh/2; // 화면과 같은 크기: 높이/대각선 17px×Figure Size
+        let cid;grp(`${nm1(o.text)} · ${msDt(o)}`,()=>{at(o,"tm");
         const se=starE(o);
         if(o.text.includes("\n")){const L=o.text.split("\n").length;text(x-100,top+17-MS_LH*L-se.u,200,MS_LH*L,o.text,`fontSize=${o.fz};fontStyle=1;align=center;verticalAlign=bottom;fontColor=${K.fg};`)}
         else text(x-100,top+1-se.u,200,16,o.text,`fontSize=${o.fz};fontStyle=1;align=center;fontColor=${K.fg};`);
-        cid=rect(x-sw/2,top+MS_C-cyo,sw,sh,"",`${st}html=0;fillColor=${K.ms};strokeColor=${K.bd};`);
-        text(x-50,top+33+se.d,100,14,fmd(o.d),`fontSize=9;fontColor=${K.mut};align=center;`)});
+        if(shifted(o))rect(LW+XC(o.d)-sw/2,top+MS_C-cyo,sw,sh,"",`${st}html=0;fillColor=${K.st.r};strokeColor=${K.bd};opacity=30;`); // 원래 기한 자리의 흐린 표시
+        cid=rect(x-sw/2,top+MS_C-cyo,sw,sh,"",`${st}html=0;fillColor=${o.stt?K.st[o.stt]:K.ms};strokeColor=${K.bd};`);
+        text(x-60,top+33+se.d,120,14,msDt(o),`fontSize=9;fontColor=${K.mut};align=center;`)});
         flat.push({o,i,cid,top})}
       else if(hasPl&&trk[i].band?.has(o)){ // 마일스톤 줄의 띠 (화면과 같은 규칙)
         const st=cls(o.st),cr=rgbOf(o.color)||(st?null:lineFill(o)),fill=cr?hexOf(cr):st?K[st]:K.b[bi++%BARC],h=Math.round((o.bandSh||14)*o.fs),fz=Math.min(o.fz,11);
@@ -1313,7 +1328,7 @@ function toDrawio(){if(!view)return"";
     });done()});
   // 의존성 화살표
   flat.forEach(f=>{pos[f.o.id||("#"+f.o.i)]=f});
-  const edgeCells=[],endX=q=>LW+(q.o.ms?XC(q.o.d):XC(q.o.e)),begX=q=>LW+(q.o.ms?XC(q.o.d):XC(q.o.s)); // 화면과 같은 의존성 경로(꺾이는 점)를 waypoint 로 함께 내보낸다
+  const edgeCells=[],endX=q=>LW+(q.o.ms?XC(dvd(q.o)):XC(q.o.e)),begX=q=>LW+(q.o.ms?XC(dvd(q.o)):XC(q.o.s)); // 화면과 같은 의존성 경로(꺾이는 점)를 waypoint 로 함께 내보낸다
   flat.forEach(f=>[[f.o.sd,"entryX=0;entryY=0.5;",begX],[f.o.ed,"entryX=1;entryY=0.5;",endX]].forEach(([v,ent,fx])=>
     (v||"").split(/[,\s;]+/).filter(Boolean).forEach(d=>{const p=pos[d];if(!p||(p.o.s==null&&p.o.e==null))return;
       const dp=depPath(endX(p),p.top+RH/2,fx(f),f.top+RH/2,ppd,msRects(p.o),msRects(f.o)),mid=dp.pts.slice(1,-1).map(q=>`<mxPoint x="${r2(q[0])}" y="${r2(q[1])}"/>`).join("");
@@ -1608,8 +1623,8 @@ $("undo").onclick=undoDo;$("redo").onclick=redoDo;
 function chOf(o,vals){const out=[];for(const[n,v]of Object.entries(vals)){const c=colOf(n);if(c<0)continue;const row=ROWS[o.i+1];while(row.length<ROWS[0].length)row.push("");out.push({r:o.i+1,c,old:row[c]||"",nw:v})}return out}
 // 날짜 칸 변경: 원래 비어 있던 칸은 그대로 둔다(마일스톤은 값이 있는 칸만). 값은 YYYY-MM-DD
 function datesCh(o,s,e){const v={};
-  if(o.ms){const d=isoD(s);if(o.rs)v["Start Date"]=d;if(o.re)v["End Date"]=d}
-  else{v["Start Date"]=isoD(s);v["End Date"]=isoD(e)}return chOf(o,v)}
+  if(o.ms){const d=isoD(s);if(o.rs)v["Start Date"]=d;if(o.re)v["Finish Date"]=d}
+  else{v["Start Date"]=isoD(s);v["Finish Date"]=isoD(e)}return chOf(o,v)}
 // 연결: 파일(선택 창) 또는 URL(CSV 주소, 읽기 전용). 하나로 일원화한 입력칸 #dburl 에 이름·주소를 보여준다
 let SRCURL="",LASTURL="";
 async function readUrl(u){const res=await fetch(u,{cache:"no-store"});if(!res.ok)throw new Error("HTTP "+res.status);
@@ -1897,8 +1912,8 @@ async function xlsxToText(buf){const list=await zipList(buf),dec=new TextDecoder
     for(let r=rowN(a);r<=rowN(b);r++)for(let c=colN(a);c<=colN(b);c++)if(!G.has(r+","+c))G.set(r+","+c,v)});
   if(!G.size)throw new Error("시트가 비어 있습니다");let nr=0,nc=0;G.forEach((_,k)=>{const[r,c]=k.split(",");nr=Math.max(nr,+r+1);nc=Math.max(nc,+c+1)});
   let rows=[];for(let r=0;r<nr;r++){const a=[];for(let c=0;c<nc;c++)a.push(G.get(r+","+c)||"");rows.push(a)}
-  const kn=new Set(["id","l1","l2","l3","l4","l5","name","startdate","enddate","shape","description","status","착수일","완료일","fontsize","figurescale","figuresize","color","l1color","predecessors","dependencies","seq","순서"]);
-  const nm=v=>(v||"").toLowerCase().replace(/[\s_]/g,"");let h=0;for(let i=0;i<Math.min(30,rows.length);i++)if(rows[i].filter(v=>kn.has(nm(v))).length>=2){h=i;break}
+  const kn=new Set(["id","l1","l2","l3","l4","l5","name","startdate","enddate","completeddate","shape","description","status","착수일","완료일","fontsize","figurescale","figuresize","color","l1color","predecessors","dependencies","seq","순서"]);
+  const nm=v=>{const t=(v||"").toLowerCase().replace(/[\s_]/g,"");return t==="finishdate"?"enddate":t};let h=0;for(let i=0;i<Math.min(30,rows.length);i++)if(rows[i].filter(v=>kn.has(nm(v))).length>=2){h=i;break}
   const body=rows.slice(h),keep=body[0].map((_,j)=>j).filter(j=>(body[0][j]||"").trim()||body.slice(1).some(r=>(r[j]||"").trim()));
   const outA=body.map((r,bi)=>({r:keep.map(j=>r[j]),bi})).filter(({r},i)=>i===0||r.some(v=>(v||"").trim())),out=outA.map(x=>x.r),rowMap=outA.map(x=>h+x.bi); // rowMap[i]: 화면 표의 i 번째 행이 원래 시트의 몇 번째(0부터) 행인지
   // 수식 칸의 원본 XML (수식을 그대로 두고 저장하기 위함). 공유 수식(t="shared"): 맨 처음 칸(ref 있음)이 원본, 나머지는 si 로 가리킨다
@@ -2446,8 +2461,8 @@ $("chart").addEventListener("dblclick",e=>{if(!EDIT)return;const el=e.target.clo
 function openEd(o,e){closeEd();const p=document.createElement("div");p.id="edp";
   const dv=(v)=>v!=null?isoD(v):"";
   p.innerHTML=`<h4><span>${esc(o.p.slice(0,NL).filter(Boolean).join(" › ")||"항목")}</span><button type="button" aria-label="닫기"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m3 3 10 10M13 3 3 13"/></svg></button></h4>
-  <label>이름<input type="text" id="edn" value="${esc(o.name)}"></label>
-  ${o.ms?`<label>날짜<input type="text" id="eds" class="dti" placeholder="YYYY-MM-DD" autocomplete="off" value="${dv(o.d)}"></label>`:`<label>시작<input type="text" id="eds" class="dti" placeholder="YYYY-MM-DD" autocomplete="off" value="${dv(o.s)}"></label><label>종료<input type="text" id="ede" class="dti" placeholder="YYYY-MM-DD" autocomplete="off" value="${dv(o.e)}"></label>`}
+  <label>Name<input type="text" id="edn" value="${esc(o.name)}"></label>
+  ${o.ms?`<label>${o.re?"Finish Date":"Start Date"}<input type="text" id="eds" class="dti" placeholder="YYYY-MM-DD" autocomplete="off" value="${dv(o.d)}"></label>${colOf("Completed Date")>=0?`<label>Completed Date<input type="text" id="edc" class="dti" placeholder="YYYY-MM-DD" autocomplete="off" value="${dv(o.cd)}"></label>`:""}`:`<label>Start Date<input type="text" id="eds" class="dti" placeholder="YYYY-MM-DD" autocomplete="off" value="${dv(o.s)}"></label><label>Finish Date<input type="text" id="ede" class="dti" placeholder="YYYY-MM-DD" autocomplete="off" value="${dv(o.e)}"></label>`}
   <div class="dl"><button type="button" id="edd">삭제</button></div>${`<div class="shp">${(o.ms?ESH_MS:ESH_BAR).map(([v,g,t])=>`<button type="button" data-v="${esc(v)}" title="${t}" aria-label="${t}" aria-pressed="${shKey(o)===v}">${shIcon(v)}</button>`).join("")}</div>`}`;
   document.body.appendChild(p);
   const w=p.offsetWidth,h=p.offsetHeight;p.style.left=Math.max(8,Math.min(innerWidth-w-8,e.clientX+12))+"px";p.style.top=Math.max(8,Math.min(innerHeight-h-8,e.clientY+12))+"px";
@@ -2456,6 +2471,7 @@ function openEd(o,e){closeEd();const p=document.createElement("div");p.id="edp";
     const s=$("eds").value,en=$("ede")?$("ede").value:"";let ch=[];
     if(q.ms){if(s&&s!==isoD(q.d)){const d=pd(s);if(d!=null)ch=ch.concat(datesCh({...q,d},d,d))}}
     else{const a=s?pd(s):q.s,b=en?pd(en):q.e;if(a!=null&&b!=null&&(a!==q.s||b!==q.e))ch=ch.concat(datesCh(q,Math.min(a,b),Math.max(a,b)))}
+    if(q.ms&&$("edc")){const cv=$("edc").value.trim(),cd=cv?pd(cv):null;if(!cv&&q.rcd)v["Completed Date"]="";else if(cv&&cd!=null&&cd!==q.cd)v["Completed Date"]=isoD(cd)} // 완료일: 비우면 지운다
     ch=chOf(q,v).concat(ch);if(ch.length)commit(ch)};
   p.querySelector("h4 button").onclick=()=>{done();closeEd()};
   p.querySelectorAll("input").forEach(i=>{i.addEventListener("change",done);i.addEventListener("keydown",k=>{if(k.key==="Enter"){done();closeEd();k.stopPropagation()}else if(k.key==="Escape"){if($("cal"))closeCal();else closeEd();k.stopPropagation()}})});

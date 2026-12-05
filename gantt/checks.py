@@ -26,7 +26,7 @@ def check_columns(table):
 def warn_bad_dates(table):
     """존재하지 않는 날짜(예: 2026-11-31)를 알려준다. 차트는 월말로 보정해 그린다."""
     for i, row in enumerate(table.rows, start=2):
-        for name in ("Start Date", "End Date", "착수일", "완료일"):
+        for name in ("Start Date", "Finish Date", "Completed Date", "착수일", "완료일"):
             v = table.get(row, name)
             m = DATE_RE.search(v)
             if not m:
@@ -49,7 +49,7 @@ def summarize(table):
     """행 수, 사용 깊이, lane(같은 L1~L5 경로) 수, 마일스톤(날짜 하나뿐이거나 시작=종료) 수."""
     lanes, ms, depth, vl = set(), 0, 0, 0
     for r in table.rows:
-        s, e = table.get(r, "Start Date"), table.get(r, "End Date")
+        s, e = table.get(r, "Start Date"), table.get(r, "Finish Date")
         path = tuple(table.get(r, n) for n in LEVELS)
         depth = max(depth, max((j + 1 for j, v in enumerate(path) if v), default=0))
         if any(c in table.get(r, "Shape") for c in "|｜│┃"):  # 세로선은 행을 차지하지 않는다

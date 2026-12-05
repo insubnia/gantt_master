@@ -9,7 +9,7 @@ spec 형식
 동작
   - 인증 없이 export?format=csv 를 읽는다 (토큰·라이브러리 불필요). 값은 시트에 보이는 그대로(표시 형식) 내려온다.
   - 시트가 비공개면 Google 이 로그인 페이지/401 을 돌려주므로 공유 설정을 안내하는 오류를 낸다.
-  - 열 이름·의미는 CSV/Notion 소스와 같다 (L1~L5, Name, Start Date, End Date, Shape, ...). 첫 줄이 열 이름이다.
+  - 열 이름·의미는 CSV/Notion 소스와 같다 (L1~L5, Name, Start Date, Finish Date(예전 이름 End Date 도 인식), Shape, ...). 첫 줄이 열 이름이다.
 참고
   - 결과 HTML 의 DB URL 칸은 CSV 내보내기가 CORS 로 막혀 있어 다른 경로(시각화 API gviz 를 <script> 로 불러오기)로 읽는다. 이 소스는 빌드할 때 쓴다.
   - 읽기 전용이다. 시트 수정(양방향)은 Sheets API 인증이 필요해 지원하지 않는다.
