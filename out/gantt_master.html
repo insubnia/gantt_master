@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Gantt Master Pro</title>
-<meta name="template-version" content="0.40.0">
+<meta name="template-version" content="0.41.0">
 <meta name="google-client-id" content="">
 <meta name="theme-default" content="system">
 <style>
 *{box-sizing:border-box}
 :root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
---bg:#fbfbfa;--fg:#1d2430;--mut:#6a7383;--line:#e3e6ea;--grp:#e4e9ee;--plan:#2f6f73;--late:#c2412d;--today:#e0245e;--today-fg:#ffffff;--dep-glow:#1fc24b;--dep:#0057ff;--done:#5b8a3c;--prog:#2f6f73;--none:#8a97a6;--ms:#e5a305;--star:#d98e04;--s-ok:#6fb82a;--s-o:#ff6a1f;--s-r:#e5303a;--act:#1d2430;--yr:#4a5565;--bd:#2a3340;--hl:#a21caf;--mline:color-mix(in srgb,var(--mut) 45%,var(--bg));--sat:#2563eb;--sun:#dc2626;--b0:#05785b;--b1:#9f5102;--b2:#0470a5;--b3:#ab413e;--b4:#7354ae;--b5:#267d30;--b6:#3c65b9;--b7:#607200;--b8:#9a4485;--b9:#8c6802;color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--mbp:6%;--bg:#1b1f27;--fg:#d6dbe3;--mut:#8f99a8;--line:#2d343f;--grp:#262c37;--plan:#6aa8aa;--late:#d98473;--today:#ff6b9a;--today-fg:#2b0a16;--dep-glow:#86d08c;--dep:#3d9bff;--done:#86ad6a;--prog:#6aa8aa;--none:#7f8b9a;--ms:#e6ba4b;--star:#dcae4e;--s-ok:#9ad04a;--s-o:#ff7d45;--s-r:#ff5c70;--act:#c6ccd6;--yr:#8f9bab;--bd:#a7b0be;--hl:#c7a9ea;--sat:#7aa6dc;--sun:#df8585;--b0:#5db0a0;--b1:#c8906b;--b2:#72acd5;--b3:#d5908a;--b4:#ad99d2;--b5:#7dad7e;--b6:#8ea3db;--b7:#9fa465;--b8:#cc8fb1;--b9:#b49c5f;color-scheme:dark}}
-:root[data-theme="dark"]{--mbp:6%;--bg:#1b1f27;--fg:#d6dbe3;--mut:#8f99a8;--line:#2d343f;--grp:#262c37;--plan:#6aa8aa;--late:#d98473;--today:#ff6b9a;--today-fg:#2b0a16;--dep-glow:#86d08c;--dep:#3d9bff;--done:#86ad6a;--prog:#6aa8aa;--none:#7f8b9a;--ms:#e6ba4b;--star:#dcae4e;--s-ok:#9ad04a;--s-o:#ff7d45;--s-r:#ff5c70;--act:#c6ccd6;--yr:#8f9bab;--bd:#a7b0be;--hl:#c7a9ea;--sat:#7aa6dc;--sun:#df8585;--b0:#5db0a0;--b1:#c8906b;--b2:#72acd5;--b3:#d5908a;--b4:#ad99d2;--b5:#7dad7e;--b6:#8ea3db;--b7:#9fa465;--b8:#cc8fb1;--b9:#b49c5f;color-scheme:dark}
+--bg:#fbfbfa;--fg:#1d2430;--mut:#6a7383;--line:#e3e6ea;--grp:#e4e9ee;--plan:#2f6f73;--late:#c2412d;--fc:#7c3aed;--today:#e0245e;--today-fg:#ffffff;--dep-glow:#1fc24b;--dep:#0057ff;--done:#5b8a3c;--prog:#2f6f73;--none:#8a97a6;--ms:#e5a305;--star:#d98e04;--s-ok:#6fb82a;--s-o:#ff6a1f;--s-r:#e5303a;--act:#1d2430;--yr:#4a5565;--bd:#2a3340;--hl:#a21caf;--mline:color-mix(in srgb,var(--mut) 45%,var(--bg));--sat:#2563eb;--sun:#dc2626;--b0:#05785b;--b1:#9f5102;--b2:#0470a5;--b3:#ab413e;--b4:#7354ae;--b5:#267d30;--b6:#3c65b9;--b7:#607200;--b8:#9a4485;--b9:#8c6802;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--mbp:6%;--bg:#1b1f27;--fg:#d6dbe3;--mut:#8f99a8;--line:#2d343f;--grp:#262c37;--plan:#6aa8aa;--late:#d98473;--fc:#a78bfa;--today:#ff6b9a;--today-fg:#2b0a16;--dep-glow:#86d08c;--dep:#3d9bff;--done:#86ad6a;--prog:#6aa8aa;--none:#7f8b9a;--ms:#e6ba4b;--star:#dcae4e;--s-ok:#9ad04a;--s-o:#ff7d45;--s-r:#ff5c70;--act:#c6ccd6;--yr:#8f9bab;--bd:#a7b0be;--hl:#c7a9ea;--sat:#7aa6dc;--sun:#df8585;--b0:#5db0a0;--b1:#c8906b;--b2:#72acd5;--b3:#d5908a;--b4:#ad99d2;--b5:#7dad7e;--b6:#8ea3db;--b7:#9fa465;--b8:#cc8fb1;--b9:#b49c5f;color-scheme:dark}}
+:root[data-theme="dark"]{--mbp:6%;--bg:#1b1f27;--fg:#d6dbe3;--mut:#8f99a8;--line:#2d343f;--grp:#262c37;--plan:#6aa8aa;--late:#d98473;--fc:#a78bfa;--today:#ff6b9a;--today-fg:#2b0a16;--dep-glow:#86d08c;--dep:#3d9bff;--done:#86ad6a;--prog:#6aa8aa;--none:#7f8b9a;--ms:#e6ba4b;--star:#dcae4e;--s-ok:#9ad04a;--s-o:#ff7d45;--s-r:#ff5c70;--act:#c6ccd6;--yr:#8f9bab;--bd:#a7b0be;--hl:#c7a9ea;--sat:#7aa6dc;--sun:#df8585;--b0:#5db0a0;--b1:#c8906b;--b2:#72acd5;--b3:#d5908a;--b4:#ad99d2;--b5:#7dad7e;--b6:#8ea3db;--b7:#9fa465;--b8:#cc8fb1;--b9:#b49c5f;color-scheme:dark}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;padding:16px 16px 0;height:100vh;height:100dvh;box-sizing:border-box;display:flex;flex-direction:column;background:var(--bg);color:var(--fg);font:14px/1.45 "Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
 h1{font-size:20px;margin:0 0 4px}
@@ -104,6 +104,11 @@ body>*{flex:none}
 .we i{position:absolute;top:0;bottom:0}
 .we i.mb{background:color-mix(in srgb,var(--fg) var(--mbp,3.5%),transparent)}
 .mo.od{background:color-mix(in srgb,var(--fg) var(--mbp,3.5%),transparent)}
+.we i.fc{background:color-mix(in srgb,var(--fc) 11%,transparent);border-left:1px solid color-mix(in srgb,var(--fc) 45%,transparent);border-right:1px solid color-mix(in srgb,var(--fc) 45%,transparent);box-sizing:border-box;display:none}
+#chart.hl-fc .we i.fc{display:block}
+.fcb{position:absolute;top:55px;height:9px;overflow:visible;z-index:3;pointer-events:none;display:none}
+#chart.hl-fc .fcb{display:block}
+.fcb path{fill:none;stroke:var(--fc);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .we i.sat{background:color-mix(in srgb,var(--sat) 4%,transparent)}
 .we i.sun{background:color-mix(in srgb,var(--sun) 4%,transparent)}
 /* 오늘 표시: 헤더의 배지(Today M/D) + 세로 실선 + 오늘 하루 칸의 옅은 음영. 의존성(빨강)·세로선(보라)과 겹치지 않는 청록 계열 */
@@ -304,6 +309,8 @@ svg.dep path.halo.on{stroke-width:10px;stroke-opacity:.45}
 #ctxm button:hover:not(:disabled),#ctxm button:focus-visible{background:color-mix(in srgb,var(--plan) 18%,var(--bg))}
 #ctxm button:disabled{opacity:.4;cursor:default}
 #ctxm hr{border:0;border-top:1px solid var(--line);margin:4px 2px}
+#ctxm .ic{flex:none;color:var(--mut)}
+#ctxm button:hover:not(:disabled) .ic,#ctxm button:focus-visible .ic{color:var(--fg)}
 #ctxm .k{margin-left:auto;color:var(--mut);font-size:11px}
 #vband{position:fixed;z-index:21;pointer-events:none;border:1px solid #e8a317;background:rgb(232 163 23/.14)}
 #chart:not(.edit) .c[data-lv]{cursor:pointer;user-select:none}
@@ -480,6 +487,14 @@ function updRisk(){const b=$("rkbtn");if(!b)return;const c=riskCnt(),n=c.r+c.o;
 $("rkbtn").addEventListener("click",()=>{RISK=!RISK;applyRisk()});
 document.addEventListener("keydown",e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.repeat||keyOf(e)!=="r"||EDIT)return;const t=e.target;if(t&&t.closest&&t.closest('input:not([type=checkbox]):not([type=range]),textarea,select,[contenteditable]'))return;if($("rkbtn").disabled)return;if(e.shiftKey){RISK=!RISK;applyRisk()}else{RISKT=true;applyRisk()}}); // r: 누르는 동안만, Shift+R(대문자): 켜고 끄기
 document.addEventListener("keyup",e=>{if(keyOf(e)==="r"&&RISKT){RISKT=false;applyRisk()}});window.addEventListener("blur",()=>{if(RISKT){RISKT=false;applyRisk()}});
+// Focus 기간(오늘 -2주 ~ +1주): 일 줄이 보이는 확대 단계에서만 쓴다. F 는 누르는 동안만, Shift+F 는 켜고 끄기 (Risk 와 같은 방식)
+let FOC=false,FOCT=false;
+const fcOk=()=>!!view&&view.ppd>=DY_PPD-1e-6&&view.today+FC_AFTER>=view.mn&&view.today-FC_BEFORE<view.mx;
+function applyFocus(){$("chart").classList.toggle("hl-fc",(FOC||FOCT)&&fcOk())}
+document.addEventListener("keydown",e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.repeat||keyOf(e)!=="f")return;const t=e.target;if(t&&t.closest&&t.closest('input:not([type=checkbox]):not([type=range]),textarea,select,[contenteditable]'))return;
+  if(!fcOk()){$("info").textContent="Focus 기간은 일(날짜)이 보이도록 확대했을 때만 쓸 수 있습니다 (확대 단계 10 이상)";e.preventDefault();return}
+  if(e.shiftKey)FOC=!FOC;else FOCT=true;applyFocus();e.preventDefault()});
+document.addEventListener("keyup",e=>{if(keyOf(e)==="f"&&FOCT){FOCT=false;applyFocus()}});window.addEventListener("blur",()=>{if(FOCT){FOCT=false;applyFocus()}});
 // 차트 단축키 목록. 새 단축키는 여기에 추가하면 ? 도움말에 자동으로 표시된다. [키 표시, 설명]
 const KEYS=[
   ["편집: 기간 끌기","초일/15일/말일에 자석처럼 붙음 · Alt/Option 을 누르고 끌면 일 단위"],
@@ -490,6 +505,7 @@ const KEYS=[
   ["T","오늘 날짜로 이동"],
   ["W","주간 단위 Zoom (오늘 중심)"],
   ["D","의존성 화살표 켜기/끄기"],
+  ["F / Shift+F","일(날짜)이 보이는 확대 단계에서 Focus 기간(오늘 -2주 ~ +1주)을 헤더 괄호와 음영으로 표시: F 는 누르고 있는 동안만, Shift+F 는 켜고 끄기"],
   ["R / Shift+R","(View) 기한 임박·지연 마일스톤 강조: R 은 누르고 있는 동안만, Shift+R 은 켜고 끄기 (Risk 버튼과 같음)"],
   ["Ctrl/⌘ + S","편집 내용을 파일에 저장 (DB 연결 후)"],
   ["V / E","View / Edit 모드 전환 (DB 연결 후)"],
@@ -770,7 +786,7 @@ function vlineSpans(out,vls){return vls.map(o=>{let k=-1;o.p.forEach((v,j)=>{if(
 const PPD_MIN=1,PPD_MAX=40,PPD=lvl=>{const z=$("zoom"),lo=+z.min,hi=+z.max;return Math.round(PPD_MIN*Math.pow(PPD_MAX/PPD_MIN,(lvl-lo)/(hi-lo))*100)/100}; // 단계 수(슬라이더 min~max)는 그대로, 하루당 px 를 PPD_MIN~PPD_MAX 사이 등비로 나눈다 (단계마다 약 ×1.4)
 // 하루당 DY_PPD px 이상으로 확대하면 월 아래에 ISO 주(W23) 줄과 그 아래 날짜(일) 줄이 더해진다. 토요일은 파랑, 일요일은 빨강 음영.
 // 월 칸이 충분히 넓으면(가장 짧은 달 기준) 월 번호 뒤에 영문 약자를 붙인다: 1 (Jan), 2 (Feb) …
-const DY_PPD=20,HW=18,MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const FC_BEFORE=14,FC_AFTER=7,DY_PPD=20,HW=18,MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const monLong=ppd=>28*ppd>=Math.max(...MON.map((n,i)=>textW(`${i+1} (${n})`,12,400)))+10;
 const moTxt=(m,long)=>long?`${m+1} (${MON[m]})`:String(m+1);
 const dowOf=d=>(d+3)%7; // 0=월 … 6=일 (1970-01-01 은 목요일)
@@ -995,6 +1011,12 @@ function render(){
   if(dyOn){const fz=Math.round(Math.min(12,(ppd-.4)/1.1)*10)/10,ty=42+HW; // 두 자리 날짜가 한 칸에 들어가는 글자 크기
     for(let d=mn;d<mx;d++){const w=dowOf(d),c=w===5?" sat":w===6?" sun":"";dy+=`<div class="dy${c}${w===0?" mon":""}" style="left:${X(d)}px;width:${ppd}px;top:${ty}px;font-size:${fz}px">${new Date(d*D).getUTCDate()}</div>`;
       if(c)we+=`<i class="${c.trim()}" style="left:${X(d)}px;width:${ppd}px"></i>`}}
+  // Focus 기간: 오늘 -2주 ~ +1주(양 끝 날 포함). 일 줄이 보일 때만 그리고, F 키가 클래스(hl-fc)로 켜고 끈다
+  let fcb="";
+  if(dyOn){const f0=Math.max(today-FC_BEFORE,mn),f1=Math.min(today+FC_AFTER+1,mx);
+    if(f1>f0){const x0=X(f0),w=(f1-f0)*ppd,r=Math.min(5,w/4);
+      we+=`<i class="fc" style="left:${x0}px;width:${w}px"></i>`;
+      fcb=`<svg class="fcb" style="left:${x0}px;width:${w}px" viewBox="0 0 ${w} 9"><path d="M1 8Q1 4 ${1+r} 4H${w-1-r}Q${w-1} 4 ${w-1} 8"/></svg>`}}
   const weDiv=`<div class="we" style="top:${HH}px;width:${W}px;height:${TH}px">${mb}${we}</div>`;
   let rows=TP?`<div style="height:${TP}px"></div>`:"";const flat=[];
   const tipOf=o=>esc([o.id,o.text,o.desc,o.st].filter(Boolean).join(" | "));
@@ -1053,7 +1075,8 @@ function render(){
   const svg=`<svg class="ov" style="top:${HH}px" shape-rendering="crispEdges" width="${W}" height="${TH}"><defs></defs>${ov}</svg>`;
   // 의존성 화살표는 화면의 모든 것(막대·마일스톤·실적 막대·세로선 라벨) 위에 그린다
   const dsvg=nDep?`<svg class="dep" style="top:${HH}px" width="${W}" height="${TH}"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--dep)"/></marker></defs>${dv}</svg>`:"";
-  root.innerHTML=`<div id="inner"><div id="left" style="width:${LW}px"><div class="hd" style="height:${HH}px">${hdr}</div><div class="cs" style="height:${TH}px">${lc}</div>${rzs}</div><div id="right" style="width:${W}px"><div class="hd" style="height:${HH}px">${yr}${mo}${wk}${dy}${tdp}</div>${weDiv}${rows}${svg}${vlab}${dsvg}<div class="cur" id="cur" hidden></div><div class="sel" id="sel" hidden><b></b></div></div></div>`;
+  root.innerHTML=`<div id="inner"><div id="left" style="width:${LW}px"><div class="hd" style="height:${HH}px">${hdr}</div><div class="cs" style="height:${TH}px">${lc}</div>${rzs}</div><div id="right" style="width:${W}px"><div class="hd" style="height:${HH}px">${yr}${mo}${wk}${dy}${fcb}${tdp}</div>${weDiv}${rows}${svg}${vlab}${dsvg}<div class="cur" id="cur" hidden></div><div class="sel" id="sel" hidden><b></b></div></div></div>`;
+  applyFocus();
   updRisk();
   $("depsw").hidden=!nDep; // 의존 관계가 없으면 스위치도 숨김
   drawSel();if(window.__selDraw)window.__selDraw();if(window.__vsDraw)window.__vsDraw();stickVl();
@@ -1150,6 +1173,14 @@ const keyLv=k=>+k.split("›")[0],keyPath=k=>k.split("›").slice(1);
 function descKeys(key){const lv=keyLv(key),P=keyPath(key),out=new Set();
   M.forEach(o=>{if(P.every((v,j)=>o.p[j]===v))for(let l=lv+1;l<MAXL;l++)if(o.p[l]&&o.p[l]!==ELL)out.add(gk(l,o.p))});return out}
 function levelKeys(lvs){const out=new Set();M.forEach(o=>lvs.forEach(l=>{if(o.p[l]&&o.p[l]!==ELL)out.add(gk(l,o.p))}));return out}
+// 메뉴 아이콘: Lucide (ISC 라이선스, https://lucide.dev) 의 24px 스트로크 아이콘 경로
+const CI={
+  "펼치기":"m6 9 6 6 6-6","접기":"m18 15-6-6-6 6",
+  "하위 모두 펼치기":"m7 15 5 5 5-5M7 9l5-5 5 5","하위 모두 접기":"m7 20 5-5 5 5M7 4l5 5 5-5",
+  "같은 레벨 모두 펼치기":"M12 22v-6M12 8V2M4 12H2M10 12H8M16 12h-2M22 12h-2m-7 7-3 3-3-3m6-14-3-3-3 3",
+  "같은 레벨 모두 접기":"M12 22v-6M12 8V2M4 12H2M10 12H8M16 12h-2M22 12h-2m-7 7-3-3-3 3m6-14-3 3-3-3",
+  "전체 펼치기":"M3 5h8M3 12h8M3 19h8m4-11 3-3 3 3m-6 8 3 3 3-3","전체 접기":"M3 5h8M3 12h8M3 19h8m4-14 3 3 3-3m-6 14 3-3 3 3"};
+const ctxIc=n=>`<svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${CI[n]||""}"/></svg>`;
 function closeCtx(){const m=$("ctxm");if(m)m.remove()}
 function openCtx(e,cell){const key=vsKey(cell);if(!key)return;
   let T=[key];
@@ -1167,7 +1198,7 @@ function openCtx(e,cell){const key=vsKey(cell);if(!key)return;
     ["전체 접기",!anyO(allL1),()=>allL1.forEach(x=>collapsed.add(x))]];
   closeCtx();const m=document.createElement("div");m.id="ctxm";m.setAttribute("role","menu");
   const first=keyPath(T[0]).filter(Boolean).join(" › "),head=T.length>1?`선택한 ${T.length}개 칸`:first;
-  m.innerHTML=`<h6>${esc(head)}</h6>`+items.map((it,i)=>it?`<button type="button" role="menuitem" data-i="${i}"${it[1]?" disabled":""}>${esc(it[0])}</button>`:"<hr>").join("");
+  m.innerHTML=`<h6>${esc(head)}</h6>`+items.map((it,i)=>it?`<button type="button" role="menuitem" data-i="${i}"${it[1]?" disabled":""}>${ctxIc(it[0])}<span>${esc(it[0])}</span></button>`:"<hr>").join("");
   document.body.appendChild(m);
   m.style.left=Math.max(8,Math.min(innerWidth-m.offsetWidth-8,e.clientX))+"px";m.style.top=Math.max(8,Math.min(innerHeight-m.offsetHeight-8,e.clientY))+"px";
   m.querySelectorAll("button").forEach(b=>b.onclick=()=>{const it=items[+b.dataset.i];closeCtx();it[2]();render();fst(it[0]+" 완료")});
@@ -1235,7 +1266,7 @@ $("chart").addEventListener("wheel",e=>{if(!e.altKey||!view)return;e.preventDefa
   zoomTo(+$("zoom").value+(e.deltaY<0?1:-1),day,cx)},{passive:false});
 const PAN_X=120,PAN_Y=96; // 방향키 한 번에 움직이는 거리(px): 좌우 120, 상하 2행
 // 단축키 문자 해석: 한글 자판 상태에서도 같은 키로 동작한다 (ㅅ=t, ㅇ=d). 영문이 아닌 글자(한글·키릴 등)나 IME 조합 중('Process')이면 물리 키(e.code)로 영문 글자를 얻는다
-const KEY_KO={"ㅅ":"t","ㅆ":"t","ㅇ":"d","ㄱ":"r","ㄲ":"r","ㅈ":"w","ㅉ":"w"};
+const KEY_KO={"ㅅ":"t","ㅆ":"t","ㅇ":"d","ㄱ":"r","ㄲ":"r","ㅈ":"w","ㅉ":"w","ㄹ":"f"};
 function keyOf(e){let k=(e.key||"").toLowerCase();
   if(KEY_KO[k])return KEY_KO[k];
   if(!/^[a-z?]$/.test(k)&&/^Key[A-Z]$/.test(e.code||""))k=e.code.slice(3).toLowerCase();
