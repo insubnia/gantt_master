@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Gantt Master Pro</title>
-<meta name="template-version" content="0.38.0">
+<meta name="template-version" content="0.39.0">
 <meta name="google-client-id" content="">
 <meta name="theme-default" content="system">
 <style>
 *{box-sizing:border-box}
 :root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
---bg:#fbfbfa;--fg:#1d2430;--mut:#6a7383;--line:#e3e6ea;--grp:#e4e9ee;--plan:#2f6f73;--late:#c2412d;--today:#0e7490;--today-fg:#ffffff;--dep-glow:#1fc24b;--dep:#e0201b;--done:#5b8a3c;--prog:#2f6f73;--none:#8a97a6;--ms:#d98e04;--star:#d98e04;--s-ok:#3f9d62;--s-o:#f2711c;--s-r:#cc3340;--act:#1d2430;--yr:#4a5565;--bd:#2a3340;--hl:#a21caf;--mline:color-mix(in srgb,var(--mut) 45%,var(--bg));--sat:#2563eb;--sun:#dc2626;--b0:#05785b;--b1:#9f5102;--b2:#0470a5;--b3:#ab413e;--b4:#7354ae;--b5:#267d30;--b6:#3c65b9;--b7:#607200;--b8:#9a4485;--b9:#8c6802;color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1f27;--fg:#d6dbe3;--mut:#8f99a8;--line:#2d343f;--grp:#262c37;--plan:#6aa8aa;--late:#d98473;--today:#52b6cb;--today-fg:#0c262d;--dep-glow:#86d08c;--dep:#e5786c;--done:#86ad6a;--prog:#6aa8aa;--none:#7f8b9a;--ms:#dcae4e;--star:#dcae4e;--s-ok:#6cc58a;--s-o:#f4894a;--s-r:#e8636b;--act:#c6ccd6;--yr:#8f9bab;--bd:#a7b0be;--hl:#c7a9ea;--sat:#7aa6dc;--sun:#df8585;--b0:#5db0a0;--b1:#c8906b;--b2:#72acd5;--b3:#d5908a;--b4:#ad99d2;--b5:#7dad7e;--b6:#8ea3db;--b7:#9fa465;--b8:#cc8fb1;--b9:#b49c5f;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#1b1f27;--fg:#d6dbe3;--mut:#8f99a8;--line:#2d343f;--grp:#262c37;--plan:#6aa8aa;--late:#d98473;--today:#52b6cb;--today-fg:#0c262d;--dep-glow:#86d08c;--dep:#e5786c;--done:#86ad6a;--prog:#6aa8aa;--none:#7f8b9a;--ms:#dcae4e;--star:#dcae4e;--s-ok:#6cc58a;--s-o:#f4894a;--s-r:#e8636b;--act:#c6ccd6;--yr:#8f9bab;--bd:#a7b0be;--hl:#c7a9ea;--sat:#7aa6dc;--sun:#df8585;--b0:#5db0a0;--b1:#c8906b;--b2:#72acd5;--b3:#d5908a;--b4:#ad99d2;--b5:#7dad7e;--b6:#8ea3db;--b7:#9fa465;--b8:#cc8fb1;--b9:#b49c5f;color-scheme:dark}
+--bg:#fbfbfa;--fg:#1d2430;--mut:#6a7383;--line:#e3e6ea;--grp:#e4e9ee;--plan:#2f6f73;--late:#c2412d;--today:#0e7490;--today-fg:#ffffff;--dep-glow:#1fc24b;--dep:#0057ff;--done:#5b8a3c;--prog:#2f6f73;--none:#8a97a6;--ms:#e5a305;--star:#d98e04;--s-ok:#6fb82a;--s-o:#ff6a1f;--s-r:#e5303a;--act:#1d2430;--yr:#4a5565;--bd:#2a3340;--hl:#a21caf;--mline:color-mix(in srgb,var(--mut) 45%,var(--bg));--sat:#2563eb;--sun:#dc2626;--b0:#05785b;--b1:#9f5102;--b2:#0470a5;--b3:#ab413e;--b4:#7354ae;--b5:#267d30;--b6:#3c65b9;--b7:#607200;--b8:#9a4485;--b9:#8c6802;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--mbp:6%;--bg:#1b1f27;--fg:#d6dbe3;--mut:#8f99a8;--line:#2d343f;--grp:#262c37;--plan:#6aa8aa;--late:#d98473;--today:#52b6cb;--today-fg:#0c262d;--dep-glow:#86d08c;--dep:#3d9bff;--done:#86ad6a;--prog:#6aa8aa;--none:#7f8b9a;--ms:#e6ba4b;--star:#dcae4e;--s-ok:#9ad04a;--s-o:#ff7d45;--s-r:#ff5c70;--act:#c6ccd6;--yr:#8f9bab;--bd:#a7b0be;--hl:#c7a9ea;--sat:#7aa6dc;--sun:#df8585;--b0:#5db0a0;--b1:#c8906b;--b2:#72acd5;--b3:#d5908a;--b4:#ad99d2;--b5:#7dad7e;--b6:#8ea3db;--b7:#9fa465;--b8:#cc8fb1;--b9:#b49c5f;color-scheme:dark}}
+:root[data-theme="dark"]{--mbp:6%;--bg:#1b1f27;--fg:#d6dbe3;--mut:#8f99a8;--line:#2d343f;--grp:#262c37;--plan:#6aa8aa;--late:#d98473;--today:#52b6cb;--today-fg:#0c262d;--dep-glow:#86d08c;--dep:#3d9bff;--done:#86ad6a;--prog:#6aa8aa;--none:#7f8b9a;--ms:#e6ba4b;--star:#dcae4e;--s-ok:#9ad04a;--s-o:#ff7d45;--s-r:#ff5c70;--act:#c6ccd6;--yr:#8f9bab;--bd:#a7b0be;--hl:#c7a9ea;--sat:#7aa6dc;--sun:#df8585;--b0:#5db0a0;--b1:#c8906b;--b2:#72acd5;--b3:#d5908a;--b4:#ad99d2;--b5:#7dad7e;--b6:#8ea3db;--b7:#9fa465;--b8:#cc8fb1;--b9:#b49c5f;color-scheme:dark}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;padding:16px 16px 0;height:100vh;height:100dvh;box-sizing:border-box;display:flex;flex-direction:column;background:var(--bg);color:var(--fg);font:14px/1.45 "Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
 h1{font-size:20px;margin:0 0 4px}
@@ -102,8 +102,8 @@ body>*{flex:none}
 .dy.sun{color:var(--sun);background:color-mix(in srgb,var(--sun) 18%,transparent)}
 .we{position:absolute;left:0;pointer-events:none}
 .we i{position:absolute;top:0;bottom:0}
-.we i.mb{background:color-mix(in srgb,var(--fg) 6%,transparent)}
-.mo.od{background:color-mix(in srgb,var(--fg) 6%,transparent)}
+.we i.mb{background:color-mix(in srgb,var(--fg) var(--mbp,3.5%),transparent)}
+.mo.od{background:color-mix(in srgb,var(--fg) var(--mbp,3.5%),transparent)}
 .we i.sat{background:color-mix(in srgb,var(--sat) 8%,transparent)}
 .we i.sun{background:color-mix(in srgb,var(--sun) 8%,transparent)}
 /* 오늘 표시: 헤더의 배지(Today M/D) + 세로 실선 + 오늘 하루 칸의 옅은 음영. 의존성(빨강)·세로선(보라)과 겹치지 않는 청록 계열 */
@@ -169,7 +169,7 @@ body>*{flex:none}
 .dr .rg{font-size:10px}
 svg.ov{position:absolute;left:0;top:44px;z-index:0;pointer-events:none} /* top 은 렌더 때 헤더 높이(HH)로 다시 지정한다: 확대하면 헤더가 주·날짜 줄만큼 높아진다 */
 svg.dep{position:absolute;left:0;top:44px; /* 렌더 때 헤더 높이로 지정 */z-index:2;pointer-events:none;overflow:visible} /* 맨 위(세로선 라벨과 같은 층이지만 DOM 순서가 뒤), 헤더(z4)·왼쪽 패널(z6) 아래 */
-svg.dep path{pointer-events:none;opacity:.8;transition:opacity .12s,stroke-width .12s} /* 기본은 가늘고 약간 투명해 아래 글자·막대를 덜 가린다 */
+svg.dep path{pointer-events:none;opacity:1;transition:opacity .12s,stroke-width .12s} /* 기본은 가늘고 약간 투명해 아래 글자·막대를 덜 가린다 */
 svg.dep path.hit{pointer-events:stroke;opacity:1}     /* 선 둘레의 눈에 안 보이는 넓은 반응 영역(마우스가 선 근처만 가도 반응, 툴팁 포함) */
 svg.dep path.on{opacity:1;stroke-width:3px}
 svg.dep path.dsel{stroke:#e8a317;opacity:1;stroke-width:4px} /* 편집 모드에서 클릭해 고른 의존성 선: Delete 로 지운다 */
@@ -276,6 +276,13 @@ svg.dep path.halo.on{stroke-width:10px;stroke-opacity:.45}
 #dlink[hidden]{display:none}
 #dlink{position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:21;pointer-events:none}
 .lktgt{outline:3px solid var(--dep);outline-offset:2px}
+/* 삼각형·별(svg) 도형: outline 은 svg 상자를 따라 네모가 되므로, 도형에서 2px 떨어진 외곽선 링(.oring)을 svg 안에 그려 다른 도형의 outline 과 같은 모양(떨어진 선)으로 보이게 한다 */
+.ms.tri.lktgt,.ms.tri.osel,#chart.edit .ms.tri[data-i]:hover{outline:none;border-radius:0}
+.ms.lktgt,.ms.osel,#chart.edit .ms[data-i]:hover{z-index:4} /* 연결 대상·선택·마우스 올림 윤곽선은 위쪽 이름(.mn)과 아래 날짜(.dt, z3)보다 위에 보이게 */
+.ms.tri polygon.oring{display:none;fill:none;stroke:#e8a317;stroke-width:8;stroke-linejoin:round;pointer-events:none}
+.ms.tri.osel polygon.oring,#chart.edit .ms.tri[data-i]:hover polygon.oring,.ms.tri.lktgt polygon.oring{display:block}
+.ms.tri.lktgt polygon.oring{stroke:var(--dep);stroke-width:10}
+.ms.tri.lktgt .oring{stroke:var(--dep);stroke-width:10}
 .xsel,.xcp{position:absolute;pointer-events:none;box-sizing:border-box;z-index:7;border:2px solid #1d7a46}
 .xcp{border-style:dashed}
 .c input.ren{position:absolute;inset:0;width:100%;height:100%;box-sizing:border-box;border:2px solid #1d7a46;background:var(--bg);color:var(--fg);font:inherit;padding:0 6px;z-index:8;border-radius:0}
@@ -291,6 +298,13 @@ svg.dep path.halo.on{stroke-width:10px;stroke-opacity:.45}
 .c.vs{box-shadow:inset 0 0 0 999px rgb(232 163 23/.16)}
 .vsl{position:absolute;left:0;top:0;pointer-events:none;z-index:3;overflow:visible}
 .vrow{position:absolute;pointer-events:none;left:0;background:rgb(232 163 23/.08);z-index:0}
+#ctxm{position:fixed;z-index:30;min-width:210px;padding:5px;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:9px;box-shadow:0 8px 28px rgb(0 0 0/.3);font-size:13px}
+#ctxm h6{margin:2px 8px 4px;font-size:11px;font-weight:600;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:280px}
+#ctxm button{all:unset;box-sizing:border-box;display:flex;width:100%;align-items:center;gap:8px;padding:6px 9px;border-radius:6px;cursor:pointer;white-space:nowrap}
+#ctxm button:hover:not(:disabled),#ctxm button:focus-visible{background:color-mix(in srgb,var(--plan) 18%,var(--bg))}
+#ctxm button:disabled{opacity:.4;cursor:default}
+#ctxm hr{border:0;border-top:1px solid var(--line);margin:4px 2px}
+#ctxm .k{margin-left:auto;color:var(--mut);font-size:11px}
 #vband{position:fixed;z-index:21;pointer-events:none;border:1px solid #e8a317;background:rgb(232 163 23/.14)}
 #chart:not(.edit) .c[data-lv]{cursor:pointer;user-select:none}
 #rband{position:fixed;z-index:21;pointer-events:none;border:1px solid #1d7a46;background:rgb(29 122 70/.14)}
@@ -474,6 +488,7 @@ const KEYS=[
   ["+ / -","시간축 확대 / 축소 (화면 가운데 기준)"],
   ["왼쪽 칸 선택 + / -","(View) 왼쪽 패널 칸을 클릭·Shift/Ctrl 클릭·끌어서 고른 뒤 + 펼치기 / - 접기 (Esc 해제)"],
   ["T","오늘 날짜로 이동"],
+  ["W","주간 단위 Zoom (오늘 중심)"],
   ["D","의존성 화살표 켜기/끄기"],
   ["R / Shift+R","(View) 기한 임박·지연 마일스톤 강조: R 은 누르고 있는 동안만, Shift+R 은 켜고 끄기 (Risk 버튼과 같음)"],
   ["Ctrl/⌘ + S","편집 내용을 파일에 저장 (DB 연결 후)"],
@@ -657,14 +672,16 @@ const isShape=sh=>Object.values(SH).some(r=>r.test(sh));
 // 마일스톤 도형 크기: 원·네모·삼각형은 세로(높이) 기본 17px, 마름모는 대각선 17px(회전 전 한 변 12px).
 // Figure Scale 열(예전 이름 Figure Size)에 값이 있을 때만 배율(o.fs, 0.5~2)이 적용되고, 없으면 fs=1 이라 기본 크기 그대로다. 대상마다 기본 크기가 달라 배율로 쓴다.
 const MS_BASE=17,MS_C=26; // MS_C: 행 안에서 도형 중심선(y)
-const msSize=o=>{const s=Math.round(MS_BASE*o.fs);return {s,d:Math.round(s/Math.SQRT2)}}; // s: 높이/대각선, d: 마름모 한 변
+const msSize=o=>{const s=Math.round(MS_BASE*o.fs);return {s,d:Math.round(s/Math.SQRT2),sq:Math.round(s*16/17)}}; // s: 높이/대각선, d: 마름모 한 변
 // cx는 도형 중심 x. 접힌 요약(sm2)은 8px 고정
 const oidA=o=>(o.id?` data-oid="${esc(o.id)}"`:"")+` data-i="${o.i}"`; // 의존성 선 강조(마우스 올림)에서 항목을 찾기 위한 표시
 const starPts=(q,R=q/2-1)=>{const r=R*.42,cy=q/2;return Array.from({length:10},(_,i)=>{const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r:R;return(q/2+rr*Math.cos(a)).toFixed(1)+","+(cy+rr*Math.sin(a)).toFixed(1)}).join(" ")}; // 5각 별 꼭짓점 (한 변 q 인 정사각형 안, 위쪽 꼭짓점이 위)
 const starQ=s=>Math.round(s*24/17); // 별은 강조의 의미라 다른 도형(높이 s=17)보다 크게, 기본 상자 24px (Figure Scale 배율 적용)
 const starE=o=>{if(o.kind!=="st")return{u:0,d:0};const s=msSize(o).s,R=starQ(s)/2-1;return{u:Math.max(0,Math.round(R-s/2)),d:Math.max(0,Math.round(.809*R-s/2))}}; // 별이 커진 만큼 위(이름)·아래(날짜) 글자를 벌리는 거리(px). 별은 중심 위로 R, 아래로 0.809R 만큼 나온다
 const isRk=o=>o.stt==='r'||o.stt==='o'; // 기한 임박(주황)·지연(빨강)
-const msEl=(o,cx,extra,tip)=>{const h=msEl0(o,cx,extra,tip);if(!isRk(o)||String(extra).includes('ghost'))return h;
+const ringSvg=(h,o)=>h.replace(/<polygon points="([^"]+)"\/>/,(m,p)=>{const id="om"+o.i; // 도형을 2px 부풀린 만큼 가린(mask) 굵은 선 = 도형에서 2px 떨어진 링
+  return `<defs><mask id="${id}" maskUnits="userSpaceOnUse" x="-20" y="-20" width="140" height="140"><rect x="-20" y="-20" width="140" height="140" fill="#fff"/><polygon points="${p}" style="fill:#000;stroke:#000;stroke-width:4;stroke-linejoin:round"/></mask></defs><polygon class="oring" points="${p}" mask="url(#${id})"/>`+m});
+const msEl=(o,cx,extra,tip)=>{let h=msEl0(o,cx,extra,tip);if(h.startsWith('<svg class="ms tri')&&!/sm2|ghost/.test(String(extra)))h=ringSvg(h,o);if(!isRk(o)||String(extra).includes('ghost'))return h;
   return `<span class="rkr st-${o.stt}" style="left:${cx}px;top:${String(extra).includes('sm2')?14:26}px"></span>`+h.replace('class="ms','class="ms rk')}; // Risk 강조 모드에서 도형 둘레에 맥동하는 원
 const msEl0=(o,cx,extra,tip)=>{extra=(extra||"")+(o.stt?" st-"+o.stt:"");const t=o.kind==="up"||o.kind==="dn",gh=extra.includes("ghost"),ttl=gh?"":(tip?` title="${tip}"`:"")+oidA(o);
   if(o.kind==="st"){
@@ -672,10 +689,10 @@ const msEl0=(o,cx,extra,tip)=>{extra=(extra||"")+(o.stt?" st-"+o.stt:"");const t
     const q=starQ(msSize(o).s);return `<svg class="ms tri ${extra}" style="left:${cx-q/2}px;top:${MS_C-q/2}px;width:${q}px;height:${q}px" viewBox="0 0 ${q} ${q}"${ttl}><polygon points="${starPts(q)}"/></svg>`}
   if(extra.includes("sm2"))return t?`<svg class="ms tri sm2" style="left:${cx-4}px" viewBox="0 0 20 18"${ttl}><polygon points="${o.kind==="up"?"10,1 19,17 1,17":"10,17 19,1 1,1"}"/></svg>`
     :`<div class="ms sm2 ${o.kind}" style="left:${cx-4}px"${ttl}></div>`;
-  const {s,d}=msSize(o);
+  const {s,d,sq}=msSize(o);
   if(t){const w=Math.round(s*1.12),pts=o.kind==="up"?`${w/2},1 ${w-1},${s-1} 1,${s-1}`:`${w/2},${s-1} ${w-1},1 1,1`;
     return `<svg class="ms tri ${extra}" style="left:${cx-w/2}px;top:${MS_C-s/2}px;width:${w}px;height:${s}px" viewBox="0 0 ${w} ${s}"${ttl}><polygon points="${pts}"/></svg>`}
-  const q=o.kind?s:d;
+  const q=o.kind==="sq"?sq:o.kind?s:d; // 네모는 한 변 16px (다른 도형과 면적을 맞추려고 17px 보다 작게)
   return `<div class="ms ${extra} ${o.kind}" style="left:${cx-q/2}px;top:${MS_C-q/2}px;width:${q}px;height:${q}px"${ttl}></div>`};
 
 function check(){
@@ -1032,7 +1049,7 @@ function render(){
     [[o.sd,begs],[o.ed,ends]].forEach(([v,fx],ki)=>{
       (v||"").split(/[,\s;]+/).filter(Boolean).forEach(id=>{const p=pos[id];if(!p||(p.o.s==null&&p.o.e==null))return;
         const x1=ends(p),y1=RY[p.i]+trk[p.i].pad+p.tk*RH+RH/2,x2=fx({o}),y2=RY[i]+trk[i].pad+tk*RH+RH/2;
-        const c=depPath(x1,y1,x2,y2,ppd,msRects(p.o),msRects(o));nDep++;dv+=`<path class="halo" d="${c.d}" data-a="${esc(p.o.id||"")}" data-b="${esc(o.id||"")}" fill="none"/><path d="${c.d}" data-a="${esc(p.o.id||"")}" data-b="${esc(o.id||"")}" data-k="${ki?"e":"s"}" fill="none" stroke="var(--dep)" stroke-width="${DEP_W}" stroke-dasharray="${DEP_DASH}" stroke-linejoin="round" shape-rendering="geometricPrecision" marker-end="url(#ar)"><title>${esc(p.o.text)} → ${esc(o.text)}</title></path><path class="hit" d="${c.d}" data-a="${esc(p.o.id||"")}" data-b="${esc(o.id||"")}" data-k="${ki?"e":"s"}" fill="none" stroke="transparent" stroke-width="${DEP_HIT}"><title>${esc(p.o.text)} → ${esc(o.text)}</title></path>`})})});
+        const c=depPath(x1,y1,x2,y2,ppd,msRects(p.o),msRects(o));nDep++;dv+=`<path class="halo" d="${c.d}" data-a="${esc(p.o.id||"")}" data-b="${esc(o.id||"")}" fill="none"/><path d="${c.d}" data-a="${esc(p.o.id||"")}" data-b="${esc(o.id||"")}" data-k="${ki?"e":"s"}" fill="none" stroke="var(--dep)" stroke-width="${DEP_W}" stroke-dasharray="${DEP_DASH}" stroke-linejoin="round" shape-rendering="geometricPrecision" marker-end="url(#ar)"></path><path class="hit" d="${c.d}" data-a="${esc(p.o.id||"")}" data-b="${esc(o.id||"")}" data-k="${ki?"e":"s"}" fill="none" stroke="transparent" stroke-width="${DEP_HIT}"></path>`})})});
   const svg=`<svg class="ov" style="top:${HH}px" shape-rendering="crispEdges" width="${W}" height="${TH}"><defs></defs>${ov}</svg>`;
   // 의존성 화살표는 화면의 모든 것(막대·마일스톤·실적 막대·세로선 라벨) 위에 그린다
   const dsvg=nDep?`<svg class="dep" style="top:${HH}px" width="${W}" height="${TH}"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--dep)"/></marker></defs>${dv}</svg>`:"";
@@ -1127,6 +1144,39 @@ function vsDraw(){const ch=$("chart");if(!ch||!view)return;ch.querySelectorAll("
 window.__vsDraw=vsDraw;
 function vsApply(collapse){let n=0;VSEL.forEach(k=>{if(collapse?!collapsed.has(k):collapsed.has(k)){collapse?collapsed.add(k):collapsed.delete(k);n++}});
   render();fst(n?`${n}개 칸 ${collapse?"접음":"펼침"}`:`이미 모두 ${collapse?"접혀":"펼쳐"} 있습니다`)}
+// ---- 왼쪽 패널 우클릭 메뉴: 접기/펼치기 (하위 모두, 같은 레벨 전체, 전체) ----
+// 대상 = 선택한 칸들(View, 선택 안에서 우클릭) 또는 우클릭한 칸 하나. 키(gk)는 collapsed 집합과 같은 형식.
+const keyLv=k=>+k.split("›")[0],keyPath=k=>k.split("›").slice(1);
+function descKeys(key){const lv=keyLv(key),P=keyPath(key),out=new Set();
+  M.forEach(o=>{if(P.every((v,j)=>o.p[j]===v))for(let l=lv+1;l<MAXL;l++)if(o.p[l]&&o.p[l]!==ELL)out.add(gk(l,o.p))});return out}
+function levelKeys(lvs){const out=new Set();M.forEach(o=>lvs.forEach(l=>{if(o.p[l]&&o.p[l]!==ELL)out.add(gk(l,o.p))}));return out}
+function closeCtx(){const m=$("ctxm");if(m)m.remove()}
+function openCtx(e,cell){const key=vsKey(cell);if(!key)return;
+  let T=[key];
+  if(!EDIT){if(!(VSEL.size&&VSEL.has(key))){VSEL.clear();VSEL.add(key);vsAnc=key;vsDraw()}T=[...VSEL]}
+  const own=new Set(T),all=new Set(T);T.forEach(k=>descKeys(k).forEach(x=>all.add(x)));
+  const lvKeys=levelKeys([...new Set(T.map(keyLv))]),allL1=[...new Set(M.filter(o=>o.l1).map(o=>gk(0,[o.l1])))];
+  const anyC=a=>[...a].some(x=>collapsed.has(x)),anyO=a=>[...a].some(x=>!collapsed.has(x));
+  const items=[["펼치기",!anyC(own),()=>own.forEach(x=>collapsed.delete(x))],
+    ["하위 모두 펼치기",!anyC(all),()=>all.forEach(x=>collapsed.delete(x))],
+    ["접기",!anyO(own),()=>own.forEach(x=>collapsed.add(x))],
+    ["하위 모두 접기",!anyO(all),()=>all.forEach(x=>collapsed.add(x))],0,
+    ["같은 레벨 모두 펼치기",!anyC(lvKeys),()=>lvKeys.forEach(x=>collapsed.delete(x))],
+    ["같은 레벨 모두 접기",!anyO(lvKeys),()=>lvKeys.forEach(x=>collapsed.add(x))],0,
+    ["전체 펼치기",!collapsed.size,()=>collapsed.clear()],
+    ["전체 접기",!anyO(allL1),()=>allL1.forEach(x=>collapsed.add(x))]];
+  closeCtx();const m=document.createElement("div");m.id="ctxm";m.setAttribute("role","menu");
+  const first=keyPath(T[0]).filter(Boolean).join(" › "),head=T.length>1?`선택한 ${T.length}개 칸`:first;
+  m.innerHTML=`<h6>${esc(head)}</h6>`+items.map((it,i)=>it?`<button type="button" role="menuitem" data-i="${i}"${it[1]?" disabled":""}>${esc(it[0])}</button>`:"<hr>").join("");
+  document.body.appendChild(m);
+  m.style.left=Math.max(8,Math.min(innerWidth-m.offsetWidth-8,e.clientX))+"px";m.style.top=Math.max(8,Math.min(innerHeight-m.offsetHeight-8,e.clientY))+"px";
+  m.querySelectorAll("button").forEach(b=>b.onclick=()=>{const it=items[+b.dataset.i];closeCtx();it[2]();render();fst(it[0]+" 완료")});
+  const bs=[...m.querySelectorAll("button:not(:disabled)")];if(bs[0])bs[0].focus({preventScroll:true});
+  m.addEventListener("keydown",k=>{if(k.key==="Escape"){closeCtx();k.stopPropagation()}
+    else if(k.key==="ArrowDown"||k.key==="ArrowUp"){k.preventDefault();const i=bs.indexOf(document.activeElement);bs[(i+(k.key==="ArrowDown"?1:-1)+bs.length)%bs.length].focus()}})}
+$("chart").addEventListener("contextmenu",e=>{const cell=e.target.closest&&e.target.closest(".c[data-lv]");if(!cell||!view||!vsKey(cell))return;e.preventDefault();e.stopPropagation();openCtx(e,cell)});
+document.addEventListener("pointerdown",e=>{const m=$("ctxm");if(m&&!m.contains(e.target))closeCtx()},true);
+window.addEventListener("blur",closeCtx);window.addEventListener("resize",closeCtx);$("chart").addEventListener("scroll",closeCtx);
 (()=>{let dn=null;const band=document.createElement("div");band.id="vband";band.hidden=true;document.body.appendChild(band);
   $("chart").addEventListener("pointerdown",e=>{if(typeof EDIT!=="undefined"&&EDIT||e.button!==0||!view)return;
     const cell=e.target.closest&&e.target.closest(".c[data-lv]");
@@ -1185,7 +1235,7 @@ $("chart").addEventListener("wheel",e=>{if(!e.altKey||!view)return;e.preventDefa
   zoomTo(+$("zoom").value+(e.deltaY<0?1:-1),day,cx)},{passive:false});
 const PAN_X=120,PAN_Y=96; // 방향키 한 번에 움직이는 거리(px): 좌우 120, 상하 2행
 // 단축키 문자 해석: 한글 자판 상태에서도 같은 키로 동작한다 (ㅅ=t, ㅇ=d). 영문이 아닌 글자(한글·키릴 등)나 IME 조합 중('Process')이면 물리 키(e.code)로 영문 글자를 얻는다
-const KEY_KO={"ㅅ":"t","ㅆ":"t","ㅇ":"d","ㄱ":"r","ㄲ":"r"};
+const KEY_KO={"ㅅ":"t","ㅆ":"t","ㅇ":"d","ㄱ":"r","ㄲ":"r","ㅈ":"w","ㅉ":"w"};
 function keyOf(e){let k=(e.key||"").toLowerCase();
   if(KEY_KO[k])return KEY_KO[k];
   if(!/^[a-z?]$/.test(k)&&/^Key[A-Z]$/.test(e.code||""))k=e.code.slice(3).toLowerCase();
@@ -1197,6 +1247,7 @@ document.addEventListener("keydown",e=>{if(e.ctrlKey||e.metaKey||e.altKey)return
     $("chart").scrollBy(ARW[0]*PAN_X,ARW[1]*PAN_Y);e.preventDefault();return}
   const k=keyOf(e);
   if(k==="t"){goToday();e.preventDefault()}
+  else if(k==="w"){if(view){const z=$("zoom");if(+z.value!==11){z.value=11;render()}goToday(false)}e.preventDefault()} // 오늘 + 확대 단계 11
   else if(k==="+"||k==="="){if(!EDIT&&VSEL.size)vsApply(false);else zoomStep(1);e.preventDefault()}
   else if(k==="-"||k==="_"){if(!EDIT&&VSEL.size)vsApply(true);else zoomStep(-1);e.preventDefault()}
   else if(k==="d"){if(!$("depsw").hidden)setDep(!$("dep").checked,true);e.preventDefault()}
@@ -1259,7 +1310,19 @@ function cardHtml(o,color){
   if(o.desc)dd.push(["설명",nlb(o.desc)]);
   return `<div class="ct" style="border-left-color:${color}">${nlb(o.text)}</div>`+(path?`<div class="cp">${esc(path)}</div>`:"")+`<dl>${dd.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl>`}
 function hideCard(){$("card").hidden=true}
+// 의존성 선 카드: 기본 툴팁·날짜 말풍선(#tip)과 겹치지 않도록 하나의 카드로 보인다 (선행 → 후행, 간격, 두 날짜)
+const depGap=(a,b)=>b===a?"0 (같은 날)":b>a?`+${dur(a,b-1)} (${b-a}일)`:`−${dur(b,a-1)} (${a-b}일 겹침)`;
+const oneLn=t=>esc(String(t||"").replace(/\s*\n\s*/g," ")); // 이름 안 줄바꿈(Shift+Enter)은 공백으로 이어 한 줄로 보인다
+function depCard(e,dp){const p=M.find(q=>q.id===dp.dataset.a),o=M.find(q=>q.id===dp.dataset.b);if(!p||!o)return false;
+  const toEnd=dp.dataset.k==="e",pe=p.ms?dvd(p):p.e,sd=o.ms?dvd(o):toEnd?o.e:o.s;if(pe==null||sd==null)return false;
+  const bad=sd<pe,dw=d=>`${isoD(d)} (${WD[new Date(d*D).getUTCDay()]})`;
+  const c=$("card");c.innerHTML=`<div class="ct" style="border-left-color:var(--dep)">${oneLn(p.text)} → ${oneLn(o.text)}</div><dl>
+    <dt>간격</dt><dd><b${bad?' style="color:var(--late)"':""}>${depGap(pe,sd)}</b>${bad?" · 일정 불일치":""}</dd>
+    <dt>선행 종료</dt><dd>${dw(pe)}</dd><dt>후행 ${toEnd?"종료":"시작"}</dt><dd>${dw(sd)}</dd></dl>`;
+  c.hidden=false;$("tip").hidden=true;const w=c.offsetWidth,h=c.offsetHeight;
+  c.style.left=Math.max(8,Math.min(e.clientX+16,innerWidth-w-8))+"px";c.style.top=(e.clientY+18+h>innerHeight-8?Math.max(8,e.clientY-h-14):e.clientY+18)+"px";return true}
 $("chart").addEventListener("mousemove",e=>{
+  const dp=!rz&&!drag&&view&&e.target.closest&&e.target.closest("svg.dep path.hit");if(dp&&depCard(e,dp))return;
   const el=!rz&&!drag&&!EDIT&&e.target.closest&&e.target.closest(".pl[data-i]:not(.ln),.bl[data-i],.ms[data-i],.mn[data-i],.dt[data-i],.vl[data-i]"),o=el&&M[+el.dataset.i];
   if(!o){hideCard();return}
   const c=$("card"),sib=sel=>el.parentElement.querySelector(`${sel}[data-i="${el.dataset.i}"]`);
@@ -1306,9 +1369,9 @@ function toDrawio(){if(!view)return"";
   const flush=end=>{if(ys!=null)rect(LW+X(ys),0,X(end)-X(ys),22,String(yy),box+`fillColor=${hexOf(mixRGB(tok("--plan",bgc),bgc,.2))};align=left;spacingLeft=6;fontStyle=1;strokeColor=${K.yr};`)};
   for(;;){const s=Math.floor(Date.UTC(y,m,1)/D);if(s>=mx)break;const e=Math.floor(Date.UTC(y,m+1,1)/D),jan=m==0||ys==null;
     if(jan){flush(s);ys=s;yy=y}
-    if(m%2===0){const odd=hexOf(mixRGB(tok("--fg",[128,128,128]),bgc,.06)); // 홀수 달(1·3·5…월): 화면과 같은 옅은 음영 (헤더 칸과 본문 열)
+    if(m%2===0){const odd=hexOf(mixRGB(tok("--fg",[128,128,128]),bgc,.035)); // 홀수 달(1·3·5…월): 화면과 같은 옅은 음영 (헤더 칸과 본문 열)
       rect(LW+X(s),HH,(e-s)*ppd,TH,"",`html=0;strokeColor=none;fillColor=${odd};`)}
-    rect(LW+X(s),22,(e-s)*ppd,22,moTxt(m,moL),box+`fillColor=${m%2===0?hexOf(mixRGB(tok("--fg",[128,128,128]),bgc,.06)):K.bg};fontColor=${K.mut};fontSize=11;`);
+    rect(LW+X(s),22,(e-s)*ppd,22,moTxt(m,moL),box+`fillColor=${m%2===0?hexOf(mixRGB(tok("--fg",[128,128,128]),bgc,.035)):K.bg};fontColor=${K.mut};fontSize=11;`);
     line(LW+X(s),HH,LW+X(s),H,`strokeColor=${jan?K.yr:K.mline};strokeWidth=${jan?2:1};`);
     if(++m>11){m=0;y++}}
   flush(mx);
@@ -1343,7 +1406,7 @@ function toDrawio(){if(!view)return"";
     let bi=0;
     row.its.forEach(o=>{top=top0+trk[i].pad+(trk[i].tk.get(o)??trk[i].c)*RH; // 트랙 오프셋(+ lane 위쪽 여백)
       const bh=Math.round((o.line||24)*o.fs),bt=o.line?Math.round(26-bh/2):Math.round((RH-14-bh)/2),hasPl=!o.ms&&o.s!=null&&o.e!=null;
-      if(o.ms){const x=LW+XC(dvd(o)),tri=o.kind=="up"||o.kind=="dn",{s,d}=msSize(o),sw=tri?Math.round(s*1.12):o.kind==="st"?1.902*(starQ(s)/2-1):s,sh=o.kind==="st"?1.809*(starQ(s)/2-1):s,st=shapeSt(o.kind),cyo=o.kind==="st"?starQ(s)/2-1:sh/2; // 화면과 같은 크기: 높이/대각선 17px×Figure Size
+      if(o.ms){const x=LW+XC(dvd(o)),tri=o.kind=="up"||o.kind=="dn",{s,d,sq}=msSize(o),sw=tri?Math.round(s*1.12):o.kind==="st"?1.902*(starQ(s)/2-1):o.kind==="sq"?sq:s,sh=o.kind==="st"?1.809*(starQ(s)/2-1):o.kind==="sq"?sq:s,st=shapeSt(o.kind),cyo=o.kind==="st"?starQ(s)/2-1:sh/2; // 화면과 같은 크기: 높이/대각선 17px×Figure Size
         let cid;grp(`${nm1(o.text)} · ${msDt(o)}`,()=>{at(o,"tm");
         const se=starE(o);
         if(o.text.includes("\n")){const L=o.text.split("\n").length;text(x-100,top+17-MS_LH*L-se.u,200,MS_LH*L,o.text,`fontSize=${o.fz};fontStyle=1;align=center;verticalAlign=bottom;fontColor=${K.fg};`)}
@@ -2417,7 +2480,7 @@ function delDep(a,b,kd){
   nr.forEach((r,i)=>{if(i&&(r[idc]||"").trim()===b)cols.forEach(c=>{r[c]=depList(r[c]).filter(x=>x!==a).join(", ")})});
   commitRows(nr);fst("연결을 삭제했습니다 (Ctrl/⌘+Z 로 되돌리기)")}
 const dport=(()=>{const d=document.createElement("div");d.id="dport";d.hidden=true;d.title="끌어서 다른 항목에 놓으면 의존성 연결 (막대: 왼쪽 절반 = 시작, 오른쪽 절반 = 종료 / 마일스톤: 시작). 항목을 Alt(⌥)+Shift+드래그해도 됩니다";document.body.appendChild(d);return d})();
-const dlink=(()=>{const s=document.createElementNS("http://www.w3.org/2000/svg","svg");s.id="dlink";s.setAttribute("hidden","");s.innerHTML='<line stroke="#e0201b" stroke-width="2.5" stroke-dasharray="6 4"/>';document.body.appendChild(s);return s})();
+const dlink=(()=>{const s=document.createElementNS("http://www.w3.org/2000/svg","svg");s.id="dlink";s.setAttribute("hidden","");s.innerHTML='<line style="stroke:var(--dep)" stroke-width="2.5" stroke-dasharray="6 4"/>';document.body.appendChild(s);return s})();
 const LK_SNAP=16;
 let portO=null,portT=null,lk=null;
 const linkable=o=>o&&!o.vl&&!o.line&&!o.bandSh&&(o.s!=null||o.e!=null);
