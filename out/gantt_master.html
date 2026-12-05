@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Gantt Master Pro</title>
-<meta name="template-version" content="0.35.0">
+<meta name="template-version" content="0.36.0">
 <meta name="google-client-id" content="">
 <meta name="theme-default" content="system">
 <style>
@@ -74,7 +74,7 @@ body>*{flex:none}
 #left{position:sticky;left:0;z-index:6;flex:none;background:var(--bg);border-right:1px solid var(--line)}
 #right{position:relative;flex:none}
 .hd{position:sticky;top:0;z-index:4;background:var(--bg);border-bottom:2px solid var(--yr)}
-.rz{position:absolute;top:0;width:7px;height:100%;cursor:col-resize;z-index:5;touch-action:none}
+.rz{position:absolute;top:0;width:7px;cursor:col-resize;z-index:5;touch-action:none}
 .rz:hover,.rz.on{background:var(--plan);opacity:.5}
 .hc{position:absolute;top:13px;font-size:12px;color:var(--mut)}
 .cs{position:relative}
@@ -109,11 +109,13 @@ body>*{flex:none}
 .td{position:absolute;top:3px;transform:translateX(-50%);z-index:3;padding:0 8px;height:17px;line-height:17px;border-radius:9px;background:var(--today);color:var(--today-fg);font-size:11px;font-weight:700;white-space:nowrap;pointer-events:none;box-shadow:0 1px 4px rgb(0 0 0/.3)}
 .td::after{content:"";position:absolute;left:50%;top:100%;transform:translateX(-50%);border:4px solid transparent;border-top-color:var(--today);border-bottom:0}
 .row{position:relative;border-bottom:1px solid var(--line)}
+.row.sumr .sm{top:10px}.row.sumr .dr{top:9px}.row.sumr .ms.sm2{top:10px} /* 접힌(요약) 행은 높이 32px: 내용을 그 가운데(16px)로 */
 /* 계층 경계 구분선: L1(그룹 사이)은 굵고 진하게, L2 는 일반 선보다 진하게. 왼쪽 패널 셀도 같은 규칙(렌더 때 인라인 지정) */
 .row.b0{border-bottom:2px solid var(--yr)}
 .row.b1{border-bottom:1px solid var(--mut)} /* 높이는 트랙 수에 따라 렌더 때 지정 */
 .tk{position:absolute;left:0;right:0;height:48px} /* lane 안의 트랙 한 줄 */
-.pl{position:absolute;border-radius:3px;border:1px solid var(--bd);background:var(--b0);z-index:1;color:var(--bg);font-weight:600;padding:0 6px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.pl{position:absolute;border-radius:3px;border:1px solid var(--bd);background:var(--b0);z-index:1;color:var(--bg);font-weight:600;padding:0 6px;overflow:clip;white-space:nowrap;text-overflow:ellipsis}
+.pl .pt{position:sticky;display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:top} /* 막대 글자: 확대해서 막대 시작이 화면 왼쪽 밖으로 나가면 왼쪽 패널 옆에 붙어 따라온다 (막대 오른쪽 끝에서 멈춤). overflow:clip 이라야 sticky 가 막대가 아니라 차트 스크롤을 기준으로 동작한다 */
 .pl.ln{border:0;padding:0}
 .pl.bn{border:0;padding:0;border-radius:3px} /* 마일스톤 줄의 띠 (Shape -/= 또는 양 끝 마일스톤 사이의 단계) */
 .bl{position:absolute;z-index:1;transform:translateX(-50%);font-weight:600;white-space:nowrap;pointer-events:none}
@@ -135,6 +137,8 @@ body>*{flex:none}
 .ms.tri.sm2{width:8px;height:8px}
 .mn{position:absolute;top:3px;transform:translateX(-50%);line-height:14px;font-weight:600;white-space:nowrap;z-index:3;padding:0 2px;border-radius:3px;background:color-mix(in srgb,var(--bg) 80%,transparent);text-shadow:0 0 2px var(--bg),0 0 3px var(--bg),0 0 4px var(--bg)} /* 의존성 선(z2) 위에 올리고 배경 색 후광을 둬서, 글자를 키우지 않고도 선이 글자를 가리지 않게 한다 */
 .dt{position:absolute;top:34px;transform:translateX(-50%);font-size:11px;line-height:13px;color:var(--mut);white-space:nowrap;z-index:3;padding:0 2px;border-radius:3px;background:color-mix(in srgb,var(--bg) 80%,transparent);text-shadow:0 0 2px var(--bg),0 0 3px var(--bg)}
+.stk{position:absolute;pointer-events:none}
+.stk>.sk{position:sticky;top:auto;display:inline-block;vertical-align:top;pointer-events:auto;white-space:nowrap}
 .dr{position:absolute;top:17px;font-size:11px;line-height:14px;color:var(--mut);white-space:nowrap;z-index:1}
 .dr b{color:var(--fg)}
 .dr .rg{font-size:10px}
@@ -259,6 +263,11 @@ svg.dep path.halo.on{stroke-width:10px;stroke-opacity:.45}
 .pgtxt{transform:translateX(-50%);font:600 11px/14px system-ui,sans-serif;white-space:nowrap;color:var(--fg);opacity:.7}
 #chart.pgm,#chart.pgm *{cursor:copy!important}
 .osel{outline:2px solid #e8a317;outline-offset:2px;border-radius:3px}
+.c.vs{box-shadow:inset 0 0 0 999px rgb(232 163 23/.16)}
+.vsl{position:absolute;left:0;top:0;pointer-events:none;z-index:3;overflow:visible}
+.vrow{position:absolute;pointer-events:none;left:0;background:rgb(232 163 23/.08);z-index:0}
+#vband{position:fixed;z-index:21;pointer-events:none;border:1px solid #e8a317;background:rgb(232 163 23/.14)}
+#chart:not(.edit) .c[data-lv]{cursor:pointer;user-select:none}
 #rband{position:fixed;z-index:21;pointer-events:none;border:1px solid #1d7a46;background:rgb(29 122 70/.14)}
 #edp .dl{margin-top:8px;text-align:right}
 #edtip{position:fixed;z-index:22;padding:3px 8px;border-radius:5px;background:#e8a317;color:#1d2430;font:600 12px/1.5 ui-monospace,Menlo,Consolas,monospace;pointer-events:none;white-space:nowrap}
@@ -302,6 +311,8 @@ svg.dep path.halo.on{stroke-width:10px;stroke-opacity:.45}
 #dbm .it input{flex:1;min-width:0;height:26px;padding:0 7px;font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--plan);border-radius:5px}
 #redo,#cpy,#pst,#del{margin-left:-5px} /* 편집 버튼 사이 간격을 절반(10→5px)으로 */
 #fbook{margin-left:-5px;margin-right:5px} /* 폴더 버튼과의 간격을 절반(10→5px)으로 줄이고, 오른쪽 여백을 늘려 View/Edit 위치는 그대로 */
+#dbm .kn{display:inline-block;min-width:16px;margin-right:6px;padding:0 4px;font:700 10px/15px system-ui,sans-serif;text-align:center;color:var(--mut);border:1px solid var(--line);border-radius:4px;vertical-align:1px}
+#dbm .favs .it{cursor:grab}#dbm .favs .it.drg{background:color-mix(in srgb,var(--plan) 20%,var(--bg));box-shadow:0 2px 10px rgb(0 0 0/.3);cursor:grabbing}#dbm .favs .mn2{cursor:inherit}
 #dbm .em{padding:8px 10px;color:var(--mut);font-size:12px}
 #edp .shp{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
 #edp .shp button{min-width:34px;height:30px;padding:0 7px;font-size:14px;line-height:1;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:6px;font-weight:600}
@@ -391,7 +402,7 @@ svg.dep path.halo.on{stroke-width:10px;stroke-opacity:.45}
 {const m=document.querySelector('meta[name="template-version"]');if(m)document.getElementById("ver").textContent="Gantt Master v"+m.content} // 버전은 위 meta 한 곳에서만 관리
 // 이 페이지의 원본 HTML(스크립트 실행 전 상태). 'HTML 저장'이 이것을 바탕으로 파일을 만든다
 const PRISTINE="<!DOCTYPE html>\n"+document.documentElement.outerHTML;
-const D=864e5,RH=48,HH0=44,$=id=>document.getElementById(id);
+const D=864e5,RH=48,SUMH=32,HH0=44,$=id=>document.getElementById(id);
 let HH=HH0; // 시간축 헤더 높이: 연·월 두 줄(44) + 확대하면 ISO 주 줄, 더 확대하면 요일 줄이 더해진다 (render 가 정한다)
 // 동적 HTML 로 저장한 파일에는 저장 당시의 화면 상태(필터·접기·줌·열 너비·의존성·스크롤)가 들어 있다. 없으면 null
 const VS=(()=>{try{return JSON.parse(($("vstate")?.textContent||"").trim()||"null")}catch(e){return null}})();
@@ -422,12 +433,14 @@ const KEYS=[
   ["Alt+Shift + 끌기","(편집) 항목에서 바로 의존성 연결선 끌어내기"],
   ["Alt/Option + 휠","시간축 확대/축소 (마우스 위치 기준)"],
   ["+ / -","시간축 확대 / 축소 (화면 가운데 기준)"],
+  ["왼쪽 칸 선택 + / -","(View) 왼쪽 패널 칸을 클릭·Shift/Ctrl 클릭·끌어서 고른 뒤 + 펼치기 / - 접기 (Esc 해제)"],
   ["T","오늘 날짜로 이동"],
   ["D","의존성 화살표 켜기/끄기"],
   ["Ctrl/⌘ + S","편집 내용을 파일에 저장 (DB 연결 후)"],
   ["V / E","View / Edit 모드 전환 (DB 연결 후)"],
   ["Ctrl/⌘ + C / V","(Edit) 선택한 객체 또는 행 그룹 복사 / 붙여넣기"],
   ["Delete","(Edit) 선택한 객체·의존성 선 또는 lane(행 그룹) 삭제"],
+  ["Space","즐겨찾기·최근 DB 목록 열기/닫기"],
   ["?","이 도움말 열기/닫기"],
 ];
 // 데이터를 읽을 때 이름이 실제로 있는 Level AUTO_COLLAPSE_FROM(기본 4) 이상의 그룹(L4, L5)은 접힌 상태로 시작한다. 단, 하위가 모두 이름 있는 L3 는 L3 만 접고 그 바로 아래 L4 는 펼쳐 둔다.
@@ -677,7 +690,7 @@ function layoutLeft(out,CX){const n=out.length,cells=[],cov=Array.from({length:N
       // 이름이 없는 칸(예: 마일스톤 lane 의 L4)은 바로 위 상위 레벨(JX2 (CO1) 의 L3)에 귀속된 것이므로, 그 레벨의 음영을 이어 쓴다 (ac: 귀속 레벨)
       let ac=c;if(!p[c]&&!el)for(let q=c-1;q>=0;q--)if(p[q]&&p[q]!==ELL){ac=q;break}
       // 접기 버튼: 값이 있는 모든 셀(접힌 하위 "…" 제외). 최하위 레벨도 접으면 요약 행(전체 기간 막대+마일스톤)으로 바뀐다
-      cells.push({c,i,span:j-i,x:CX[c],w:CW.slice(c,c+ext+1).reduce((x,y)=>x+y,0),text:p[c],el,sm,ac,
+      cells.push({c,ce:c+ext,i,span:j-i,x:CX[c],w:CW.slice(c,c+ext+1).reduce((x,y)=>x+y,0),text:p[c],el,sm,ac,
         btn:!!(p[c]&&!el),key:sm?out[i].key:gk(c,p)});i=j}}
   // 접기/펼치기 단추는 항상 이름 있는 칸(자기 레벨)의 우측 상단에 둔다 (이름 없는 하위 칸이 있어도, 접고 펼쳐도 위치가 바뀌지 않는다)
   return cells}
@@ -691,10 +704,10 @@ function vlineSpans(out,vls){return vls.map(o=>{let k=-1;o.p.forEach((v,j)=>{if(
 
 // Zoom 단계(1~12)를 하루당 픽셀로. 등비(곱) 방식: 한 단계마다 ×1.3 (모든 단계에서 체감 확대 정도가 같다). 최소 1px/일 ~ 최대 약 17.9px/일.
 // 1, 1.3, 1.69, 2.2(기본 4단계), 2.86, 3.71, 4.83, 6.27, 8.16, 10.6, 13.8, 17.9
-const PPD_MIN=1,PPD_RATIO=1.3,PPD=lvl=>Math.round(PPD_MIN*Math.pow(PPD_RATIO,lvl-+$("zoom").min)*100)/100;
+const PPD_MIN=1,PPD_MAX=40,PPD=lvl=>{const z=$("zoom"),lo=+z.min,hi=+z.max;return Math.round(PPD_MIN*Math.pow(PPD_MAX/PPD_MIN,(lvl-lo)/(hi-lo))*100)/100}; // 단계 수(슬라이더 min~max)는 그대로, 하루당 px 를 PPD_MIN~PPD_MAX 사이 등비로 나눈다 (단계마다 약 ×1.4)
 // 하루당 DY_PPD px 이상으로 확대하면 월 아래에 ISO 주(W23) 줄과 그 아래 날짜(일) 줄이 더해진다. 토요일은 파랑, 일요일은 빨강 음영.
 // 월 칸이 충분히 넓으면(가장 짧은 달 기준) 월 번호 뒤에 영문 약자를 붙인다: 1 (Jan), 2 (Feb) …
-const DY_PPD=10,HW=18,MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const DY_PPD=20,HW=18,MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const monLong=ppd=>28*ppd>=Math.max(...MON.map((n,i)=>textW(`${i+1} (${n})`,12,400)))+10;
 const moTxt=(m,long)=>long?`${m+1} (${MON[m]})`:String(m+1);
 const dowOf=d=>(d+3)%7; // 0=월 … 6=일 (1970-01-01 은 목요일)
@@ -858,6 +871,10 @@ function render(){
   const mn=Math.floor(Date.UTC(a.getUTCFullYear(),a.getUTCMonth(),1)/D);
   const mx=Math.floor(Date.UTC(b.getUTCFullYear(),b.getUTCMonth()+1,1)/D);
   const W=(mx-mn)*ppd,X=d=>(d-mn)*ppd,XC=d=>(d-mn)*ppd+ppd/2,CX=CXof(),LW=LWof(); // X: 하루 칸의 왼쪽 경계(헤더·월선·음영), XC: 하루 칸의 가운데 (막대의 시작·끝, 마일스톤, 라벨)
+  // 막대에 딸린 라벨(기간 문구, 띠 이름): 확대해서 막대 시작이 화면 왼쪽 밖으로 나가면 왼쪽 패널 옆에 붙어 따라온다 (막대 오른쪽 끝에서 멈춤).
+  // 막대 범위를 덮는 투명한 틀(.stk) 안에서 라벨을 position:sticky 로 둔다. lx: 라벨 왼쪽 x(가운데 정렬이면 가운데 x), w: 라벨 폭 추정값
+  const stk=(cls,inner,top,lh,bx0,bx1,lx,w,center,st="",oid="")=>{const l0=center?lx-w/2:lx,l1=center?lx+w/2:lx+w,x0=Math.min(bx0,l0),x1=Math.max(bx1+(center?w/2:0),l1+(center?w/2:0));
+    return `<div class="stk" style="left:${x0}px;top:${top}px;width:${x1-x0}px;height:${lh}px"><span class="${cls} sk"${oid} style="margin-left:${lx-x0}px;left:${LW+7+(center?w/2:0)}px;${center?"transform:translateX(-50%);":""}${st}">${inner}</span></div>`};
   const vlS=vlineSpans(out,sel.filter(o=>o.vl));
   // 행별 트랙 수와 행 상단 y(RY). 겹치는 항목이 있는 행은 RH 의 배수로 높아진다
   const trk=out.map(row=>row.sum?{n:1,c:0,pad:0,tk:new Map()}:assignTracks(row.its,XC));
@@ -865,23 +882,29 @@ function render(){
   const vlH=new Map();vlS.forEach(v=>vlH.set(v.i1,Math.max(vlH.get(v.i1)||0,vlLabelH(v.o))));
   vlH.forEach((h,i)=>{trk[i].pad+=h});
   const TP=0;
-  const RY=[TP];out.forEach((r,i)=>RY.push(RY[i]+trk[i].n*RH+trk[i].pad));const TH=RY[n];
+  const RY=[TP];out.forEach((r,i)=>RY.push(RY[i]+(r.sum?SUMH:trk[i].n*RH)+trk[i].pad));const TH=RY[n];
   const dyOn=ppd>=DY_PPD-1e-6,wkOn=dyOn;HH=HH0+(dyOn?2*HW:0); // ISO 주 줄은 요일 줄과 함께 나타난다
   view={mn,mx,ppd,LW,W,CX,out,vlS,RY,TH,trk,today};
   // 왼쪽: L1~L3 병합 셀
   const BL=out.map((r,j)=>j?bndLvl(out[j-1],r):9); // BL[j]: j-1 번째 행과 j 번째 행 사이의 경계 레벨
   const rowCls=i=>i+1<n&&BL[i+1]<=1?` b${BL[i+1]}`:"";
-  const cell=(c,i,span,x,w,html,tip,btn="",st="")=>`<div class="c l${c}${btn?" hb":""}"${typeof c==="number"?` data-lv="${c}" data-r="${i}"`:""} style="left:${x}px;top:${RY[i]}px;width:${w}px;height:${RY[i+span]-RY[i]}px${st}" title="${esc(tip)}"><span>${html}</span>${btn}</div>`;
+  const cell=(c,i,span,x,w,html,tip,btn="",st="",own=null)=>`<div class="c l${c}${btn?" hb":""}"${typeof c==="number"?` data-lv="${c}" data-r="${i}"`:own!=null?` data-lv="${own}" data-r="${i}"`:""} style="left:${x}px;top:${RY[i]}px;width:${w}px;height:${RY[i+span]-RY[i]}px${st}" title="${esc(tip)}"><span>${html}</span>${btn}</div>`;
   // L1 Color 가 있는 그룹: 레벨별로 배경색과 섞은 색을 칠하고 글자색은 그 밝기에 맞춘다 (테마가 바뀌면 render 가 다시 계산)
   const bg0=bgRGB(),lvOf=k=>k.text||k.el?k.c:k.ac,lvSt=k=>{const c=L1C[P(out[k.i])[0]];if(!c)return"";const m=mixRGB(c,bg0,l1m(Math.min(lvOf(k),4)));return `;background:${hexOf(m)};color:${fgFor(m)}`};
   let lc="";
   layoutLeft(out,CX).forEach(k=>{const btn=k.btn?`<button class="tg" data-k="${esc(k.key)}" title="${k.sm?"펼치기":"접기"}">${k.sm?"+":"−"}</button>`:"";
     const e=k.i+k.span,bs=e<n&&BL[e]<=1?`;border-bottom:${BND_ST[BL[e]]}`:""; // 이 셀이 끝나는 곳이 L1/L2 경계면 아래 선을 진하게
     const mer=!k.text&&!k.el&&k.ac<k.c; // 귀속된 빈 칸: 상위 칸의 오른쪽 테두리(1px)를 덮어 경계 없이 이어진다
-    lc+=cell(k.el?"e":k.text?k.c:"b"+Math.min(k.ac,4),k.i,k.span,mer?k.x-1:k.x,mer?k.w+1:k.w,esc(k.text),k.el?"접힘 (상위 레벨의 + 버튼으로 펼치기)":k.text,btn,lvSt(k)+bs)});
+    lc+=cell(k.el?"e":k.text?k.c:"b"+Math.min(k.ac,4),k.i,k.span,mer?k.x-1:k.x,mer?k.w+1:k.w,esc(k.text),k.el?"접힘 (상위 레벨의 + 버튼으로 펼치기)":k.text,btn,lvSt(k)+bs,!k.text&&!k.el&&k.ac!=null&&k.ac>=0?k.ac:null)}); // 이름이 없어 상위 칸에 귀속된 빈 칸도 그 상위 칸(k.ac)을 대신 선택·편집할 수 있게 한다
   const hdr=`<button class="tg" data-k="*" title="전체 접기/펼치기">⇕</button>`;
   // 열 너비 조절 핸들: 왼쪽 패널 전체 높이(헤더+본문)에 걸침
-  const rzs=CX.map((x,c)=>`<span class="rz" data-c="${c}" style="left:${x+CW[c]-3}px" title="열 너비 조절 (더블클릭: 초기화)"></span>`).join("");
+  // 열 경계 핸들: 화면에서 실제로 경계선이 보이는 곳에만 둔다. 행마다 열별 "영역"을 계산해, 이름이 없어 상위 칸에 귀속된 빈 칸(같은 음영으로 이어진 칸)은
+  // 상위 칸과 같은 영역으로 합치고, 이웃한 두 열의 영역이 다를 때만 그 사이를 경계로 본다. (병합 여부를 따로 예외 처리하지 않고 영역 비교 하나로 정해진다)
+  const lcs=layoutLeft(out,CX),reg=out.map(()=>Array(NL).fill(-1));
+  lcs.forEach((k,id)=>{for(let r=k.i;r<k.i+k.span;r++)for(let c=k.c;c<=k.ce;c++)reg[r][c]=(!k.text&&!k.el&&k.ac<k.c&&reg[r][k.ac]>=0)?reg[r][k.ac]:id});
+  const rsg=CX.map(()=>[[0,HH]]);
+  for(let c=0;c<NL;c++)for(let r=0;r<out.length;r++){if(c<NL-1&&reg[r][c]===reg[r][c+1])continue;const a=HH+RY[r],b=HH+RY[r+1],g=rsg[c],l=g[g.length-1];if(Math.abs(l[1]-a)<1)l[1]=b;else g.push([a,b])}
+  const rzs=CX.map((x,c)=>rsg[c].map(([a,b])=>`<span class="rz" data-c="${c}" style="left:${x+CW[c]-3}px;top:${a}px;height:${b-a}px" title="열 너비 조절 (더블클릭: 초기화)"></span>`).join("")).join("");
   // 오른쪽: 월 헤더 + 행
   const moL=monLong(ppd);
   let mo="",yr="",lines="",mb="",y=a.getUTCFullYear(),m=a.getUTCMonth(),ys=null,yy=y;
@@ -910,7 +933,7 @@ function render(){
       row.its.forEach(o=>[o.ms?o.d:o.s,o.ms?o.d:o.e].forEach(v=>{if(v!=null){a0=a0==null?v:Math.min(a0,v);b0=b0==null?v:Math.max(b0,v)}}));
       if(a0!=null){tl+=`<div class="sm" style="left:${XC(a0)}px;width:${Math.max(2,(b0-a0)*ppd)}px"></div><span class="dr" style="left:${XC(b0)+6}px">${row.cnt}개 행 · ${spanDr(a0,b0)}</span>`}
       row.its.forEach(o=>{if(o.ms)tm+=msEl(o,XC(o.d),"sm2","")});
-      rows+=`<div class="row${rowCls(i)}" style="height:${rh}px">${trk[i].pad?`<div class="tk" style="top:${trk[i].pad}px">${tl}${tm}</div>`:tl+tm}</div>`;return}
+      rows+=`<div class="row${rowCls(i)} sumr" style="height:${rh}px">${trk[i].pad?`<div class="tk" style="top:${trk[i].pad}px">${tl}${tm}</div>`:tl+tm}</div>`;return}
     const T=Array.from({length:trk[i].n},()=>({tl:"",tb:"",tm:""}));
     row.its.forEach(o=>{const k=trk[i].tk.get(o)??trk[i].c,t=T[k];flat.push({o,i,tk:k});const tip=tipOf(o);
       const bh=Math.round((o.line||24)*o.fs),bt=o.line?Math.round(26-bh/2):Math.round((RH-14-bh)/2);
@@ -923,18 +946,18 @@ function render(){
         const fill=cr||rgbOf(getComputedStyle(root).getPropertyValue(st?"--"+st:"--b"+pc.slice(1)))||[47,111,115]; // 띠 실제 색 (글자 대비 계산용)
         const bw=Math.max(2,(o.e-o.s)*ppd),sl=bandSlots(o,row.its,XC,fz),lb=sl.nm,btip=`${tip} | ${span(o.s,o.e)}`;
         t.tl+=`<div class="pl bn ${pc}"${oidA(o)} style="left:${XC(o.s)}px;width:${bw}px;height:${h}px;top:${26-h/2}px${cr?`;background:${hexOf(cr)}`:""}"></div>`;
-        if(lb)t.tl+=`<span class="bl"${oidA(o)} style="left:${lb.cx}px;top:${h>=14?19:26-h/2-15}px;line-height:14px;font-size:${fz}px;color:${h>=14?fgFor(fill):"var(--fg)"}">${esc(o.text.split("\n")[0])}</span>`;
+        if(lb)t.tl+=stk("bl",esc(o.text.split("\n")[0]),h>=14?19:26-h/2-15,14,XC(o.s),XC(o.e),lb.cx,textW(o.text.split("\n")[0],fz,600),true,`line-height:14px;font-size:${fz}px;color:${h>=14?fgFor(fill):"var(--fg)"}`,oidA(o));
         const bd=sl.du; // 기존 기간 규칙(굵은 기간 + (시작 ~ 종료)) 그대로, 마일스톤 날짜 라벨 줄에 표시. 이름과 같은 중심 x 에 가운데 정렬
-        if(bd)t.tb+=`<span class="dr" style="left:${bd.cx}px;top:34px;transform:translateX(-50%)">${spanDr(o.s,o.e)}</span>`}
+        if(bd)t.tb+=stk("dr",spanDr(o.s,o.e),34,14,XC(o.s),XC(o.e),bd.cx,drW(o.s,o.e),true)}
       else if(hasPl){
         const st=cls(o.st),pc=st||(o.line?"":"c"+(bi++%BARC));
         const lf=o.line&&!st?lineFill(o):null; // 이름 없는 선(Shape -/= + Name 비움): Status 색이 없으면 L1 Color
         const cc=lf?`;background:${hexOf(lf)}`:!o.line&&o.color&&/^(#[0-9a-f]{3,8}|[a-z]{3,20})$/i.test(o.color)?`;background:${o.color};color:${txt(o.color)}`:"";
         const bw=Math.max(2,(o.e-o.s)*ppd),nls=o.text.split("\n").length,lh=o.line?bh:Math.floor((bh-2)/nls);
         const bfz=o.line?o.fz:Math.max(FZ_MIN,Math.min(fitFz(o.text,o.fz,bw-14),nls>1?lh-1:99)); // 14 = 좌우 패딩 12 + 테두리 2. 여러 줄이면 줄 높이에 맞춤
-        const bar=`<div class="pl ${pc}${o.line?" ln":""}"${oidA(o)} style="left:${XC(o.s)}px;width:${bw}px;height:${bh}px;top:${bt}px;line-height:${lh}px;font-size:${bfz}px${cc}"${o.line?` title="${tip}"`:""}>${o.line?"":nl(o.text)}</div>`;
+        const bar=`<div class="pl ${pc}${o.line?" ln":""}"${oidA(o)} style="left:${XC(o.s)}px;width:${bw}px;height:${bh}px;top:${bt}px;line-height:${lh}px;font-size:${bfz}px${cc}"${o.line?` title="${tip}"`:""}>${o.line?"":`<span class="pt" style="left:${LW+7}px">${nl(o.text)}</span>`}</div>`;
         if(o.line)t.tl+=bar;
-        else t.tb+=bar+`<span class="dr" style="left:${trk[i].lab?.get(o)??XC(o.s)}px;top:${bt+bh+2}px">${spanDr(o.s,o.e)}</span>`}
+        else t.tb+=bar+stk("dr",spanDr(o.s,o.e),bt+bh+2,14,XC(o.s),XC(o.e),trk[i].lab?.get(o)??XC(o.s),drW(o.s,o.e),false)}
       else if(o.as==null)t.tb+=`<span class="dr" style="left:8px">${esc(o.text)} (일정 없음)</span>`;
       if(o.as!=null){const ae=o.ae??today;
         t.tb+=`<div class="act" style="left:${XC(o.as)}px;width:${Math.max(2,(ae-o.as)*ppd)}px;top:${hasPl&&!o.line?bt+bh-5:38}px"></div>`}
@@ -961,7 +984,7 @@ function render(){
   const dsvg=nDep?`<svg class="dep" style="top:${HH}px" width="${W}" height="${TH}"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--dep)"/></marker></defs>${dv}</svg>`:"";
   root.innerHTML=`<div id="inner"><div id="left" style="width:${LW}px"><div class="hd" style="height:${HH}px">${hdr}</div><div class="cs" style="height:${TH}px">${lc}</div>${rzs}</div><div id="right" style="width:${W}px"><div class="hd" style="height:${HH}px">${yr}${mo}${wk}${dy}${tdp}</div>${weDiv}${rows}${svg}${vlab}${dsvg}<div class="cur" id="cur" hidden></div><div class="sel" id="sel" hidden><b></b></div></div></div>`;
   $("depsw").hidden=!nDep; // 의존 관계가 없으면 스위치도 숨김
-  drawSel();if(window.__selDraw)window.__selDraw();stickVl();
+  drawSel();if(window.__selDraw)window.__selDraw();if(window.__vsDraw)window.__vsDraw();stickVl();
 }
 // 세로선 라벨: 아래로 스크롤해도 선이 이어지는 동안은 헤더 바로 아래에 붙어 계속 보인다 (선 끝에 닿으면 함께 밀려 올라감)
 function stickVl(){const c=$("chart");if(!c||!view)return;const st=c.scrollTop;
@@ -1022,14 +1045,62 @@ $("chart").addEventListener("click",e=>{const b=e.target.closest&&e.target.close
     ks.forEach(x=>all?collapsed.delete(x):collapsed.add(x))}
   else collapsed.has(k)?collapsed.delete(k):collapsed.add(k);
   render()});
+// ---- 왼쪽 패널 칸 선택 + 접기/펼치기 (View 모드 전용) ----
+// 칸 클릭 = 선택, Shift+클릭 = 범위, Ctrl/⌘+클릭 = 추가·해제, 끌기 = 영역 선택. 선택이 있으면 + / - 로 선택한 칸을 펼치기 / 접기 (선택이 없으면 + / - 는 시간축 확대/축소). Esc 로 선택 해제.
+const VSEL=new Set();let vsAnc=null;
+const vsKey=el=>{const r=view&&view.out[+el.dataset.r],lv=+el.dataset.lv;if(!r)return null;const v=r.p[lv];return v&&v!==ELL?gk(lv,r.p):null};
+const vsCells=()=>[...$("chart").querySelectorAll(".c[data-lv]")].filter(el=>vsKey(el));
+function vsRegion(key){const a=key.split("›"),lv=+a[0],path=a.slice(1);let f=-1,l=-1;view.out.forEach((r,i)=>{if(path.every((v,j)=>r.p[j]===v)){if(f<0)f=i;l=i}});return f<0?null:{f,l}}
+function vsDraw(){const ch=$("chart");if(!ch||!view)return;ch.querySelectorAll(".vrow").forEach(x=>x.remove());ch.querySelectorAll(".c.vs").forEach(x=>x.classList.remove("vs"));
+  if(typeof EDIT!=="undefined"&&EDIT){VSEL.clear();return}
+  const live=new Set();vsCells().forEach(el=>{const k=vsKey(el);live.add(k);if(VSEL.has(k))el.classList.add("vs")});
+  [...VSEL].forEach(k=>{if(!live.has(k))VSEL.delete(k)}); // 접혀서 사라진 칸은 선택에서 뺀다
+  ch.querySelectorAll(".vsl").forEach(x=>x.remove());
+  { // 선택 테두리: 칸마다 따로 두르면 이어진 칸(상위 칸 + 이름 없는 빈 칸) 사이에 선이 보인다. 선택한 칸들의 합집합 바깥 경계만 한 번에 그린다
+    const R=[...ch.querySelectorAll(".c.vs")].map(el=>({x:parseFloat(el.style.left),y:parseFloat(el.style.top),w:parseFloat(el.style.width),h:parseFloat(el.style.height)})).filter(q=>q.w>0&&q.h>0),T=2.5;
+    const sub=(a,b,subs)=>{let seg=[[a,b]];subs.forEach(([c,d])=>{const o=[];seg.forEach(([p,q])=>{if(d<=p||c>=q){o.push([p,q]);return}if(c>p)o.push([p,c]);if(d<q)o.push([d,q])});seg=o});return seg.filter(([p,q])=>q-p>.5)};
+    let d="";
+    R.forEach((A,i)=>{const others=R.filter((B,j)=>j!==i),
+      top=sub(A.x,A.x+A.w,others.filter(B=>Math.abs(B.y+B.h-A.y)<=T).map(B=>[B.x,B.x+B.w])),
+      bot=sub(A.x,A.x+A.w,others.filter(B=>Math.abs(B.y-(A.y+A.h))<=T).map(B=>[B.x,B.x+B.w])),
+      lef=sub(A.y,A.y+A.h,others.filter(B=>Math.abs(B.x+B.w-A.x)<=T).map(B=>[B.y,B.y+B.h])),
+      rig=sub(A.y,A.y+A.h,others.filter(B=>Math.abs(B.x-(A.x+A.w))<=T).map(B=>[B.y,B.y+B.h]));
+      top.forEach(([p,q])=>d+=`M${p} ${A.y+1}H${q}`);bot.forEach(([p,q])=>d+=`M${p} ${A.y+A.h-1}H${q}`);
+      lef.forEach(([p,q])=>d+=`M${A.x+1} ${p}V${q}`);rig.forEach(([p,q])=>d+=`M${A.x+A.w-1} ${p}V${q}`)});
+    const cs=ch.querySelector(".cs");if(d&&cs)cs.insertAdjacentHTML("beforeend",`<svg class="vsl" width="${view.LW}" height="${view.TH}"><path d="${d}" fill="none" stroke="#e8a317" stroke-width="2" stroke-linecap="square"/></svg>`)}
+  const rt=$("right");if(!rt)return;let h="";VSEL.forEach(k=>{const g=vsRegion(k);if(g)h+=`<div class="vrow" style="top:${HH+view.RY[g.f]}px;height:${view.RY[g.l+1]-view.RY[g.f]}px;width:${view.W}px"></div>`});rt.insertAdjacentHTML("beforeend",h)}
+window.__vsDraw=vsDraw;
+function vsApply(collapse){let n=0;VSEL.forEach(k=>{if(collapse?!collapsed.has(k):collapsed.has(k)){collapse?collapsed.add(k):collapsed.delete(k);n++}});
+  render();fst(n?`${n}개 칸 ${collapse?"접음":"펼침"}`:`이미 모두 ${collapse?"접혀":"펼쳐"} 있습니다`)}
+(()=>{let dn=null;const band=document.createElement("div");band.id="vband";band.hidden=true;document.body.appendChild(band);
+  $("chart").addEventListener("pointerdown",e=>{if(typeof EDIT!=="undefined"&&EDIT||e.button!==0||!view)return;
+    const cell=e.target.closest&&e.target.closest(".c[data-lv]");
+    if(e.target.closest&&e.target.closest("button,.rz,input"))return;
+    if(!cell){if(VSEL.size&&!e.shiftKey&&!e.ctrlKey&&!e.metaKey&&e.target.closest("#chart")&&!e.target.closest(".pl,.ms,.bl,.mn,.dt,.vl")){VSEL.clear();vsDraw()}return}
+    e.preventDefault();dn={x:e.clientX,y:e.clientY,cell,key:vsKey(cell),on:false,add:e.ctrlKey||e.metaKey,sh:e.shiftKey,base:new Set(VSEL)}});
+  window.addEventListener("pointermove",e=>{if(!dn)return;if(!dn.on){if(Math.hypot(e.clientX-dn.x,e.clientY-dn.y)<5)return;dn.on=true}
+    const x0=Math.min(dn.x,e.clientX),x1=Math.max(dn.x,e.clientX),y0=Math.min(dn.y,e.clientY),y1=Math.max(dn.y,e.clientY);
+    Object.assign(band.style,{left:x0+"px",top:y0+"px",width:x1-x0+"px",height:y1-y0+"px"});band.hidden=false;
+    VSEL.clear();if(dn.add||dn.sh)dn.base.forEach(k=>VSEL.add(k));
+    vsCells().forEach(el=>{const r=el.getBoundingClientRect();if(r.right>x0&&r.left<x1&&r.bottom>y0&&r.top<y1)VSEL.add(vsKey(el))});vsDraw()});
+  window.addEventListener("pointerup",e=>{if(!dn)return;const d=dn;dn=null;band.hidden=true;if(d.on){vsAnc=null;return}
+    const k=d.key;if(!k)return;const lv=+d.cell.dataset.lv,r=+d.cell.dataset.r;
+    if(d.sh&&vsAnc){const a=Math.min(vsAnc.r,r),b=Math.max(vsAnc.r,r);if(!d.add)VSEL.clear();
+      vsCells().forEach(el=>{const q=+el.dataset.r,span=el.getBoundingClientRect(); // 같은 레벨 칸 중 두 칸 사이(행 범위)에 걸치는 것
+        if(+el.dataset.lv===lv&&q>=a&&q<=b)VSEL.add(vsKey(el))})}
+    else if(d.add){VSEL.has(k)?VSEL.delete(k):VSEL.add(k);vsAnc={lv,r}}
+    else{const only=VSEL.size===1&&VSEL.has(k);VSEL.clear();if(!only)VSEL.add(k);vsAnc={lv,r}}
+    vsDraw()});
+  window.addEventListener("pointercancel",()=>{dn=null;band.hidden=true});
+  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&VSEL.size&&!(typeof EDIT!=="undefined"&&EDIT)){VSEL.clear();vsDraw()}})})();
 $("zoom").addEventListener("input",render);
 // L1~L3 열 너비: 헤더 경계 드래그로 조절, 더블클릭으로 초기화
 let rz=null;
 $("chart").addEventListener("pointerdown",e=>{const h=e.target.closest&&e.target.closest(".rz");if(!h)return;
-  rz={c:+h.dataset.c,x:e.clientX,w:CW[+h.dataset.c]};h.classList.add("on");h.setPointerCapture(e.pointerId);e.preventDefault()});
+  rz={c:+h.dataset.c,x:e.clientX,w:CW[+h.dataset.c],y:e.clientY-$("left").getBoundingClientRect().top};h.classList.add("on");h.setPointerCapture(e.pointerId);e.preventDefault()});
 $("chart").addEventListener("pointermove",e=>{if(!rz)return;
   const w=Math.max(30,Math.min(400,Math.round(rz.w+e.clientX-rz.x)));if(w===CW[rz.c])return;CW[rz.c]=w;render();
-  const h=$("chart").querySelector(`.rz[data-c="${rz.c}"]`);if(h){h.classList.add("on");h.setPointerCapture(e.pointerId)}});
+  const hs=$("chart").querySelectorAll(`.rz[data-c="${rz.c}"]`);hs.forEach(h=>h.classList.add("on"));const h=[...hs].find(q=>{const t=parseFloat(q.style.top);return rz.y>=t&&rz.y<t+parseFloat(q.style.height)})||hs[0];if(h)h.setPointerCapture(e.pointerId)});
 ["pointerup","pointercancel"].forEach(t=>$("chart").addEventListener(t,()=>{if(!rz)return;rz=null;$("chart").querySelectorAll(".rz.on").forEach(h=>h.classList.remove("on"))}));
 $("chart").addEventListener("dblclick",e=>{const h=e.target.closest&&e.target.closest(".rz");if(!h)return;CW[+h.dataset.c]=CW0[+h.dataset.c];render()});
 
@@ -1067,8 +1138,8 @@ document.addEventListener("keydown",e=>{if(e.ctrlKey||e.metaKey||e.altKey)return
     $("chart").scrollBy(ARW[0]*PAN_X,ARW[1]*PAN_Y);e.preventDefault();return}
   const k=keyOf(e);
   if(k==="t"){goToday();e.preventDefault()}
-  else if(k==="+"||k==="="){zoomStep(1);e.preventDefault()}
-  else if(k==="-"||k==="_"){zoomStep(-1);e.preventDefault()}
+  else if(k==="+"||k==="="){if(!EDIT&&VSEL.size)vsApply(false);else zoomStep(1);e.preventDefault()}
+  else if(k==="-"||k==="_"){if(!EDIT&&VSEL.size)vsApply(true);else zoomStep(-1);e.preventDefault()}
   else if(k==="d"){if(!$("depsw").hidden)setDep(!$("dep").checked,true);e.preventDefault()}
   else if(k==="?"){toggleHelp();e.preventDefault()}
   else if(e.key==="Escape"&&!$("help").hidden){toggleHelp(false);e.preventDefault()}});
@@ -1204,10 +1275,10 @@ function toDrawio(){if(!view)return"";
     if(row.sum){let a0=null,b0=null;
       row.its.forEach(o=>[o.ms?o.d:o.s,o.ms?o.d:o.e].forEach(v=>{if(v!=null){a0=a0==null?v:Math.min(a0,v);b0=b0==null?v:Math.max(b0,v)}}));
       sink=T[0].tl;top=top0+trk[i].pad;
-      if(a0!=null){grp(`${row.cnt}개 행 요약`,()=>{rect(LW+XC(a0),top+20,Math.max(2,(b0-a0)*ppd),8,"",`rounded=1;html=0;fillColor=${K.sm};strokeColor=${K.bd};`);
-        text(LW+XC(b0)+4,top+14,200,20,`${row.cnt}개 행 · ${dur(a0,b0)}(${fmd(a0)}~${fmd(b0)})`,`fontSize=10;fontColor=${K.mut};align=left;`)})}
+      if(a0!=null){grp(`${row.cnt}개 행 요약`,()=>{rect(LW+XC(a0),top+10,Math.max(2,(b0-a0)*ppd),8,"",`rounded=1;html=0;fillColor=${K.sm};strokeColor=${K.bd};`);
+        text(LW+XC(b0)+4,top+4,200,20,`${row.cnt}개 행 · ${dur(a0,b0)}(${fmd(a0)}~${fmd(b0)})`,`fontSize=10;fontColor=${K.mut};align=left;`)})}
       sink=T[0].tm;
-      row.its.forEach(o=>{if(o.ms)rect(LW+XC(o.d)-4,top+20,8,8,"",`${shapeSt(o.kind)}html=0;fillColor=${K.ms};strokeColor=${K.bd};`)});
+      row.its.forEach(o=>{if(o.ms)rect(LW+XC(o.d)-4,top+10,8,8,"",`${shapeSt(o.kind)}html=0;fillColor=${K.ms};strokeColor=${K.bd};`)});
       done();return}
     let bi=0;
     row.its.forEach(o=>{top=top0+trk[i].pad+(trk[i].tk.get(o)??trk[i].c)*RH; // 트랙 오프셋(+ lane 위쪽 여백)
@@ -1968,7 +2039,9 @@ async function pickFile(){
 $("fopen").onclick=pickFile;
 // ---- 즐겨찾기·최근 DB: 이 브라우저(localStorage)에만 저장. 로컬 파일은 파일 핸들을 IndexedDB 에 둔다 (Chrome/Edge: 다시 열 때 권한을 한 번 확인) ----
 const HK="gantt-db-list",HMAX=30,HSHOW=12;
-const hLoad=()=>{try{const v=JSON.parse(localStorage.getItem(HK)||"[]");return Array.isArray(v)?v:[]}catch(e){return[]}};
+const hLoad=()=>{try{const v=JSON.parse(localStorage.getItem(HK)||"[]");if(!Array.isArray(v))return[];
+  if(v.some(x=>x.fav&&x.fo==null)){hFavs(v).forEach((x,i)=>{x.fo=i});try{localStorage.setItem(HK,JSON.stringify(v))}catch(e){}} // 순서 번호가 없는 즐겨찾기(이전 버전에서 저장)는 지금 보이는 순서로 번호를 매겨 고정한다
+  return v}catch(e){return[]}};
 const hSave=l=>{try{localStorage.setItem(HK,JSON.stringify(l))}catch(e){}};
 const idbOpen=()=>new Promise((res,rej)=>{try{const r=indexedDB.open("gantt-master",1);r.onupgradeneeded=()=>r.result.createObjectStore("h");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}});
 const idbDo=async(m,k,v)=>{try{const d=await idbOpen();return await new Promise(res=>{const t=d.transaction("h",m==="get"?"readonly":"readwrite"),st=t.objectStore("h"),q=m==="get"?st.get(k):m==="put"?st.put(v,k):st.delete(k);q.onsuccess=()=>res(q.result);q.onerror=()=>res(undefined)})}catch(e){return undefined}};
@@ -1977,15 +2050,19 @@ const hKey=(k,u)=>{if(k==="gs"){const m=u.match(/\/d\/([\w-]+)/),g=u.match(/[#?&
 const hName=(k,u)=>{if(k==="gs"){const m=u.match(/\/d\/([\w-]+)/);return"Google 시트 …"+(m?m[1].slice(-6):"")}if(k==="nt"){const m=u.replace(/-/g,"").match(/([0-9a-f]{32})/i);return"Notion …"+(m?m[1].slice(-6):"")}
   try{const x=new URL(u);return decodeURIComponent(x.pathname.split("/").filter(Boolean).pop()||x.hostname)}catch(e){return u}};
 async function hRecord(kind,src,name,handle){
-  let l=hLoad(),key=hKey(kind,src),old=null;
-  if(kind==="file"&&handle){for(const it of l){if(it.kind!=="file"||!it.h)continue;const h=await idbDo("get",it.key);try{if(h&&await h.isSameEntry(handle)){key=it.key;break}}catch(e){}}
-    if(key===hKey(kind,src)&&!l.some(x=>x.key===key&&x.h))key="file:"+src+"@"+Date.now().toString(36)} // 같은 이름의 다른 파일이면 별도 항목
-  old=l.find(x=>x.key===key);l=l.filter(x=>x.key!==key);
+  let key=hKey(kind,src);
+  if(kind==="file"&&handle){const l0=hLoad();for(const it of l0){if(it.kind!=="file"||!it.h)continue;const h=await idbDo("get",it.key);try{if(h&&await h.isSameEntry(handle)){key=it.key;break}}catch(e){}}
+    if(key===hKey(kind,src)&&!l0.some(x=>x.key===key&&x.h))key="file:"+src+"@"+Date.now().toString(36)} // 같은 이름의 다른 파일이면 별도 항목
+  if(handle)await idbDo("put",key,handle);
+  let l=hLoad(); // 시간이 걸리는 작업(IndexedDB)이 끝난 뒤 최신 목록을 읽어 그 사이에 바뀐 즐겨찾기 순서·별명을 덮어쓰지 않는다
+  const old=l.find(x=>x.key===key);l=l.filter(x=>x.key!==key);
   const it={key,kind,src,name:name||hName(kind,src),alias:old?old.alias||"":"",fav:old?!!old.fav:false,t:Date.now(),h:kind==="file"&&!!handle};
-  if(old&&old.alias===undefined)it.alias="";if(old&&!name&&old.name)it.name=old.name;
+  if(old&&old.fo!=null)it.fo=old.fo; // 즐겨찾기 순서는 DB 를 다시 열어 기록이 갱신돼도 유지
+  if(old&&!name&&old.name)it.name=old.name;
   l.unshift(it);
   const drop=l.filter(x=>!x.fav).slice(HMAX);drop.forEach(x=>{if(x.h)idbDo("del",x.key)});l=l.filter(x=>!drop.includes(x));
-  if(handle)await idbDo("put",key,handle);hSave(l);return key}
+  hSave(l);return key}
+const hFavs=l=>l.map((x,i)=>[x,i]).filter(q=>q[0].fav).sort((p,q)=>(p[0].fo??1e9+p[1])-(q[0].fo??1e9+q[1])).map(q=>q[0]); // 즐겨찾기 순서: 끌어서 정한 번호(fo) 순, 번호가 없으면 목록 순서
 const hSub=(src,name)=>{const l=hLoad(),key=hKey(hKind(src),src),it=l.find(x=>x.key===key);if(it&&name&&it.name!==name){it.name=name;hSave(l)}};
 // 연결에 성공하면 기록 (원래 함수를 감싼다)
 attach=(o=>async function(h,w){const r=await o(h,w);hRecord("file",h.name,h.name,h);return r})(attach);
@@ -2000,14 +2077,14 @@ const HI={star:'<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="tru
 function closeDbm(){const m=$("dbm");if(m)m.remove();$("fbook").setAttribute("aria-expanded","false")}
 function openDbm(){closeDbm();const m=document.createElement("div");m.id="dbm";m.setAttribute("role","menu");document.body.appendChild(m);$("fbook").setAttribute("aria-expanded","true");drawDbm(m);
   const r=$("fbook").getBoundingClientRect(),w=m.offsetWidth;m.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left))+"px";m.style.top=r.bottom+6+"px"}
-function drawDbm(m,editKey){const l=hLoad(),fav=l.filter(x=>x.fav),rec=l.filter(x=>!x.fav).slice(0,HSHOW);
-  const row=x=>{const t=x.alias||x.name;
+function drawDbm(m,editKey){const l=hLoad(),fav=hFavs(l),rec=l.filter(x=>!x.fav).slice(0,HSHOW);
+  const row=(x,n)=>{const t=x.alias||x.name,bd=n!=null&&n<9?`<kbd class="kn" title="숫자 ${n+1} 키로 열기">${n+1}</kbd>`:"";
     if(editKey===x.key)return`<div class="it" data-k="${esc(x.key)}"><input type="text" value="${esc(x.alias||"")}" placeholder="${esc(x.name)}" aria-label="Nickname" maxlength="60"></div>`;
     return`<div class="it" data-k="${esc(x.key)}"><button class="ic${x.fav?" on":""}" data-a="fav" title="${x.fav?"Remove from favorites":"Add to favorites"}" aria-label="Favorite">${HI.star}</button>
-      <button class="mn2" data-a="open" title="${esc(x.src)}"><span class="nm">${esc(t)}</span><span class="sb"><i>${KT[x.kind]}</i><span>${x.alias?esc(x.name)+" · ":""}${x.kind==="file"?esc(x.src)+" · "+hTime(x.t)+(x.h?"":" · re-select needed"):esc(x.src)}</span></span></button>
-      <button class="ic" data-a="ren" title="Rename (nickname)" aria-label="Rename">${HI.pen}</button><button class="ic x" data-a="del" title="Remove from list" aria-label="Remove">${HI.x}</button></div>`};
-  m.innerHTML=`<h5>Favorites</h5>${fav.length?fav.map(row).join(""):'<div class="em">Click the star on a recent DB to pin it here</div>'}
-    <h5>Recent${rec.length?'<button data-a="clr" title="Remove all recent items (favorites are kept)">Clear</button>':""}</h5>${rec.length?rec.map(row).join(""):'<div class="em">No DB opened yet</div>'}`;
+      <button class="mn2" data-a="open" title="${esc(x.src)}"><span class="nm">${bd}${esc(t)}</span><span class="sb"><i>${KT[x.kind]}</i><span>${x.alias?esc(x.name)+" · ":""}${x.kind==="file"?esc(x.src)+" · "+hTime(x.t)+(x.h?"":" · re-select needed"):esc(x.src)}</span></span></button>
+      ${x.fav?`<button class="ic" data-a="ren" title="Rename (nickname)" aria-label="Rename">${HI.pen}</button>`:""}<button class="ic x" data-a="del" title="Remove from list" aria-label="Remove">${HI.x}</button></div>`};
+  m.innerHTML=`<h5>Favorites</h5>${fav.length?`<div class="favs">${fav.map((x,n)=>row(x,n)).join("")}</div>`:'<div class="em">Click the star on a recent DB to pin it here</div>'}
+    <h5>Recent${rec.length?'<button data-a="clr" title="Remove all recent items (favorites are kept)">Clear</button>':""}</h5>${rec.length?rec.map(x=>row(x)).join(""):'<div class="em">No DB opened yet</div>'}`;
   const inp=m.querySelector("input");if(inp){inp.focus();inp.select();let done=0;
     const fin=ok=>{if(done)return;done=1;if(ok){const l2=hLoad(),it=l2.find(x=>x.key===editKey);if(it){it.alias=inp.value.trim();hSave(l2)}}drawDbm(m)};
     inp.addEventListener("keydown",e=>{e.stopPropagation();if(e.key==="Enter"){e.preventDefault();fin(true)}else if(e.key==="Escape"){e.preventDefault();fin(false)}});inp.addEventListener("blur",()=>fin(true))}}
@@ -2021,13 +2098,27 @@ async function openHist(it){closeDbm();if(!await guard())return;
       await attach(h,w)}
   }catch(err){fst("열지 못했습니다: "+(err&&err.message||err)+(it.kind==="file"?" (파일이 옮겨졌거나 지워졌다면 목록에서 지우고 다시 선택하세요)":""))}}
 window.__hist={hRecord,hLoad,hSave}; // 시험용
+document.addEventListener("keydown",e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const t=e.target,m=$("dbm");
+  if(t&&t.closest&&t.closest('input,textarea,select,[contenteditable]'))return;const dg=$("dlg");if(dg&&!dg.hidden)return;
+  if(e.key===" "||e.code==="Space"){if(!$("fbook")||$("fbook").hidden)return;e.preventDefault();e.stopPropagation();m?closeDbm():openDbm();return}
+  if(m&&/^[1-9]$/.test(e.key)){const f=hFavs(hLoad())[+e.key-1];e.preventDefault();e.stopPropagation();if(f)openHist(f)}},true); // Space: 목록 열기/닫기, 열려 있을 때 1~9: 즐겨찾기 n번째 열기
+let dbmDrag=false;
+// 즐겨찾기 순서 바꾸기: 항목을 누른 채 위아래로 끌면 자리가 바뀐다 (놓으면 저장)
+document.addEventListener("pointerdown",e=>{const m=$("dbm");if(!m||e.button!==0)return;const row=e.target.closest&&e.target.closest(".favs .it");if(!row||e.target.closest(".ic,input"))return;
+  const box=row.parentElement,y0=e.clientY;let on=false;row.classList.add("prs");
+  const mv=ev=>{if(!on){if(Math.abs(ev.clientY-y0)<5)return;on=true;dbmDrag=true;row.classList.add("drg");document.body.style.cursor="grabbing"}
+    const sib=[...box.children].filter(x=>x!==row);let ref=null;for(const x of sib){const r=x.getBoundingClientRect();if(ev.clientY<r.top+r.height/2){ref=x;break}}
+    if(ref!==row.nextElementSibling)box.insertBefore(row,ref)};
+  const up=()=>{row.classList.remove("prs");window.removeEventListener("pointermove",mv);window.removeEventListener("pointerup",up);window.removeEventListener("pointercancel",up);document.body.style.cursor="";
+    if(on){const keys=[...box.children].map(x=>x.dataset.k),l=hLoad();keys.forEach((k,i)=>{const it=l.find(x=>x.key===k);if(it)it.fo=i});hSave(l);setTimeout(()=>{dbmDrag=false},0);const mm=$("dbm");if(mm)drawDbm(mm)}};
+  window.addEventListener("pointermove",mv);window.addEventListener("pointerup",up);window.addEventListener("pointercancel",up)});
 $("fbook").onclick=e=>{e.stopPropagation();$("dbm")?closeDbm():openDbm()};
 document.addEventListener("pointerdown",e=>{const m=$("dbm");if(m&&!m.contains(e.target)&&!e.target.closest("#fbook"))closeDbm()},true);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("dbm")&&!e.target.closest("#dbm input")){closeDbm();e.stopPropagation()}},true);
-document.addEventListener("click",e=>{const m=$("dbm");if(!m||!m.contains(e.target))return;const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,row=b.closest(".it"),key=row&&row.dataset.k,l=hLoad(),it=l.find(x=>x.key===key);
+document.addEventListener("click",e=>{const m=$("dbm");if(!m||!m.contains(e.target))return;if(dbmDrag){e.preventDefault();e.stopPropagation();return}const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,row=b.closest(".it"),key=row&&row.dataset.k,l=hLoad(),it=l.find(x=>x.key===key);
   if(a==="clr"){l.filter(x=>!x.fav&&x.h).forEach(x=>idbDo("del",x.key));hSave(l.filter(x=>x.fav));drawDbm(m)}
   else if(!it)return;
-  else if(a==="fav"){it.fav=!it.fav;hSave(l);drawDbm(m)}
+  else if(a==="fav"){if(!it.fav){hFavs(l).forEach((x,i)=>{x.fo=i});it.fav=true;it.fo=l.filter(x=>x.fav).length-1}else{it.fav=false;delete it.fo;hFavs(l).forEach((x,i)=>{x.fo=i})}hSave(l);drawDbm(m)}
   else if(a==="ren")drawDbm(m,key)
   else if(a==="del"){if(it.h)idbDo("del",key);hSave(l.filter(x=>x.key!==key));drawDbm(m)}
   else if(a==="open")openHist(it)});
@@ -2047,7 +2138,7 @@ window.__attachFile=attach;window.__xlsx=xlsxToText;window.__addDep=addDep;windo
 function setMode(m){if(m==="edit"&&GS&&FH!==gsFile){gsEnter();return} // 구글 시트는 먼저 로그인
   EDIT=m==="edit"&&canWrite;$("chart").classList.toggle("edit",EDIT);
   $("modesw").querySelectorAll("button").forEach(b=>b.setAttribute("aria-checked",b.dataset.m===(EDIT?"edit":"view")));
-  hideCard();closeEd();OSEL.clear();CSEL=null;CPY=null;pgOff();selDraw();updUndo();if(typeof hideCur==="function")hideCur()}
+  hideCard();closeEd();OSEL.clear();CSEL=null;CPY=null;pgOff();selDraw();if(window.__vsDraw)window.__vsDraw();updUndo();if(typeof hideCur==="function")hideCur()}
 document.addEventListener("keydown",e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const t=e.target;
   if(t&&t.closest&&t.closest('input:not([type=checkbox]):not([type=range]),textarea,select,[contenteditable]'))return;
   const k=keyOf(e),b=k==="v"?$("modesw").querySelector('[data-m="view"]'):k==="e"?$("modesw").querySelector('[data-m="edit"]'):null;
