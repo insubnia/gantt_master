@@ -26,7 +26,7 @@ def check_columns(table):
 def warn_bad_dates(table):
     """존재하지 않는 날짜(예: 2026-11-31)를 알려준다. 차트는 월말로 보정해 그린다."""
     for i, row in enumerate(table.rows, start=2):
-        for name in ("Start Date", "Finish Date", "Completed Date", "착수일", "완료일"):
+        for name in ("Start Date", "Finish Date", "Completed Date", "Actual Start"):
             v = table.get(row, name)
             m = DATE_RE.search(v)
             if not m:

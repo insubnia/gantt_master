@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Gantt Master Pro</title>
-<meta name="template-version" content="0.41.0">
+<meta name="template-version" content="0.42.0">
 <meta name="google-client-id" content="">
 <meta name="theme-default" content="system">
 <style>
@@ -29,7 +29,7 @@ details[open]>summary{min-height:26px}
 summary{cursor:pointer;font-weight:600;width:fit-content;max-width:100%;padding:2px 6px 2px 0}
 #chk ul{margin:6px 0 0;padding-left:20px;font-size:13px}
 #chk summary{color:var(--late)}
-.tw{margin-top:8px;max-height:min(46vh,420px);overflow:auto;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+.tw{margin-top:8px;max-height:294px; /* 머리글 + 데이터 10행 (가로 스크롤바 포함) */overflow:auto;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
 .tw table{border-collapse:separate;border-spacing:0;font-size:12px;line-height:1.35;width:max-content;min-width:100%}
 .tw th,.tw td{padding:4px 10px;border-bottom:1px solid var(--line);border-right:1px solid var(--line);white-space:nowrap;max-width:280px;overflow:hidden;text-overflow:ellipsis;text-align:left;vertical-align:top}
 .tw th{position:sticky;top:0;z-index:2;background:var(--grp);color:var(--fg);font-weight:700;border-bottom:2px solid var(--yr)}
@@ -183,6 +183,11 @@ svg.dep path.halo{stroke:var(--dep-glow);stroke-width:10px;stroke-opacity:0;stro
 svg.dep path.halo.on{stroke-width:10px;stroke-opacity:.45}
 .pl.dend{box-shadow:0 0 0 2px var(--dep-glow),0 0 8px 1px var(--dep-glow)}
 .ms.dend{filter:drop-shadow(0 0 1.5px var(--dep-glow)) drop-shadow(0 0 4px var(--dep-glow))}           /* 관련된 선(올린 막대의 선행/후행, 또는 올린 선 근처)은 굵고 진하게. 다른 선은 그대로 둔다 */
+.pl.dind{box-shadow:0 0 0 2px color-mix(in srgb,var(--g) calc(var(--lv)*100%),transparent),0 0 8px 1px color-mix(in srgb,var(--g) calc(var(--lv)*100%),transparent)}
+.ms.dind{filter:drop-shadow(0 0 1.5px color-mix(in srgb,var(--g) calc(var(--lv)*100%),transparent)) drop-shadow(0 0 4px color-mix(in srgb,var(--g) calc(var(--lv)*100%),transparent))}
+.dup{--g:var(--dep-glow)}.ddn{--g:var(--dep)} /* 간접 선행(초록 계열)·간접 후행(파랑 계열): 깊을수록 --lv 가 작아 연해진다 */
+svg.dep path.halo.dind{stroke:var(--g);stroke-opacity:calc(.45*var(--lv))}
+#chart.dgl :is(.pl,.ms):not(.dend):not(.dind){opacity:.55;transition:opacity .12s}
 .vl{position:absolute;transform:translateX(-50%);z-index:3;padding:0 4px;border-radius:3px;background:color-mix(in srgb,var(--bg) 85%,transparent);font-size:11px;line-height:14px;color:var(--hl);white-space:nowrap;text-align:center}
 .vl b{display:block;font-weight:700}
 .sel{position:absolute;top:0;bottom:0;z-index:5;pointer-events:none;background:color-mix(in srgb,var(--plan) 16%,transparent);border-left:1px solid var(--plan);border-right:1px solid var(--plan)}
@@ -497,22 +502,21 @@ document.addEventListener("keydown",e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.rep
 document.addEventListener("keyup",e=>{if(keyOf(e)==="f"&&FOCT){FOCT=false;applyFocus()}});window.addEventListener("blur",()=>{if(FOCT){FOCT=false;applyFocus()}});
 // 차트 단축키 목록. 새 단축키는 여기에 추가하면 ? 도움말에 자동으로 표시된다. [키 표시, 설명]
 const KEYS=[
-  ["편집: 기간 끌기","초일/15일/말일에 자석처럼 붙음 · Alt/Option 을 누르고 끌면 일 단위"],
-  ["Alt+Shift + 끌기","(편집) 항목에서 바로 의존성 연결선 끌어내기"],
-  ["Alt/Option + 휠","시간축 확대/축소 (마우스 위치 기준)"],
-  ["+ / -","시간축 확대 / 축소 (화면 가운데 기준)"],
-  ["왼쪽 칸 선택 + / -","(View) 왼쪽 패널 칸을 클릭·Shift/Ctrl 클릭·끌어서 고른 뒤 + 펼치기 / - 접기 (Esc 해제)"],
-  ["T","오늘 날짜로 이동"],
+  ["끌기","[Edit] 기간 이동·조절 (Alt/⌥: 일 단위)"],
+  ["Alt/⌥ + 휠","Zoom (마우스 위치 기준)"],
+  ["+ / -","Zoom (화면 중앙 기준)"],
+  ["+ / - (칸 선택 후)","[View] 왼쪽 패널 칸 펼치기 / 접기 (Esc 해제)"],
+  ["T","오늘로 이동"],
   ["W","주간 단위 Zoom (오늘 중심)"],
-  ["D","의존성 화살표 켜기/끄기"],
-  ["F / Shift+F","일(날짜)이 보이는 확대 단계에서 Focus 기간(오늘 -2주 ~ +1주)을 헤더 괄호와 음영으로 표시: F 는 누르고 있는 동안만, Shift+F 는 켜고 끄기"],
-  ["R / Shift+R","(View) 기한 임박·지연 마일스톤 강조: R 은 누르고 있는 동안만, Shift+R 은 켜고 끄기 (Risk 버튼과 같음)"],
-  ["Ctrl/⌘ + S","편집 내용을 파일에 저장 (DB 연결 후)"],
-  ["V / E","View / Edit 모드 전환 (DB 연결 후)"],
-  ["Ctrl/⌘ + C / V","(Edit) 선택한 객체 또는 행 그룹 복사 / 붙여넣기"],
-  ["Delete","(Edit) 선택한 객체·의존성 선 또는 lane(행 그룹) 삭제"],
-  ["Space","즐겨찾기·최근 DB 목록 열기/닫기"],
-  ["?","이 도움말 열기/닫기"],
+  ["D","의존성 표시"],
+  ["F / Shift+F","Focus 기간 (F: 누르는 동안, Shift+F: 유지)"],
+  ["R / Shift+R","[View] Risk 강조 (R: 누르는 동안, Shift+R: 유지)"],
+  ["Ctrl/⌘ + S","[Edit] 저장"],
+  ["V / E","View / Edit 모드 전환"],
+  ["Ctrl/⌘ + C / V","[Edit] 복사 / 붙여넣기"],
+  ["Delete","[Edit] 삭제"],
+  ["Space","즐겨찾기·최근 DB 목록"],
+  ["?","도움말"],
 ];
 // 데이터를 읽을 때 이름이 실제로 있는 Level AUTO_COLLAPSE_FROM(기본 4) 이상의 그룹(L4, L5)은 접힌 상태로 시작한다. 단, 하위가 모두 이름 있는 L3 는 L3 만 접고 그 바로 아래 L4 는 펼쳐 둔다.
 // L4 가 비어 있는 행(예: JX2 (CO1) 의 PROTO·M/Car 마일스톤 lane)은 L3 에 속한 것이므로 접지 않는다. L4 를 명시한 행(예: V&V)만 요약 행으로 접힌다.
@@ -535,10 +539,10 @@ let LOADED=""; // 마지막으로 그린 표 텍스트 (동적 HTML 저장 시 �
 let view=null; // 마지막 render의 좌표계 {mn, ppd, LW, today, W}
 // 내장 예시: 데이터가 비어 있는 파일(배포용 gantt_master.html)을 열 때 보이는 표. 날짜는 '오늘'(이 컴퓨터의 날짜) 기준 일수로 열 때마다 계산해 언제 열어도 오늘 선 주변에 일정이 온다
 const SAMPLE=(()=>{const t0=todayDay(),d=n=>n==null?"":new Date((t0+n)*D).toISOString().slice(0,10),R=[];
-  R.push(["ID","L1","L2","L3","L4","Name","Description","Start Date","Finish Date","Shape","착수일","완료일","Status","Color","L1 Color","Font Size","Figure Scale","Predecessors","Completed Date"]);
-  const row=(l1,l2,l3,l4,name,s,e,shape,o={})=>R.push([o.id||"",l1,l2,l3,l4,name,o.desc||"",d(s),d(e),shape||"",d(o.act),d(o.done),o.status||"",o.color||"",o.l1c||"",o.fz||"",o.fig||"",o.pre||"",d(o.cdone)]);
+  R.push(["ID","L1","L2","L3","L4","Name","Description","Start Date","Finish Date","Completed Date","Shape","Actual Start","Status","Color","L1 Color","Font Size","Figure Scale","Predecessors"]);
+  const row=(l1,l2,l3,l4,name,s,e,shape,o={})=>R.push([o.id||"",l1,l2,l3,l4,name,o.desc||"",d(s),d(e),d(o.cdone!=null?o.cdone:o.done),shape||"",d(o.act),o.status||"",o.color||"",o.l1c||"",o.fz||"",o.fig||"",o.pre||""]);
   const A="Program Alpha",B="Platform SW",C="Validation";
-  // 기간 막대: 완료(초록)/진행/지연(빨강), 실적 막대(착수일~완료일), 설명, 의존성, 서로 겹치는 막대(트랙 분리)
+  // 기간 막대: 완료(초록)/진행/지연(빨강), 실적 막대(Actual Start~Completed Date), 설명, 의존성, 서로 겹치는 막대(트랙 분리)
   row(A,"Design","","","Concept",-150,-85,"",{id:"A01",status:"완료",act:-148,done:-80,l1c:"#002c5f",desc:"요구사항 정리와 기본 구조 확정"});
   row(A,"Design","","","Detailed Design",-84,20,"",{id:"A02",pre:"A01",act:-80,desc:"마우스를 올리면 설명·선행/후행·기간이 카드로 보입니다"});
   row(A,"Development","Platform","","Core Module A",36,110,"",{id:"B01",pre:"A03",status:"지연",act:38});
@@ -592,7 +596,8 @@ function parse(t){
   row.push(f);rows.push(row);
   return rows.filter(x=>x.some(v=>v.trim()));
 }
-const k=s=>{const t=(s||"").toLowerCase().replace(/[\s_]/g,"");return t==="finishdate"?"enddate":t}; // "Finish Date" 와 예전 이름 "End Date" 는 같은 열로 본다
+const COLALIAS={finishdate:"enddate",actualstartdate:"actualstart","착수일":"actualstart","완료일":"completeddate"}; // 예전 열 이름도 같은 열로 본다: End Date→Finish Date, 착수일→Actual Start, 완료일→Completed Date
+const k=s=>{const t=(s||"").toLowerCase().replace(/[\s_]/g,"");return COLALIAS[t]||t}
 function pd(s){s=(s||"").trim();if(!s)return null;
   const m=s.match(/(\d{4})\s*[-./년]\s*(\d{1,2})\s*[-./월]\s*(\d{1,2})/);
   if(m){const y=+m[1],mo=+m[2]-1,last=new Date(Date.UTC(y,mo+1,0)).getUTCDate();
@@ -612,7 +617,7 @@ function model(rows){
   return rows.slice(1).map((r,i)=>{
     const p=Array.from({length:MAXL},(_,j)=>g(r,"l"+(j+1)));
     const o={i,id:g(r,"id"),p,l1:p[0],name:g(r,"name"),desc:g(r,"description"),
-      rs:g(r,"startdate"),re:g(r,"enddate"),s:pd(g(r,"startdate")),e:pd(g(r,"enddate")),as:pd(g(r,"착수일")),ae:pd(g(r,"완료일")),rcd:g(r,"completeddate"),cd:pd(g(r,"completeddate")),
+      rs:g(r,"startdate"),re:g(r,"enddate"),s:pd(g(r,"startdate")),e:pd(g(r,"enddate")),as:pd(g(r,"actualstart")),ae:pd(g(r,"completeddate")),rcd:g(r,"completeddate"),cd:pd(g(r,"completeddate")),
       st:g(r,"status"),fzRaw:g(r,"fontsize"),figRaw:g(r,"figurescale")||g(r,"figuresize"),fz:sizeOf(sizeSpec(g(r,"fontsize")),12,8,20),fs:Math.min(2,Math.max(.5,parseFloat(g(r,"figurescale")||g(r,"figuresize"))||1)),
       sd:[g(r,"startdependency"),g(r,"predecessors"),g(r,"선행"),g(r,"dependencies")].filter(Boolean).join(", "),ed:g(r,"enddependency")}; // Predecessors(예전 이름 Dependencies): 선행 행의 ID 목록 (선행 종료 -> 이 항목 시작)
     const sh=g(r,"shape").replace(/[\\\s]/g,"");o.sh=sh;
@@ -723,7 +728,7 @@ function check(){
     if(sh&&o.s!=null&&o.e!=null&&o.s!==o.e&&!o.bandSh&&!o.line)w.push(nm(o)+": Shape가 있는데 기간(막대) 날짜가 입력됨");
     if(o.fzRaw&&!sizeSpec(o.fzRaw))w.push(nm(o)+`: Font Size '${o.fzRaw}'는 숫자가 아님 (예: 14, +1, -2) → 기본값 12 사용`);
     if(o.figRaw&&!(parseFloat(o.figRaw)>0))w.push(nm(o)+`: Figure Scale '${o.figRaw}'는 0보다 큰 숫자가 아님 (예: 0.8, 1.5) → 배율 1 사용`);
-    if(o.ae!=null&&o.as==null)w.push(nm(o)+": 완료일만 있고 착수일 없음");
+    if(o.ae!=null&&o.as==null&&!o.ms)w.push(nm(o)+": Completed Date만 있고 Actual Start 없음");
     if(!o.name&&!o.p.slice(1).some(Boolean))w.push(nm(o)+": Name과 하위 레벨(L2~)이 모두 없음");
     for(let c=1;c<MAXL;c++)if(!o.p[c-1]&&o.p[c]){w.push(nm(o)+`: L${c}가 비었는데 L${c+1}가 있음`);break}
   });
@@ -898,6 +903,8 @@ const BND_ST=["2px solid var(--yr)","1px solid var(--mut)"]; // L1, L2 경계선
 const STUB=12;
 const DEP_ANGLE=90; // 의존성 선: 선행 끝~후행 시작을 이은 직선의 기울기(가로 dx, 세로 dy 픽셀)가 수평 기준 이 각도(°) 이하이면 직선(90 = 날짜가 같아 수직인 선까지 직선), 그보다 가파르면 S자 곡선. 후행이 선행보다 앞서는(정합성이 안 맞는, 왼쪽으로 향하는) 선은 항상 S자 곡선. 확대(1일=더 많은 px)할수록 같은 일수 간격도 완만해져 직선이 늘고, 축소하면 S자가 늘어난다
 // 직선일 때 양 끝은 도형 한가운데가 아니라 '도형 + 그 도형에 속한 글자(이름·날짜)' 덩어리의 바깥에서 시작/끝나도록 ra/rb(끝점 기준 사각형 목록)로 잘라낸다
+// 의존성 선이 붙는 세로 위치(행 위 기준): 막대는 실제 막대의 가운데, 띠·선은 26, 마일스톤은 행 가운데(도형 오프셋은 msRects 가 반영)
+function depCy(o,band){if(o.ms||o.s==null||o.e==null)return RH/2;if(band||o.line)return 26;const bh=Math.round(24*o.fs);return Math.round((RH-14-bh)/2)+bh/2}
 function msRects(o){if(!o.ms)return null; // 마일스톤: 도형, 위쪽 이름, 아래쪽 날짜 (끝점 = 행 가운데 기준 오프셋, 여유 2px)
   const se=starE(o),q=(o.kind==="st"?starQ(msSize(o).s)/2-1:msSize(o).s/2),L=o.text.split("\n").length,nt=(L>1?17-MS_LH*L:3)-RH/2-se.u,G=2,R=[o.kind==="st"?{l:-.951*q,r:.951*q,t:2-q,b:2+.809*q}:{l:-q,r:q,t:2-q,b:2+q}],add=(w,t,b)=>{if(w>0)R.push({l:-w/2,r:w/2,t,b})};
   add(textW(o.text,o.fz,600),nt,nt+14*L);add(textW(msDt(o),11,400),34-RH/2+se.d,47-RH/2+se.d);
@@ -1070,7 +1077,7 @@ function render(){
   flat.forEach(({o,i,tk})=>{if(o.s==null&&o.e==null)return;
     [[o.sd,begs],[o.ed,ends]].forEach(([v,fx],ki)=>{
       (v||"").split(/[,\s;]+/).filter(Boolean).forEach(id=>{const p=pos[id];if(!p||(p.o.s==null&&p.o.e==null))return;
-        const x1=ends(p),y1=RY[p.i]+trk[p.i].pad+p.tk*RH+RH/2,x2=fx({o}),y2=RY[i]+trk[i].pad+tk*RH+RH/2;
+        const x1=ends(p),y1=RY[p.i]+trk[p.i].pad+p.tk*RH+depCy(p.o,trk[p.i].band?.has(p.o)),x2=fx({o}),y2=RY[i]+trk[i].pad+tk*RH+depCy(o,trk[i].band?.has(o));
         const c=depPath(x1,y1,x2,y2,ppd,msRects(p.o),msRects(o));nDep++;dv+=`<path class="halo" d="${c.d}" data-a="${esc(p.o.id||"")}" data-b="${esc(o.id||"")}" fill="none"/><path d="${c.d}" data-a="${esc(p.o.id||"")}" data-b="${esc(o.id||"")}" data-k="${ki?"e":"s"}" fill="none" stroke="var(--dep)" stroke-width="${DEP_W}" stroke-dasharray="${DEP_DASH}" stroke-linejoin="round" shape-rendering="geometricPrecision" marker-end="url(#ar)"></path><path class="hit" d="${c.d}" data-a="${esc(p.o.id||"")}" data-b="${esc(o.id||"")}" data-k="${ki?"e":"s"}" fill="none" stroke="transparent" stroke-width="${DEP_HIT}"></path>`})})});
   const svg=`<svg class="ov" style="top:${HH}px" shape-rendering="crispEdges" width="${W}" height="${TH}"><defs></defs>${ov}</svg>`;
   // 의존성 화살표는 화면의 모든 것(막대·마일스톤·실적 막대·세로선 라벨) 위에 그린다
@@ -1088,7 +1095,7 @@ $("chart").addEventListener("scroll",stickVl,{passive:true});
 
 // Sourced DB 표 보기(읽기용): 머리글 고정, 줄 번호, 줄무늬, 날짜는 고정폭, 긴 칸은 … 로 줄이고 마우스를 올리면 전체
 function renderTbl(){const el=$("tbl");if(!el||!ROWS.length)return;
-  const H=ROWS[0],kk=H.map(k),isL=i=>/^l[1-5]$/.test(kk[i]),isD=i=>["startdate","enddate","completeddate","착수일","완료일"].includes(kk[i]);
+  const H=ROWS[0],kk=H.map(k),isL=i=>/^l[1-5]$/.test(kk[i]),isD=i=>["startdate","enddate","completeddate","actualstart"].includes(kk[i]);
   let h='<table><thead><tr><th class="n">#</th>'+H.map(c=>`<th title="${esc(c)}">${esc(c)}</th>`).join("")+"</tr></thead><tbody>";
   for(let r=1;r<ROWS.length;r++){const row=ROWS[r];h+=`<tr><td class="n">${r}</td>`+H.map((c,i)=>{const v=(row[i]||"").replace(/\r/g,"");
     return `<td class="${isL(i)?"l":isD(i)?"d":""}${v?"":" e"}" title="${esc(v)}">${v?esc(v).replace(/\n/g," ⏎ "):"·"}</td>`}).join("")+"</tr>"}
@@ -1096,7 +1103,7 @@ function renderTbl(){const el=$("tbl");if(!el||!ROWS.length)return;
 $("srcv")&&$("srcv").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const t=b.dataset.v==="t";
   $("srcv").querySelectorAll("button").forEach(x=>x.setAttribute("aria-checked",x===b));$("tbl").hidden=!t;$("src").hidden=t});
 function load(text){
-  try{const rows=parse(text);if(rows.length<2)throw 0;M=model(rows);ROWS=rows;LOADED=text;renderTbl()}
+  try{const rows=parse(text);if(rows.length<2)throw 0;M=model(rows);ROWS=rows;LOADED=text;renderTbl();if(sampleUp&&text!==SAMPLE_TXT){sampleUp=false;$("src").closest("details").open=false}}
   catch(e){$("chart").innerHTML='<p class="mut" style="padding:12px">표를 읽지 못했습니다. 첫 줄에 열 이름이 있는 탭 또는 쉼표 구분 데이터를 붙여넣어 주세요.</p>';return}
   // 실제 값이 있는 최대 깊이까지만 열을 그린다 (L4/L5가 비어 있으면 L3까지)
   NL=Math.max(1,...M.map(o=>o.p.reduce((d,v,j)=>v?j+1:d,0)));
@@ -1133,6 +1140,8 @@ $("l1rst").onclick=()=>{L1S.clear();$("l1in").value="";l1Draw();render()};
 document.addEventListener("pointerdown",e=>{if(!$("l1box").contains(e.target))l1Open(false)}); // 바깥 클릭으로 닫기
 const emb=($("data")?.textContent||"").trim();
 $("src").value=emb||sampleText();
+const SAMPLE_TXT=emb?null:$("src").value;let sampleUp=!emb; // 내장 예시를 처음 띄울 때만 Sourced DB 를 펼쳐 둔다. 다른 DB 를 소싱하면 load() 가 접는다
+if(sampleUp)$("src").closest("details").open=true;
 $("src").addEventListener("change",()=>load($("src").value)); // 표를 직접 고치고 입력창을 벗어나면 다시 그린다
 $("chart").addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("button.tg");if(!b)return;
   const k=b.dataset.k;
@@ -1245,9 +1254,10 @@ $("chart").addEventListener("dblclick",e=>{const h=e.target.closest&&e.target.cl
 const CREDIT={name:"Insub Song",team:"AD SE1 Team",company:"Hyundai Motor Company",email:"insub@hyundai.com",year:2026};
 const creditHtml=()=>{if(!CREDIT.name)return"";const v=document.querySelector('meta[name="template-version"]');
   return`<div class="cr"><b>Gantt Master${v?" v"+esc(v.content):""}</b><br>© ${CREDIT.year} ${[CREDIT.name,CREDIT.team,CREDIT.company].filter(Boolean).map(esc).join(" · ")}${CREDIT.email?`<br><a href="mailto:${esc(CREDIT.email)}">${esc(CREDIT.email)}</a>`:""}</div>`};
-$("help").innerHTML=`<h3>단축키</h3><table>${KEYS.filter(([k])=>CAN_EDIT||k!=="Space").map(([k,d])=>`<tr><td><kbd>${esc(k)}</kbd></td><td>${esc(d)}</td></tr>`).join("")}</table>${creditHtml()}`;
+$("help").innerHTML=`<h3>단축키</h3><table>${KEYS.filter(([k])=>CAN_EDIT||k!=="Space").map(([k,d])=>`<tr><td><kbd>${esc(k)}</kbd></td><td>${esc(d).replace(/\[(View|Edit)\]/g,"<b>[$1]</b>")}</td></tr>`).join("")}</table>${creditHtml()}`;
 const toggleHelp=on=>{$("help").hidden=on==null?!$("help").hidden:!on};
 $("helpbtn").onclick=()=>toggleHelp();
+document.addEventListener("pointerdown",e=>{if(!$("help").hidden&&!$("help").contains(e.target)&&!$("helpbtn").contains(e.target))toggleHelp(false)}); // 도움말 밖을 누르면 닫기
 // 시간축 확대/축소: 슬라이더 값을 바꾸고 다시 그린 뒤, 기준 날짜가 같은 화면 위치에 오도록 스크롤 보정
 // 보이는 시간축 영역의 중앙 날짜를 기준으로 한 단계 확대(+1)/축소(-1)
 function zoomStep(dir){const ch=$("chart");if(!view)return zoomTo(+$("zoom").value+dir);
@@ -1471,7 +1481,7 @@ function toDrawio(){if(!view)return"";
   const edgeCells=[],endX=q=>LW+(q.o.ms?XC(dvd(q.o)):XC(q.o.e)),begX=q=>LW+(q.o.ms?XC(dvd(q.o)):XC(q.o.s)); // 화면과 같은 의존성 경로(꺾이는 점)를 waypoint 로 함께 내보낸다
   flat.forEach(f=>[[f.o.sd,"entryX=0;entryY=0.5;",begX],[f.o.ed,"entryX=1;entryY=0.5;",endX]].forEach(([v,ent,fx])=>
     (v||"").split(/[,\s;]+/).filter(Boolean).forEach(d=>{const p=pos[d];if(!p||(p.o.s==null&&p.o.e==null))return;
-      const dp=depPath(endX(p),p.top+RH/2,fx(f),f.top+RH/2,ppd,msRects(p.o),msRects(f.o)),mid=dp.pts.slice(1,-1).map(q=>`<mxPoint x="${r2(q[0])}" y="${r2(q[1])}"/>`).join("");
+      const dp=depPath(endX(p),p.top+depCy(p.o,trk[p.i].band?.has(p.o)),fx(f),f.top+depCy(f.o,trk[f.i].band?.has(f.o)),ppd,msRects(p.o),msRects(f.o)),mid=dp.pts.slice(1,-1).map(q=>`<mxPoint x="${r2(q[0])}" y="${r2(q[1])}"/>`).join("");
       edgeCells.push(`<mxCell id="c${id++}" style="html=0;${dp.straight?"":"curved=1;"}endArrow=block;endFill=1;strokeColor=${K.dep};strokeOpacity=${DEP_OP*100};strokeWidth=${DEP_W};dashed=1;dashPattern=${DEP_DASH};${dp.straight?"":`exitX=1;exitY=0.5;${ent}`}" edge="1" parent="1"${dp.straight?"":` source="${p.cid}" target="${f.cid}"`}><mxGeometry relative="1" as="geometry">${dp.straight?`<mxPoint x="${r2(dp.pts[0][0])}" y="${r2(dp.pts[0][1])}" as="sourcePoint"/><mxPoint x="${r2(dp.pts[1][0])}" y="${r2(dp.pts[1][1])}" as="targetPoint"/>`:`<Array as="points">${mid}</Array>`}</mxGeometry></mxCell>`)})));
   sink=cells;rect(1,1,LW+W-2,H-2,"",`rounded=1;absoluteArcSize=1;arcSize=8;html=0;fillColor=none;strokeColor=${K.yr};strokeWidth=2;`); // 차트를 감싸는 굵은 테두리 (화면의 #chart 테두리)
   cells.push(...actCells,...vlCells,...($("chart").classList.contains("nodep")?[]:edgeCells)); // 화면에서 의존성을 껐으면 내보내기에서도 뺀다; // 의존성 화살표가 맨 위
@@ -1487,17 +1497,31 @@ $("drawio").onclick=()=>{const xml=toDrawio();if(!xml)return;
 // ---- 의존성 선 강조: 막대/마일스톤/선에 마우스를 올리면 그 항목에 연결된 선만 굵고 진하게, 나머지는 흐리게 ----
 {const chart=$("chart");let cur=null;
   const vis=d=>[...d.querySelectorAll("path[data-a]:not(.hit)")],rings=()=>chart.querySelectorAll(".dend");
-  const clear=()=>{const d=chart.querySelector("svg.dep");if(d)d.querySelectorAll("path.on").forEach(e=>e.classList.remove("on"));rings().forEach(e=>e.classList.remove("dend"));cur=null};
+  const IND_LV=[1,1,.6,.35,.2]; // 간접 의존 깊이(1=직접)별 진하기. 배열 길이-1 = 최대 깊이(4)
+  const clearInd=()=>{chart.classList.remove("dgl");chart.querySelectorAll(".dind").forEach(e=>{e.classList.remove("dind","dup","ddn");e.style.removeProperty("--lv")})};
+  const clear=()=>{const d=chart.querySelector("svg.dep");if(d)d.querySelectorAll("path.on").forEach(e=>e.classList.remove("on"));rings().forEach(e=>e.classList.remove("dend"));clearInd();cur=null};
+  // 항목에 올렸을 때: 직접 연결(깊이 1)은 기존 강조, 선행/후행을 따라 최대 깊이까지 간접 항목·선을 깊이에 따라 연하게 칠한다 (선행=초록, 후행=파랑 계열)
+  function indirect(d,id){clearInd();const E=[...d.querySelectorAll("path[data-a]:not(.hit):not(.halo)")];if(!E.length)return;
+    const seen=new Map([[id,0]]),mark=(el,dir,dep)=>{el.classList.add("dind",dir);el.style.setProperty("--lv",IND_LV[dep])};
+    [["dup","a","b"],["ddn","b","a"]].forEach(([dir,far,near])=>{let fr=new Set([id]);
+      for(let dep=1;dep<IND_LV.length&&fr.size;dep++){const nx=new Set();
+        E.forEach(q=>{if(!fr.has(q.dataset[near])||!q.dataset[far])return;const f=q.dataset[far];
+          if(dep>=2)d.querySelectorAll(`path.halo[data-a="${CSS.escape(q.dataset.a)}"][data-b="${CSS.escape(q.dataset.b)}"]`).forEach(h=>mark(h,dir,dep));
+          if(!seen.has(f)){seen.set(f,dep);nx.add(f);
+            if(dep>=2)chart.querySelectorAll(`.pl[data-oid="${CSS.escape(f)}"],.ms[data-oid="${CSS.escape(f)}"]`).forEach(el=>mark(el,dir,dep))}});
+        fr=nx}});
+    chart.classList.add("dgl")}
   chart.addEventListener("mouseover",e=>{const d=chart.querySelector("svg.dep");if(!d)return;
     const path=e.target.closest&&e.target.closest("svg.dep path.hit"),it=!path&&e.target.closest&&e.target.closest("[data-oid]");
     const key=path?"p"+path.dataset.a+">"+path.dataset.b:it?"i"+it.dataset.oid:null;if(key===cur)return;
     if(!key){clear();return}
     const hit=path?vis(d).filter(q=>q.dataset.a===path.dataset.a&&q.dataset.b===path.dataset.b):vis(d).filter(q=>q.dataset.a===it.dataset.oid||q.dataset.b===it.dataset.oid);
     if(!hit.length){clear();return}
-    cur=key;d.querySelectorAll("path.on").forEach(q=>q.classList.remove("on"));hit.forEach(q=>q.classList.add("on"));
+    cur=key;clearInd();d.querySelectorAll("path.on").forEach(q=>q.classList.remove("on"));hit.forEach(q=>q.classList.add("on"));
     rings().forEach(q=>q.classList.remove("dend")); // 연결된 선행·후행 항목(도형·막대)에 테두리
     const ids=new Set();hit.forEach(q=>{ids.add(q.dataset.a);ids.add(q.dataset.b)});
-    ids.forEach(x=>{if(x)chart.querySelectorAll(`.pl[data-oid="${CSS.escape(x)}"],.ms[data-oid="${CSS.escape(x)}"]`).forEach(q=>q.classList.add("dend"))})});
+    ids.forEach(x=>{if(x)chart.querySelectorAll(`.pl[data-oid="${CSS.escape(x)}"],.ms[data-oid="${CSS.escape(x)}"]`).forEach(q=>q.classList.add("dend"))});
+    if(it)indirect(d,it.dataset.oid)});
   chart.addEventListener("mouseleave",clear)}
 
 // ---- PowerPoint 내보내기: toDrawio() 가 만든 도형 목록(좌표·색·글꼴)을 그대로 읽어 편집 가능한 .pptx 로 만든다 ----
@@ -2053,8 +2077,8 @@ async function xlsxToText(buf){const list=await zipList(buf),dec=new TextDecoder
     for(let r=rowN(a);r<=rowN(b);r++)for(let c=colN(a);c<=colN(b);c++)if(!G.has(r+","+c))G.set(r+","+c,v)});
   if(!G.size)throw new Error("시트가 비어 있습니다");let nr=0,nc=0;G.forEach((_,k)=>{const[r,c]=k.split(",");nr=Math.max(nr,+r+1);nc=Math.max(nc,+c+1)});
   let rows=[];for(let r=0;r<nr;r++){const a=[];for(let c=0;c<nc;c++)a.push(G.get(r+","+c)||"");rows.push(a)}
-  const kn=new Set(["id","l1","l2","l3","l4","l5","name","startdate","enddate","completeddate","shape","description","status","착수일","완료일","fontsize","figurescale","figuresize","color","l1color","predecessors","dependencies","seq","순서"]);
-  const nm=v=>{const t=(v||"").toLowerCase().replace(/[\s_]/g,"");return t==="finishdate"?"enddate":t};let h=0;for(let i=0;i<Math.min(30,rows.length);i++)if(rows[i].filter(v=>kn.has(nm(v))).length>=2){h=i;break}
+  const kn=new Set(["id","l1","l2","l3","l4","l5","name","startdate","enddate","completeddate","shape","description","status","actualstart","fontsize","figurescale","figuresize","color","l1color","predecessors","dependencies","seq","순서"]);
+  const nm=k;let h=0;for(let i=0;i<Math.min(30,rows.length);i++)if(rows[i].filter(v=>kn.has(nm(v))).length>=2){h=i;break}
   const body=rows.slice(h),keep=body[0].map((_,j)=>j).filter(j=>(body[0][j]||"").trim()||body.slice(1).some(r=>(r[j]||"").trim()));
   const outA=body.map((r,bi)=>({r:keep.map(j=>r[j]),bi})).filter(({r},i)=>i===0||r.some(v=>(v||"").trim())),out=outA.map(x=>x.r),rowMap=outA.map(x=>h+x.bi); // rowMap[i]: 화면 표의 i 번째 행이 원래 시트의 몇 번째(0부터) 행인지
   // 수식 칸의 원본 XML (수식을 그대로 두고 저장하기 위함). 공유 수식(t="shared"): 맨 처음 칸(ref 있음)이 원본, 나머지는 si 로 가리킨다
@@ -2510,7 +2534,7 @@ function delDep(a,b,kd){
   const nr=cloneRows(),H=nr[0].map(k),idc=H.indexOf("id"),cols=(kd==="e"?["End Dependency"]:DEPC).map(n=>H.indexOf(k(n))).filter(c=>c>=0);
   nr.forEach((r,i)=>{if(i&&(r[idc]||"").trim()===b)cols.forEach(c=>{r[c]=depList(r[c]).filter(x=>x!==a).join(", ")})});
   commitRows(nr);fst("연결을 삭제했습니다 (Ctrl/⌘+Z 로 되돌리기)")}
-const dport=(()=>{const d=document.createElement("div");d.id="dport";d.hidden=true;d.title="끌어서 다른 항목에 놓으면 의존성 연결 (막대: 왼쪽 절반 = 시작, 오른쪽 절반 = 종료 / 마일스톤: 시작). 항목을 Alt(⌥)+Shift+드래그해도 됩니다";document.body.appendChild(d);return d})();
+const dport=(()=>{const d=document.createElement("div");d.id="dport";d.hidden=true;d.title="끌어서 다른 항목에 놓으면 의존성 연결 (막대: 왼쪽 절반 = 시작, 오른쪽 절반 = 종료 / 마일스톤: 시작).";document.body.appendChild(d);return d})();
 const dlink=(()=>{const s=document.createElementNS("http://www.w3.org/2000/svg","svg");s.id="dlink";s.setAttribute("hidden","");s.innerHTML='<line style="stroke:var(--dep)" stroke-width="2.5" stroke-dasharray="6 4"/>';document.body.appendChild(s);return s})();
 const LK_SNAP=16;
 let portO=null,portT=null,lk=null;
@@ -2538,10 +2562,6 @@ function startLk(o,x,y,id,cap){closeEd();hideCard();const rr=$("right").getBound
   portO=o;dport.hidden=false;dlink.removeAttribute("hidden");document.body.style.cursor="crosshair";updLink()}
 dport.addEventListener("pointerdown",e=>{if(!EDIT||!portO||e.button!==0)return;e.preventDefault();e.stopPropagation();
   const r=dport.getBoundingClientRect();startLk(portO,r.left+7,r.top+7,e.pointerId,true)});
-// Alt(⌥)+Shift+드래그: 점을 찾지 않고 항목 몸통에서 바로 연결선을 끌어낸다 (시작점은 항목의 오른쪽 끝)
-window.addEventListener("pointerdown",e=>{if(!EDIT||PG||lk||!e.altKey||!e.shiftKey||e.button!==0||!e.target.closest)return;const el=e.target.closest(ESEL);if(!el||!$("chart").contains(el))return;
-  const o=M[+el.dataset.i];if(!linkable(o))return;const r=[...$("chart").querySelectorAll(ESEL)].filter(x=>+x.dataset.i===o.i).map(x=>x.getBoundingClientRect()).sort((a,b)=>b.right-a.right)[0]||el.getBoundingClientRect();
-  e.preventDefault();e.stopPropagation();startLk(o,r.right+8,r.top+r.height/2,e.pointerId,false)},true);
 const lkClear=()=>$("chart").querySelectorAll(".lktgt").forEach(x=>x.classList.remove("lktgt"));
 // 선·점·대상 표시를 현재 스크롤 위치와 마지막 마우스 위치로 다시 계산
 function updLink(){if(!lk)return;const rr=$("right").getBoundingClientRect(),c=$("chart").getBoundingClientRect(),x1=rr.left+lk.ax,y1=rr.top+lk.ay,l=dlink.firstChild;

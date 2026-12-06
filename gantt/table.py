@@ -10,15 +10,18 @@ from dataclasses import dataclass, field
 # 템플릿이 인식하는 열 이름(정규화 전). 소스가 이 이름을 그대로 쓰면 변환 없이 그려진다.
 KNOWN_COLUMNS = (
     "ID", "L1", "L2", "L3", "L4", "L5", "Name", "Start Date", "Finish Date", "Completed Date", "Shape", "Description",
-    "Status", "착수일", "완료일", "Font Size", "Figure Scale", "Figure Size", "Color", "L1 Color", "Start Dependency", "End Dependency", "Predecessors", "Dependencies",
+    "Status", "Actual Start", "Font Size", "Figure Scale", "Figure Size", "Color", "L1 Color", "Start Dependency", "End Dependency", "Predecessors", "Dependencies",
     "순서", "Seq",  # Notion DB 행 정렬용 (소스에서 소비, 템플릿은 사용 안 함)
 )
 REQUIRED_COLUMNS = ("L1", "Start Date", "Finish Date")
 
 
+_ALIAS = {"finishdate": "enddate", "actualstartdate": "actualstart", "착수일": "actualstart", "완료일": "completeddate"}
+
+
 def norm(s):
     n = re.sub(r"[\s_]", "", (s or "").lower())
-    return "enddate" if n == "finishdate" else n  # "Finish Date" 와 예전 이름 "End Date" 는 같은 열로 본다 (하위 호환)
+    return _ALIAS.get(n, n)  # 예전 열 이름도 같은 열로 본다 (하위 호환): End Date→Finish Date, 착수일→Actual Start, 완료일→Completed Date
 
 
 @dataclass
