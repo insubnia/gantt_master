@@ -83,7 +83,7 @@ def load_config(need=("script", "confluence")):
         if h.scheme != "https" or h.hostname not in ("script.google.com", "script.googleusercontent.com"):
             raise ConfigError("apps_script_url 은 https://script.google.com/macros/s/…/exec 형식이어야 합니다")
         c["script_url"], c["script_token"] = url, need_val("apps_script_token")
-    if "confluence" in need or "page" in need:
+    if "confluence" in need:
         origin, ctx, pid = parse_page_url(need_val("confluence_page_url"))
         pid = s("page_id") or pid
         if not pid.isdigit():
@@ -98,8 +98,6 @@ def load_config(need=("script", "confluence")):
         if not re.fullmatch(r"[\w][\w.\- ]{0,100}", v) or "/" in v:
             raise ConfigError(f"'{k}' 에는 파일 이름만 쓸 수 있습니다")
         c[k] = v
-    r = raw.get("refresh_seconds", 60)
-    c["refresh"] = int(r) if isinstance(r, (int, float)) and r >= 0 else 60
     m = raw.get("min_rows", 1)
     c["min_rows"] = int(m) if isinstance(m, (int, float)) and m >= 0 else 1
     c["ca_bundle"] = s("ca_bundle")
@@ -108,11 +106,6 @@ def load_config(need=("script", "confluence")):
     if c["proxy"] and not re.match(r"https?://[^\s/]+", c["proxy"]):
         raise ConfigError("'proxy' 는 http://호스트:포트 형식이어야 합니다")
     return c
-
-
-def data_path(c):
-    """뷰어가 데이터를 읽는 주소(호스트 없이 경로만: Confluence 안의 iframe 에서 같은 출처로 읽는다)."""
-    return f"{c['ctx']}/download/attachments/{c['page_id']}/{urllib.parse.quote(c['data_name'])}"
 
 
 def _ctx(c):

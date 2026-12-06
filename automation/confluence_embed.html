@@ -2,12 +2,18 @@
 (function () {
   var A = window.AJS || {}, base = location.origin + (A.contextPath ? A.contextPath() : '');
   var meta = document.querySelector('meta[name="ajs-page-id"]'), pid = String((A.params && A.params.pageId) || (meta && meta.content));
-  var FILE = 'gantt_master_confluence.html', fr = document.getElementById('gmFrame'), msg = document.getElementById('gmMsg'), html = null;
+  var VIEWER = 'gantt_master_confluence.html', DATA = 'schedule.json', REFRESH = 60;
+  var fr = document.getElementById('gmFrame'), msg = document.getElementById('gmMsg'), html = null;
+  function att(name) { return base + '/download/attachments/' + pid + '/' + encodeURIComponent(name); }
   function get() {
     if (html) return Promise.resolve(html);
-    return fetch(base + '/download/attachments/' + pid + '/' + encodeURIComponent(FILE) + '?t=' + Date.now(), { credentials: 'same-origin', cache: 'no-store' })
-      .then(function (r) { if (!r.ok) throw new Error(FILE + ' 읽기 실패 (' + r.status + ')'); return r.text(); })
-      .then(function (t) { html = t; return t; });
+    return fetch(att(VIEWER) + '?t=' + Date.now(), { credentials: 'same-origin', cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error(VIEWER + ' 읽기 실패 (' + r.status + ')'); return r.text(); })
+      .then(function (t) {
+        var conf = '<script>window.GANTT_CONF=' + JSON.stringify({ src: att(DATA), refresh: REFRESH }).replace(/</g, '\\u003c') + ';<\/script>';
+        html = t.replace(/<head[^>]*>/i, function (m) { return m + conf; });
+        return html;
+      });
   }
   msg.textContent = '불러오는 중…';
   get().then(function (h) { fr.srcdoc = h; msg.textContent = ''; }).catch(function (e) { msg.textContent = e.message; });

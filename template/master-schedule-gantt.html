@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Gantt Master Pro</title>
-<meta name="template-version" content="0.45.1">
+<meta name="template-version" content="0.46.0">
 <meta name="google-client-id" content="">
 <meta name="theme-default" content="system">
 <style>
@@ -552,7 +552,7 @@ const CAN_EDIT=!document.querySelector('meta[name="gantt-edit"][content="off"]')
 let EDIT=false; // 편집 모드 (CSV 연결 후 켤 수 있음)
 let LOADED=""; // 마지막으로 그린 표 텍스트 (동적 HTML 저장 시 이 데이터를 담는다)
 let view=null; // 마지막 render의 좌표계 {mn, ppd, LW, today, W}
-// 내장 예시: 데이터가 비어 있는 파일(배포용 gantt_master.html)을 열 때 보이는 표. 날짜는 '오늘'(이 컴퓨터의 날짜) 기준 일수로 열 때마다 계산해 언제 열어도 오늘 선 주변에 일정이 온다
+// 내장 예시: 데이터가 비어 있는 파일(배포용 gantt_master_pro.html)을 열 때 보이는 표. 날짜는 '오늘'(이 컴퓨터의 날짜) 기준 일수로 열 때마다 계산해 언제 열어도 오늘 선 주변에 일정이 온다
 const SAMPLE=(()=>{const t0=todayDay(),d=n=>n==null?"":new Date((t0+n)*D).toISOString().slice(0,10),R=[];
   R.push(["ID","L1","L2","L3","L4","Name","Description","Start Date","Finish Date","Completed Date","Shape","Status","Color","L1 Color","Figure Scale","Predecessors"]);
   const row=(l1,l2,l3,l4,name,s,e,shape,o={})=>R.push([o.id||"",l1,l2,l3,l4,name,o.desc||"",d(s),d(e),d(o.cdone!=null?o.cdone:o.done),shape||"",o.status||"",o.color||"",o.l1c||"",o.fig||"",o.pre||""]);
@@ -1132,7 +1132,7 @@ function renderTbl(){const el=$("tbl");if(!el||!ROWS.length)return;
 $("srcv")&&$("srcv").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const t=b.dataset.v==="t";
   $("srcv").querySelectorAll("button").forEach(x=>x.setAttribute("aria-checked",x===b));$("tbl").hidden=!t;$("src").hidden=t});
 function load(text,keep){
-  try{const rows=parse(text);if(rows.length<2)throw 0;M=model(rows);ROWS=rows;LOADED=text;renderTbl();if(sampleUp&&text!==SAMPLE_TXT){sampleUp=false;$("src").closest("details").open=false}}
+  try{const rows=parse(text);if(rows.length<2)throw 0;M=model(rows);ROWS=rows;LOADED=text;renderTbl();if(sampleUp&&text!==SAMPLE_TXT){sampleUp=false;const dt=$("src").closest("details");if(dt)dt.open=false}}
   catch(e){$("chart").innerHTML='<p class="mut" style="padding:12px">표를 읽지 못했습니다. 첫 줄에 열 이름이 있는 탭 또는 쉼표 구분 데이터를 붙여넣어 주세요.</p>';return}
   // 실제 값이 있는 최대 깊이까지만 열을 그린다 (L4/L5가 비어 있으면 L3까지)
   NL=Math.max(1,...M.map(o=>o.p.reduce((d,v,j)=>v?j+1:d,0)));
@@ -1168,11 +1168,11 @@ $("l1chips").addEventListener("click",e=>{const b=e.target.closest("button[data-
 $("l1rst").onclick=()=>{L1S.clear();$("l1in").value="";l1Draw();render()};
 document.addEventListener("pointerdown",e=>{if(!$("l1box").contains(e.target))l1Open(false)}); // 바깥 클릭으로 닫기
 const emb=($("data")?.textContent||"").trim();
-const HOSTED=!!(window.GANTT_CONF&&typeof GANTT_CONF.src==="string"&&GANTT_CONF.src); // 호스팅 페이지(예: Confluence)가 DB 주소를 정해 준 경우: 내장 예시 대신 그 주소의 데이터를 기다린다
+const HOSTED=!!document.querySelector('meta[name="gantt-viewer"]')||!!(window.GANTT_CONF&&typeof GANTT_CONF.src==="string"&&GANTT_CONF.src); // 호스팅 페이지(예: Confluence)가 DB 주소를 정해 준 경우: 내장 예시 대신 그 주소의 데이터를 기다린다
 $("src").value=emb||(HOSTED?"":sampleText());
 const SAMPLE_PATH="sample.csv"; // 내장 예시일 때 DB URL 칸에 보여 주는 가상의 파일 이름
 const SAMPLE_TXT=emb||HOSTED?null:$("src").value;let sampleUp=!emb&&!HOSTED; // 내장 예시를 처음 띄울 때만 Sourced DB 를 펼쳐 둔다. 다른 DB 를 소싱하면 load() 가 접는다
-if(sampleUp){$("src").closest("details").open=true;$("dburl").value=SAMPLE_PATH}
+if(sampleUp){const dt=$("src").closest("details");if(dt)dt.open=true;if($("dburl"))$("dburl").value=SAMPLE_PATH}
 $("src").addEventListener("change",()=>load($("src").value)); // 표를 직접 고치고 입력창을 벗어나면 다시 그린다
 $("chart").addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("button.tg");if(!b)return;
   const k=b.dataset.k;
@@ -1703,6 +1703,19 @@ function swapScript(html,id,type,body){
   const k=html.indexOf(`${SC_O} id="data"`);return html.slice(0,k)+tag+"\n"+html.slice(k)}
 function viewState(){const c=$("chart");
   return{z:+$("zoom").value,l1:[...L1S],col:[...collapsed],cw:[...CW],dep:$("dep").checked,hol:HOLON,sx:Math.round(c.scrollLeft),sy:Math.round(c.scrollTop)}}
+// 내보낸 동적 HTML 에는 편집·저장·파일 연결 코드를 넣지 않는다 (꺼 두는 것이 아니라 뺀다): Pro 전용 구간을 잘라내고 읽기 전용 가져오기 코드로 바꾼다.
+// 구간 표시는 코드 안에 붙어 있는 글자로 쓰면 이 함수 자신과 구분되지 않으므로 조각을 이어 붙인다
+const MKA="/*@",MKB="*/";
+function stripEdit(h){
+  const o=MKA+"PRO"+MKB,c=MKA+"/PRO"+MKB,i=h.indexOf(o),j=h.indexOf(c);
+  if(i<0&&j<0)return h; // 이미 내보낸 파일에서 다시 저장하는 경우: 편집 코드가 없다
+  if(i<0||j<i)throw new Error("편집 코드 구간을 찾지 못했습니다");
+  h=h.slice(0,i)+h.slice(j+c.length);
+  const s=MKA+"IMPORT",k=h.indexOf(s),e=h.indexOf("@"+MKB,k);
+  if(k<0||e<0)throw new Error("가져오기 코드 구간을 찾지 못했습니다");
+  h=h.slice(0,k)+h.slice(k+s.length,e)+h.slice(e+1+MKB.length);
+  for(const w of[["commit","Rows"],["queue","Save"],["function do","Paste"],["gs","Enter"],["build","Xlsx"],["showOpen","FilePicker"]].map(x=>x.join("")))if(h.includes(w))throw new Error("편집 코드가 남아 있어 저장하지 않습니다: "+w); // 이 함수 자신의 글자와 겹치지 않게 조각으로 쓴다
+  return h}
 function dynamicHtml(){
   if(!M.length||!LOADED)throw new Error("그려진 차트가 없습니다");
   if(LOADED.toLowerCase().includes("</scr"+"ipt"))throw new Error("데이터에 스크립트 종료 태그가 있어 저장할 수 없습니다");
@@ -1713,6 +1726,7 @@ function dynamicHtml(){
   let h=PRISTINE.replace(re,keep).replace(/(id="dburl")\s+value="[^"]*"/,"$1").replace(/(<meta name="theme-default" content=")[^"]*(")/,`$1${th}$2`);
   // 지금 그려진 데이터(불러온 파일·직접 고친 표 포함)와 화면 상태를 담는다
   h=h.replace(new RegExp(SC_O+' id="ntok"[\\s\\S]*?'+SC_C+"\\n?"),""); // Notion 토큰은 내보내기 파일에 넣지 않는다
+  h=stripEdit(h);
   h=h.replace(/(<h1>[^<]*?)\s*<span class="pro">Pro<\/span>/,"$1").replace("<title>Gantt Master Pro</title>","<title>Gantt Master</title>"); // 내보낸 파일은 편집할 수 없으므로 Pro 표시를 뺀다
   const GE='<meta name="gantt-'+'edit" content="off">'; // 소스에 그대로 쓰면 내보낸 파일 안의 스크립트 글자와 구분되지 않으므로 조각을 이어 붙인다
   if(!h.includes(GE))h=h.replace(/(<meta name="theme-default"[^>]*>)/,"$1\n"+GE); // 내보낸 동적 HTML: DB 연결(URL·파일 선택)은 되지만 편집은 막는다
@@ -1770,13 +1784,112 @@ $("htmlDyn").onclick=()=>runSave("dyn");$("htmlSta").onclick=()=>runSave("sta");
 // 연결: 브라우저의 파일 접근(File System Access, Chrome/Edge)으로 CSV 를 열고 같은 파일에 되쓴다. View 모드에서는 지금까지의 모든 기능이 그대로이고,
 // Edit 모드에서만 막대·마일스톤을 끌어 날짜를 바꾸거나(이동, 막대 양 끝은 기간 조절), 클릭해서 이름·날짜·Shape 를 고칠 수 있다.
 // 고친 값은 표(ROWS)의 칸에 적고 다시 그린다. 파일에는 저장 버튼(Ctrl/⌘+S)을 눌러야 쓴다. 저장할 때 파일이 그 사이 밖에서 바뀌었으면 덮어쓰기 전에 경고한다 (자동 동기화 없음).
+// ---- 상태 메시지·JSON 읽기 (Pro 와 Confluence 뷰어가 함께 쓴다) ----
+let FST_T=0;const FST_MS=8000; // 상태 메시지는 이벤트가 있을 때 8초만 보이고 사라진다 (새 메시지가 오면 시간을 다시 센다)
+const fst=t=>{const e=$("fst");clearTimeout(FST_T);e.textContent=t;e.classList.remove("fl");if(t){void e.offsetWidth;e.classList.add("fl");FST_T=setTimeout(()=>{e.textContent="";e.classList.remove("fl")},FST_MS)}},hms=()=>new Date().toTimeString().slice(0,8);
+// JSON(Apps Script 웹 앱 등) → 표 글자. 받는 모양: {rows:[{열:값,…}]} · [{열:값,…}] · [[머리글…],[값…]…]. {error:"…"} 는 오류로 알린다
+function jsonToText(t){let j;try{j=JSON.parse(t)}catch(e){throw new Error("JSON 을 읽지 못했습니다: "+e.message)}
+  if(j&&!Array.isArray(j)){if(j.error)throw new Error("서버 오류: "+j.error+(Array.isArray(j.missing)&&j.missing.length?" ("+j.missing.join(", ")+")":""));j=j.rows||j.data||j.items}
+  if(!Array.isArray(j)||!j.length)throw new Error("JSON 에서 행을 찾지 못했습니다 (rows 배열이 필요)");
+  let H,B;
+  if(Array.isArray(j[0])){H=j[0].map(String);B=j.slice(1)}
+  else{H=[];j.forEach(o=>{if(o&&typeof o==="object")Object.keys(o).forEach(c=>{if(!H.includes(c))H.push(c)})});B=j.map(o=>H.map(c=>o&&o[c]))}
+  const q=v=>{v=v==null?"":String(v);return/[\t\n"]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+  return[H,...B].map(r=>H.map((_,i)=>q(r[i])).join("\t")).join("\n")}
+// 호스팅 페이지(예: Confluence)가 정해 준 주소(GANTT_CONF.src)에서 데이터를 불러오고, refresh 초마다 다시 읽어 바뀐 경우에만 갱신한다 (접기·스크롤 위치·필터 유지). rd: 주소를 읽어 표 글자를 돌려주는 함수
+function hostedLoader(C,rd){let last="",ok=false;
+  const fail=e=>{const m="불러오지 못했습니다: "+(e&&e.message||e);fst(m);if(!M.length)$("chart").innerHTML=`<p class="mut" style="padding:12px">${esc(m)}</p>`},
+    show=(t,keep)=>{last=t;const c=$("chart"),x=c.scrollLeft,y=c.scrollTop;$("src").value=t;load(t,keep);if(keep){c.scrollLeft=x;c.scrollTop=y}else goToday(false)},
+    sync=async()=>{try{const t=await rd(C.src);if(!ok){show(t,false);ok=true;fst(`연결됨 · ${M.length}행`);return}
+      if(t===last)return;show(t,true);fst(`갱신됨 · ${M.length}행 · ${new Date().toLocaleTimeString()}`)}catch(e){ok?fst("갱신 실패: "+(e&&e.message||e)):fail(e)}};
+  sync();if(+C.refresh>0)setInterval(()=>{if(!document.hidden)sync()},Math.max(15,+C.refresh)*1000)}
+/*@READLIB*/
+// ---- 읽기 전용 DB 가져오기 도구 (Pro 와 내보낸 동적 HTML 이 함께 쓴다. Confluence 뷰어에는 넣지 않는다) ----
+const FM={bom:false,eol:"\r\n"}; // 읽은 CSV 의 BOM·줄바꿈 (Pro 가 같은 형식으로 저장할 때 쓴다)
+const isGsheet=v=>/^https?:\/\/docs\.google\.com\/spreadsheets\/d\/[\w-]+/i.test(v);
+function readGsheet(u){return new Promise((res,rej)=>{
+  const id=u.match(/\/d\/([\w-]+)/)[1],g=u.match(/[#?&]gid=(\d+)/),cb="__gs"+Date.now(),sc=document.createElement("script");
+  const fail=()=>{done();rej(new Error("시트에 접근할 수 없습니다 — 공유 → 일반 액세스를 '링크가 있는 모든 사용자(뷰어)'로 설정했는지 확인하세요"))};
+  const eh=e=>{if(e.filename&&e.filename.includes("docs.google.com"))fail()}; // 비공개 시트는 스크립트 대신 로그인 페이지(HTML)가 와서 구문 오류가 난다
+  const done=()=>{clearTimeout(tm);window.removeEventListener("error",eh);delete window[cb];sc.remove()};
+  window.addEventListener("error",eh);
+  const tm=setTimeout(()=>{done();rej(new Error("응답 시간 초과"))},20000);
+  window[cb]=r=>{done();
+    if(r.status!=="ok"){rej(new Error((r.errors&&r.errors[0]&&(r.errors[0].detailed_message||r.errors[0].message))||"읽을 수 없는 시트"));return}
+    const t=r.table,iso=v=>{const m=/^Date\((\d+),(\d+),(\d+)/.exec(v);return m?`${m[1]}-${String(+m[2]+1).padStart(2,"0")}-${m[3].padStart(2,"0")}`:null}; // 날짜 칸은 표시 형식(2027. 1. 15 등)이 아니라 원래 값으로 ISO 날짜를 만든다
+    const rows=[t.cols.map(c=>c.label||"")].concat(t.rows.map(x=>t.cols.map((c,i)=>{const z=x.c[i];if(!z)return"";if((c.type==="date"||c.type==="datetime")&&typeof z.v==="string"){const d=iso(z.v);if(d)return d}return z.f!=null?String(z.f):z.v==null?"":String(z.v)})));
+    // 시트 끝의 빈 줄은 버린다. 눈금 크기(보통 1000행)만큼 내려오는 빈 행, 번호 열(Seq 등)만 미리 채워 둔 행도 빈 줄로 본다
+    const sq=rows[0].map(h=>/^(seq|no\.?|#|번호|순번)$/i.test(h.trim()));
+    while(rows.length>1&&rows[rows.length-1].every((x,j)=>x===""||sq[j]))rows.pop();
+    FM.bom=false;FM.eol="\n";res(rows.map(r=>r.map(csvCell).join(",")).join("\n")+"\n")};
+  sc.onerror=fail;
+  sc.src=`https://docs.google.com/spreadsheets/d/${id}/gviz/tq?headers=1&tqx=out:json;responseHandler:${cb}`+(g?`&gid=${g[1]}`:"");
+  document.head.appendChild(sc)})}
+const isXlsx=b=>b.length>3&&b[0]===0x50&&b[1]===0x4b&&b[2]===3&&b[3]===4;
+// 보안(AIP/IRM·암호) 걸린 Excel 은 zip 이 아니라 OLE(D0 CF 11 E0) 컨테이너로 암호화돼 있어 브라우저에서는 풀 수 없다 (복호화 키는 Microsoft 계정 인증으로만 받는다)
+const protCheck=b=>{if(b.length>7&&b[0]===0xD0&&b[1]===0xCF&&b[2]===0x11&&b[3]===0xE0)throw new Error("보안(AIP/암호)이 걸린 Excel 파일은 브라우저에서 열 수 없습니다. Windows 에서 python make_gantt.py 파일.xlsx 로 빌드하면 설치된 Excel 이 대신 읽습니다 (또는 Excel 에서 CSV 로 저장 후 여세요)")};
+const zstream=async(d,S)=>new Uint8Array(await new Response(new Blob([d]).stream().pipeThrough(S)).arrayBuffer());
+const inflate=async e=>e.meth===0?e.data:zstream(e.data,new DecompressionStream("deflate-raw"));
+async function zipList(buf){const u=new Uint8Array(buf),dv=new DataView(u.buffer,u.byteOffset,u.byteLength),dec=new TextDecoder();
+  let e=u.length-22;while(e>=0&&dv.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw new Error("xlsx(zip) 형식이 아닙니다");
+  const n=dv.getUint16(e+10,true);let p=dv.getUint32(e+16,true);const list=[];
+  for(let i=0;i<n;i++){if(dv.getUint32(p,true)!==0x02014b50)break;
+    const nl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),lo=dv.getUint32(p+42,true),cs=dv.getUint32(p+20,true);
+    const ds=lo+30+dv.getUint16(lo+26,true)+dv.getUint16(lo+28,true);
+    list.push({name:dec.decode(u.subarray(p+46,p+46+nl)),flags:dv.getUint16(p+8,true),meth:dv.getUint16(p+10,true),time:dv.getUint16(p+12,true),date:dv.getUint16(p+14,true),crc:dv.getUint32(p+16,true),cs,us:dv.getUint32(p+24,true),data:u.slice(ds,ds+cs)});
+    p+=46+nl+xl+cl}
+  return list}
+async function xlsxParse(buf){const list=await zipList(buf),dec=new TextDecoder(),z={};
+  for(const e of list)if(/^xl\/(workbook\.xml|_rels\/workbook\.xml\.rels|sharedStrings\.xml|styles\.xml|worksheets\/[^/]+\.xml)$/.test(e.name))z[e.name]=dec.decode(await inflate(e));
+  const X=t=>new DOMParser().parseFromString(t,"application/xml"),q=(d,t)=>[...d.getElementsByTagName(t)],wb=z["xl/workbook.xml"];if(!wb)throw new Error("xlsx 형식이 아닙니다");
+  const rels={};q(X(z["xl/_rels/workbook.xml.rels"]||"<r/>"),"Relationship").forEach(r=>rels[r.getAttribute("Id")]=r.getAttribute("Target"));
+  const sh=q(X(wb),"sheet")[0];if(!sh)throw new Error("시트가 없습니다");
+  let tg=rels[sh.getAttribute("r:id")]||"worksheets/sheet1.xml";tg=tg[0]==="/"?tg.slice(1):"xl/"+tg;if(!z[tg])throw new Error("시트 데이터를 찾지 못했습니다");
+  const ss=z["xl/sharedStrings.xml"]?q(X(z["xl/sharedStrings.xml"]),"si").map(si=>q(si,"t").filter(t=>!t.closest("rPh")).map(t=>t.textContent).join("")):[];
+  const dxf=new Set();if(z["xl/styles.xml"]){const st=X(z["xl/styles.xml"]),cu={};q(st,"numFmt").forEach(n=>cu[n.getAttribute("numFmtId")]=n.getAttribute("formatCode")||"");
+    const bi=id=>(id>=14&&id<=22)||(id>=27&&id<=36)||(id>=45&&id<=47)||(id>=50&&id<=58),cx=st.getElementsByTagName("cellXfs")[0];
+    cx&&[...cx.children].forEach((xf,i)=>{const id=+xf.getAttribute("numFmtId")||0;if(bi(id)||(cu[id]!=null&&/[ymdhs]/i.test(cu[id].replace(/"[^"]*"|\[[^\]]*\]|\\.|_.|\*./g,""))))dxf.add(i)})}
+  const colN=r=>{let n=0;for(const ch of /^[A-Z]+/.exec(r)[0])n=n*26+ch.charCodeAt(0)-64;return n-1},rowN=r=>+/\d+/.exec(r)[0]-1,G=new Map(),SY=new Map(),NU=new Map(),FX=new Set(),sd=X(z[tg]);
+  q(sd,"c").forEach(c=>{const r=c.getAttribute("r");if(!r)return;const t=c.getAttribute("t"),v=c.getElementsByTagName("v")[0],k=rowN(r)+","+colN(r);let val,sty=c.getAttribute("s");
+    if(sty!=null)SY.set(k,sty);if(q(c,"f").length)FX.add(k);
+    if(t==="inlineStr")val=q(c,"t").map(x=>x.textContent).join("");else if(!v||v.textContent==null)return;
+    else if(t==="s")val=ss[+v.textContent];else if(t==="b")val=v.textContent==="1"?"TRUE":"FALSE";else if(t==="str"||t==="e")val=v.textContent;
+    else{const f=parseFloat(v.textContent);if(dxf.has(+sty||0)){const d=new Date(Date.UTC(1899,11,30)+Math.round(f*864e5)),z2=n=>String(n).padStart(2,"0");
+        val=`${d.getUTCFullYear()}-${z2(d.getUTCMonth()+1)}-${z2(d.getUTCDate())}`+(Math.abs(f-Math.round(f))<1e-9?"":` ${z2(d.getUTCHours())}:${z2(d.getUTCMinutes())}`)}
+      else{val=Number.isInteger(f)&&Math.abs(f)<1e15?String(f):v.textContent;NU.set(k,1)}}
+    G.set(k,val)});
+  const merges=[];q(sd,"mergeCell").forEach(m=>{const[a,b]=m.getAttribute("ref").split(":");if(!b)return;merges.push(rowN(a));const v=G.get(rowN(a)+","+colN(a));if(v==null)return;
+    for(let r=rowN(a);r<=rowN(b);r++)for(let c=colN(a);c<=colN(b);c++)if(!G.has(r+","+c))G.set(r+","+c,v)});
+  if(!G.size)throw new Error("시트가 비어 있습니다");let nr=0,nc=0;G.forEach((_,k)=>{const[r,c]=k.split(",");nr=Math.max(nr,+r+1);nc=Math.max(nc,+c+1)});
+  let rows=[];for(let r=0;r<nr;r++){const a=[];for(let c=0;c<nc;c++)a.push(G.get(r+","+c)||"");rows.push(a)}
+  const kn=new Set(["id","l1","l2","l3","l4","l5","name","startdate","enddate","completeddate","shape","description","status","figurescale","color","l1color","predecessors","seq","순서"]);
+  const nm=k;let h=0;for(let i=0;i<Math.min(30,rows.length);i++)if(rows[i].filter(v=>kn.has(nm(v))).length>=2){h=i;break}
+  const body=rows.slice(h),keep=body[0].map((_,j)=>j).filter(j=>(body[0][j]||"").trim()||body.slice(1).some(r=>(r[j]||"").trim()));
+  const outA=body.map((r,bi)=>({r:keep.map(j=>r[j]),bi})).filter(({r},i)=>i===0||r.some(v=>(v||"").trim())),out=outA.map(x=>x.r),rowMap=outA.map(x=>h+x.bi); // rowMap[i]: 화면 표의 i 번째 행이 원래 시트의 몇 번째(0부터) 행인지
+  // 수식 칸의 원본 XML (수식을 그대로 두고 저장하기 위함). 공유 수식(t="shared"): 맨 처음 칸(ref 있음)이 원본, 나머지는 si 로 가리킨다
+  const cells=new Map();for(const m of z[tg].matchAll(/<c\b[^>]*?(?:\/>|>[\s\S]*?<\/c>)/g)){const x=m[0],rr=/\br="([A-Z]+)(\d+)"/.exec(x),fm=rr&&/<f\b([^>]*?)(\/?)>/.exec(x);
+    if(!fm)continue;const at=fm[1],sh=/\bt="shared"/.test(at),si=/\bsi="(\d+)"/.exec(at),tx=fm[2]?"":((/<f\b[^>]*>([\s\S]*?)<\/f>/.exec(x)||[])[1]||"");
+    cells.set((+rr[2]-1)+","+colN(rr[1]),{xml:x,si:sh&&si?si[1]:null,master:sh&&/\bref="/.test(at),arr:/\bt="array"/.test(at),ft:tx})}
+  // 쓰기용 열 정보: 헤더·데이터 칸의 서식, 열 종류(date/num/str)
+  const hS={},cS={},kind={};
+  keep.forEach(j=>{hS[j]=SY.get(h+","+j);let first=null,allNum=true,any=false;
+    for(let r=h+1;r<nr;r++){const k=r+","+j;if(first==null&&SY.has(k))first=SY.get(k);if(G.has(k)&&(G.get(k)||"")!==""){any=true;if(!NU.has(k)&&!dxf.has(+SY.get(k)||0))allNum=false}}
+    const dk=[...Array(nr-h-1).keys()].map(i=>h+1+i).find(r=>(G.get(r+","+j)||"")!=="");cS[j]=dk!=null&&SY.has(dk+","+j)?SY.get(dk+","+j):first; // 값이 있는 첫 칸의 서식(빈 칸 서식은 날짜가 아닐 수 있음)
+    
+    kind[j]=dk!=null&&dxf.has(+SY.get(dk+","+j)||0)?"date":any&&allNum?"num":"str"});
+  const mg=merges.filter(r=>r>h).length,text=out.map(r=>r.map(csvCell).join(",")).join("\n")+"\n";
+  const fxCols=new Set();cells.forEach((c,k)=>{const[r0,c0]=k.split(",").map(Number);const j=keep.indexOf(c0);if(r0>h&&j>=0)fxCols.add(j)}); // 수식이 든 열(화면 표 기준): 붙여넣은 새 행에서 이 열은 비워 두고 저장할 때 위·아래 행의 수식으로 채운다
+  return{text,XL:{list,sheet:tg,sx:z[tg],h,keep,hS,cS,kind,mg,cells,rowMap,text,base:null,ack:null,lostFx:0,keptFx:0,fxCols}}}
+async function readUrlText(u){const res=await fetch(u,{cache:"no-store"});if(!res.ok)throw new Error("HTTP "+res.status); // 주소의 CSV·Excel·JSON 을 표 글자로 (읽기 전용)
+  const buf=new Uint8Array(await res.arrayBuffer());protCheck(buf);if(isXlsx(buf))return(await xlsxParse(buf)).text;
+  const t=new TextDecoder("utf-8").decode(buf);return/^\uFEFF?\s*[\[{]/.test(t)?jsonToText(t):t}
+/*@/READLIB*/
+/*@PRO*/
 if($("fopen")){
 let PG=null,PGP=null,PGT=null; // 붙여넣기 미리보기 켜짐 / 마지막 포인터 {x,y} / 현재 놓일 자리
 let DSEL=null; // 편집 모드에서 고른 의존성 선 {a,b,k}
 let OSEL=new Set(),CSEL=null,CPY=null; // 선택한 객체(항목 번호), 선택한 왼쪽 칸 {lv,path}, 복사해 둔 것
-const FM={bom:false,eol:"\r\n"};let FH=null,canWrite=false,FMOD=0,saving=false,dirty=false,saveT=null,undoS=[],redoS=[];
-let FST_T=0;const FST_MS=8000; // 상태 메시지는 이벤트가 있을 때 8초만 보이고 사라진다 (새 메시지가 오면 시간을 다시 센다)
-const fst=t=>{const e=$("fst");clearTimeout(FST_T);e.textContent=t;e.classList.remove("fl");if(t){void e.offsetWidth;e.classList.add("fl");FST_T=setTimeout(()=>{e.textContent="";e.classList.remove("fl")},FST_MS)}},hms=()=>new Date().toTimeString().slice(0,8);
+let FH=null,canWrite=false,FMOD=0,saving=false,dirty=false,saveT=null,undoS=[],redoS=[];
 const colOf=n=>ROWS[0].map(k).indexOf(k(n));
 const csvText=()=>ROWS.map(r=>r.map(csvCell).join(",")).join(FM.eol)+FM.eol;
 async function readFile(){if(FH&&FH.gs){const t=await readGsheet(SRCURL),v=await gVals();FMOD=gHash(v);GS.base=parse(t).map(r=>r.slice());return t} // 구글 시트: 다시 불러오기
@@ -1832,15 +1945,6 @@ function datesCh(o,s,e){const v={};
   else{v["Start Date"]=isoD(s);v["Finish Date"]=isoD(e)}return chOf(o,v)}
 // 연결: 파일(선택 창) 또는 URL(CSV 주소, 읽기 전용). 하나로 일원화한 입력칸 #dburl 에 이름·주소를 보여준다
 let SRCURL="",LASTURL="";
-// JSON(Apps Script 웹 앱 등) → 표 글자. 받는 모양: {rows:[{열:값,…}]} · [{열:값,…}] · [[머리글…],[값…]…]. {error:"…"} 는 오류로 알린다
-function jsonToText(t){let j;try{j=JSON.parse(t)}catch(e){throw new Error("JSON 을 읽지 못했습니다: "+e.message)}
-  if(j&&!Array.isArray(j)){if(j.error)throw new Error("서버 오류: "+j.error+(Array.isArray(j.missing)&&j.missing.length?" ("+j.missing.join(", ")+")":""));j=j.rows||j.data||j.items}
-  if(!Array.isArray(j)||!j.length)throw new Error("JSON 에서 행을 찾지 못했습니다 (rows 배열이 필요)");
-  let H,B;
-  if(Array.isArray(j[0])){H=j[0].map(String);B=j.slice(1)}
-  else{H=[];j.forEach(o=>{if(o&&typeof o==="object")Object.keys(o).forEach(c=>{if(!H.includes(c))H.push(c)})});B=j.map(o=>H.map(c=>o&&o[c]))}
-  const q=v=>{v=v==null?"":String(v);return/[\t\n"]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
-  return[H,...B].map(r=>H.map((_,i)=>q(r[i])).join("\t")).join("\n")}
 async function readUrl(u){const res=await fetch(u,{cache:"no-store"});if(!res.ok)throw new Error("HTTP "+res.status);
   const buf=new Uint8Array(await res.arrayBuffer());protCheck(buf);if(isXlsx(buf))return xlsxToText(buf);FM.bom=buf[0]===0xEF&&buf[1]===0xBB&&buf[2]===0xBF;const t=new TextDecoder("utf-8").decode(buf);FM.eol=t.includes("\r\n")?"\r\n":"\n";
   return/^\uFEFF?\s*[\[{]/.test(t)?jsonToText(t):t}
@@ -1895,25 +1999,6 @@ async function readNotion(spec){const id=nid(spec),db=await nreq("GET","/databas
 async function attachNotion(u){const t=await readNotion(u);FH=null;SRCURL=u;LASTURL="";connected(t,u,false,"Notion 연결됨(읽기 전용, 편집 불가)")}
 // ---- Google 스프레드시트 (읽기 전용): 링크 공유('링크가 있는 모든 사용자 - 뷰어' 이상)된 시트의 한 탭.
 // 시트의 CSV 내보내기 주소는 브라우저가 CORS 로 막으므로 읽을 수 없다. 대신 시각화 API(gviz)를 <script> 로 불러온다(스크립트 로드는 CORS 대상이 아님).
-const isGsheet=v=>/^https?:\/\/docs\.google\.com\/spreadsheets\/d\/[\w-]+/i.test(v);
-function readGsheet(u){return new Promise((res,rej)=>{
-  const id=u.match(/\/d\/([\w-]+)/)[1],g=u.match(/[#?&]gid=(\d+)/),cb="__gs"+Date.now(),sc=document.createElement("script");
-  const fail=()=>{done();rej(new Error("시트에 접근할 수 없습니다 — 공유 → 일반 액세스를 '링크가 있는 모든 사용자(뷰어)'로 설정했는지 확인하세요"))};
-  const eh=e=>{if(e.filename&&e.filename.includes("docs.google.com"))fail()}; // 비공개 시트는 스크립트 대신 로그인 페이지(HTML)가 와서 구문 오류가 난다
-  const done=()=>{clearTimeout(tm);window.removeEventListener("error",eh);delete window[cb];sc.remove()};
-  window.addEventListener("error",eh);
-  const tm=setTimeout(()=>{done();rej(new Error("응답 시간 초과"))},20000);
-  window[cb]=r=>{done();
-    if(r.status!=="ok"){rej(new Error((r.errors&&r.errors[0]&&(r.errors[0].detailed_message||r.errors[0].message))||"읽을 수 없는 시트"));return}
-    const t=r.table,iso=v=>{const m=/^Date\((\d+),(\d+),(\d+)/.exec(v);return m?`${m[1]}-${String(+m[2]+1).padStart(2,"0")}-${m[3].padStart(2,"0")}`:null}; // 날짜 칸은 표시 형식(2027. 1. 15 등)이 아니라 원래 값으로 ISO 날짜를 만든다
-    const rows=[t.cols.map(c=>c.label||"")].concat(t.rows.map(x=>t.cols.map((c,i)=>{const z=x.c[i];if(!z)return"";if((c.type==="date"||c.type==="datetime")&&typeof z.v==="string"){const d=iso(z.v);if(d)return d}return z.f!=null?String(z.f):z.v==null?"":String(z.v)})));
-    // 시트 끝의 빈 줄은 버린다. 눈금 크기(보통 1000행)만큼 내려오는 빈 행, 번호 열(Seq 등)만 미리 채워 둔 행도 빈 줄로 본다
-    const sq=rows[0].map(h=>/^(seq|no\.?|#|번호|순번)$/i.test(h.trim()));
-    while(rows.length>1&&rows[rows.length-1].every((x,j)=>x===""||sq[j]))rows.pop();
-    FM.bom=false;FM.eol="\n";res(rows.map(r=>r.map(csvCell).join(",")).join("\n")+"\n")};
-  sc.onerror=fail;
-  sc.src=`https://docs.google.com/spreadsheets/d/${id}/gviz/tq?headers=1&tqx=out:json;responseHandler:${cb}`+(g?`&gid=${g[1]}`:"");
-  document.head.appendChild(sc)})}
 // 읽기: 링크 공유 시트는 로그인 없이 위 방식으로 읽는다. 편집: 편집 모드를 누르면 Google 로그인(OAuth, Google Identity Services)을 거쳐 Sheets API 로 바뀐 칸만 쓴다.
 //  - 필요한 것: Google Cloud 의 'OAuth 클라이언트 ID(웹 애플리케이션)' (비밀이 아님. 빌드 때 환경변수 GOOGLE_CLIENT_ID 로 넣거나, 처음 편집할 때 입력하면 이 브라우저에 기억),
 //    클라이언트의 '승인된 JavaScript 원본'에 이 페이지의 주소(https://… 또는 http://localhost:포트), 사용자의 시트 편집 권한. file:// 이나 http://IP 주소에서는 로그인할 수 없다.
@@ -2076,24 +2161,11 @@ async function gsEnter(){if(!GS)return;
 // 읽기: 날짜 칸은 셀 서식을 보고 YYYY-MM-DD 로, 병합 셀은 왼쪽 위 값으로 채우고, 위쪽 제목 줄은 건너뛴다 (gantt/sources/xlsx.py 와 같은 규칙).
 // 쓰기: 열 서식(날짜·숫자·글자 모양)을 열별로 이어 쓰고, 문자열은 inlineStr, 날짜는 일련번호로 쓴다. 병합은 풀리고 수식은 값이 된다 (저장 전에 한 번 알린다).
 let XL=null; // 현재 연결된 xlsx 의 쓰기용 정보
-const isXlsx=b=>b.length>3&&b[0]===0x50&&b[1]===0x4b&&b[2]===3&&b[3]===4;
-// 보안(AIP/IRM·암호) 걸린 Excel 은 zip 이 아니라 OLE(D0 CF 11 E0) 컨테이너로 암호화돼 있어 브라우저에서는 풀 수 없다 (복호화 키는 Microsoft 계정 인증으로만 받는다)
-const protCheck=b=>{if(b.length>7&&b[0]===0xD0&&b[1]===0xCF&&b[2]===0x11&&b[3]===0xE0)throw new Error("보안(AIP/암호)이 걸린 Excel 파일은 브라우저에서 열 수 없습니다. Windows 에서 python make_gantt.py 파일.xlsx 로 빌드하면 설치된 Excel 이 대신 읽습니다 (또는 Excel 에서 CSV 로 저장 후 여세요)")};
 const colL=n=>{let s="";for(n++;n>0;n=Math.floor((n-1)/26))s=String.fromCharCode(65+(n-1)%26)+s;return s};
 const xe=v=>String(v).replace(/[^\t\n\r -퟿-�]/g,"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
 const crc32=d=>{let c=0xFFFFFFFF;for(let i=0;i<d.length;i++)c=CRC[(c^d[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0};
-const zstream=async(d,S)=>new Uint8Array(await new Response(new Blob([d]).stream().pipeThrough(S)).arrayBuffer());
-const inflate=async e=>e.meth===0?e.data:zstream(e.data,new DecompressionStream("deflate-raw")),deflate=d=>zstream(d,new CompressionStream("deflate-raw"));
-async function zipList(buf){const u=new Uint8Array(buf),dv=new DataView(u.buffer,u.byteOffset,u.byteLength),dec=new TextDecoder();
-  let e=u.length-22;while(e>=0&&dv.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw new Error("xlsx(zip) 형식이 아닙니다");
-  const n=dv.getUint16(e+10,true);let p=dv.getUint32(e+16,true);const list=[];
-  for(let i=0;i<n;i++){if(dv.getUint32(p,true)!==0x02014b50)break;
-    const nl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),lo=dv.getUint32(p+42,true),cs=dv.getUint32(p+20,true);
-    const ds=lo+30+dv.getUint16(lo+26,true)+dv.getUint16(lo+28,true);
-    list.push({name:dec.decode(u.subarray(p+46,p+46+nl)),flags:dv.getUint16(p+8,true),meth:dv.getUint16(p+10,true),time:dv.getUint16(p+12,true),date:dv.getUint16(p+14,true),crc:dv.getUint32(p+16,true),cs,us:dv.getUint32(p+24,true),data:u.slice(ds,ds+cs)});
-    p+=46+nl+xl+cl}
-  return list}
+const deflate=d=>zstream(d,new CompressionStream("deflate-raw"));
 async function zipBuild(list,repl){const enc=new TextEncoder(),parts=[],cen=[];let off=0;
   for(const e of list){if(repl[e.name]===null)continue;let data,meth,crc,cs,us;
     if(repl[e.name]!=null){const raw=enc.encode(repl[e.name]);data=await deflate(raw);meth=8;crc=crc32(raw);cs=data.length;us=raw.length}else{data=e.data;meth=e.meth;crc=e.crc;cs=e.cs;us=e.us}
@@ -2104,48 +2176,7 @@ async function zipBuild(list,repl){const enc=new TextEncoder(),parts=[],cen=[];l
   const csz=cen.reduce((a,c)=>a+c.length,0),eo=new Uint8Array(22),ev=new DataView(eo.buffer);
   ev.setUint32(0,0x06054b50,true);ev.setUint16(8,cen.length,true);ev.setUint16(10,cen.length,true);ev.setUint32(12,csz,true);ev.setUint32(16,off,true);
   return new Blob([...parts,...cen,eo])}
-async function xlsxToText(buf){const list=await zipList(buf),dec=new TextDecoder(),z={};
-  for(const e of list)if(/^xl\/(workbook\.xml|_rels\/workbook\.xml\.rels|sharedStrings\.xml|styles\.xml|worksheets\/[^/]+\.xml)$/.test(e.name))z[e.name]=dec.decode(await inflate(e));
-  const X=t=>new DOMParser().parseFromString(t,"application/xml"),q=(d,t)=>[...d.getElementsByTagName(t)],wb=z["xl/workbook.xml"];if(!wb)throw new Error("xlsx 형식이 아닙니다");
-  const rels={};q(X(z["xl/_rels/workbook.xml.rels"]||"<r/>"),"Relationship").forEach(r=>rels[r.getAttribute("Id")]=r.getAttribute("Target"));
-  const sh=q(X(wb),"sheet")[0];if(!sh)throw new Error("시트가 없습니다");
-  let tg=rels[sh.getAttribute("r:id")]||"worksheets/sheet1.xml";tg=tg[0]==="/"?tg.slice(1):"xl/"+tg;if(!z[tg])throw new Error("시트 데이터를 찾지 못했습니다");
-  const ss=z["xl/sharedStrings.xml"]?q(X(z["xl/sharedStrings.xml"]),"si").map(si=>q(si,"t").filter(t=>!t.closest("rPh")).map(t=>t.textContent).join("")):[];
-  const dxf=new Set();if(z["xl/styles.xml"]){const st=X(z["xl/styles.xml"]),cu={};q(st,"numFmt").forEach(n=>cu[n.getAttribute("numFmtId")]=n.getAttribute("formatCode")||"");
-    const bi=id=>(id>=14&&id<=22)||(id>=27&&id<=36)||(id>=45&&id<=47)||(id>=50&&id<=58),cx=st.getElementsByTagName("cellXfs")[0];
-    cx&&[...cx.children].forEach((xf,i)=>{const id=+xf.getAttribute("numFmtId")||0;if(bi(id)||(cu[id]!=null&&/[ymdhs]/i.test(cu[id].replace(/"[^"]*"|\[[^\]]*\]|\\.|_.|\*./g,""))))dxf.add(i)})}
-  const colN=r=>{let n=0;for(const ch of /^[A-Z]+/.exec(r)[0])n=n*26+ch.charCodeAt(0)-64;return n-1},rowN=r=>+/\d+/.exec(r)[0]-1,G=new Map(),SY=new Map(),NU=new Map(),FX=new Set(),sd=X(z[tg]);
-  q(sd,"c").forEach(c=>{const r=c.getAttribute("r");if(!r)return;const t=c.getAttribute("t"),v=c.getElementsByTagName("v")[0],k=rowN(r)+","+colN(r);let val,sty=c.getAttribute("s");
-    if(sty!=null)SY.set(k,sty);if(q(c,"f").length)FX.add(k);
-    if(t==="inlineStr")val=q(c,"t").map(x=>x.textContent).join("");else if(!v||v.textContent==null)return;
-    else if(t==="s")val=ss[+v.textContent];else if(t==="b")val=v.textContent==="1"?"TRUE":"FALSE";else if(t==="str"||t==="e")val=v.textContent;
-    else{const f=parseFloat(v.textContent);if(dxf.has(+sty||0)){const d=new Date(Date.UTC(1899,11,30)+Math.round(f*864e5)),z2=n=>String(n).padStart(2,"0");
-        val=`${d.getUTCFullYear()}-${z2(d.getUTCMonth()+1)}-${z2(d.getUTCDate())}`+(Math.abs(f-Math.round(f))<1e-9?"":` ${z2(d.getUTCHours())}:${z2(d.getUTCMinutes())}`)}
-      else{val=Number.isInteger(f)&&Math.abs(f)<1e15?String(f):v.textContent;NU.set(k,1)}}
-    G.set(k,val)});
-  const merges=[];q(sd,"mergeCell").forEach(m=>{const[a,b]=m.getAttribute("ref").split(":");if(!b)return;merges.push(rowN(a));const v=G.get(rowN(a)+","+colN(a));if(v==null)return;
-    for(let r=rowN(a);r<=rowN(b);r++)for(let c=colN(a);c<=colN(b);c++)if(!G.has(r+","+c))G.set(r+","+c,v)});
-  if(!G.size)throw new Error("시트가 비어 있습니다");let nr=0,nc=0;G.forEach((_,k)=>{const[r,c]=k.split(",");nr=Math.max(nr,+r+1);nc=Math.max(nc,+c+1)});
-  let rows=[];for(let r=0;r<nr;r++){const a=[];for(let c=0;c<nc;c++)a.push(G.get(r+","+c)||"");rows.push(a)}
-  const kn=new Set(["id","l1","l2","l3","l4","l5","name","startdate","enddate","completeddate","shape","description","status","figurescale","color","l1color","predecessors","seq","순서"]);
-  const nm=k;let h=0;for(let i=0;i<Math.min(30,rows.length);i++)if(rows[i].filter(v=>kn.has(nm(v))).length>=2){h=i;break}
-  const body=rows.slice(h),keep=body[0].map((_,j)=>j).filter(j=>(body[0][j]||"").trim()||body.slice(1).some(r=>(r[j]||"").trim()));
-  const outA=body.map((r,bi)=>({r:keep.map(j=>r[j]),bi})).filter(({r},i)=>i===0||r.some(v=>(v||"").trim())),out=outA.map(x=>x.r),rowMap=outA.map(x=>h+x.bi); // rowMap[i]: 화면 표의 i 번째 행이 원래 시트의 몇 번째(0부터) 행인지
-  // 수식 칸의 원본 XML (수식을 그대로 두고 저장하기 위함). 공유 수식(t="shared"): 맨 처음 칸(ref 있음)이 원본, 나머지는 si 로 가리킨다
-  const cells=new Map();for(const m of z[tg].matchAll(/<c\b[^>]*?(?:\/>|>[\s\S]*?<\/c>)/g)){const x=m[0],rr=/\br="([A-Z]+)(\d+)"/.exec(x),fm=rr&&/<f\b([^>]*?)(\/?)>/.exec(x);
-    if(!fm)continue;const at=fm[1],sh=/\bt="shared"/.test(at),si=/\bsi="(\d+)"/.exec(at),tx=fm[2]?"":((/<f\b[^>]*>([\s\S]*?)<\/f>/.exec(x)||[])[1]||"");
-    cells.set((+rr[2]-1)+","+colN(rr[1]),{xml:x,si:sh&&si?si[1]:null,master:sh&&/\bref="/.test(at),arr:/\bt="array"/.test(at),ft:tx})}
-  // 쓰기용 열 정보: 헤더·데이터 칸의 서식, 열 종류(date/num/str)
-  const hS={},cS={},kind={};
-  keep.forEach(j=>{hS[j]=SY.get(h+","+j);let first=null,allNum=true,any=false;
-    for(let r=h+1;r<nr;r++){const k=r+","+j;if(first==null&&SY.has(k))first=SY.get(k);if(G.has(k)&&(G.get(k)||"")!==""){any=true;if(!NU.has(k)&&!dxf.has(+SY.get(k)||0))allNum=false}}
-    const dk=[...Array(nr-h-1).keys()].map(i=>h+1+i).find(r=>(G.get(r+","+j)||"")!=="");cS[j]=dk!=null&&SY.has(dk+","+j)?SY.get(dk+","+j):first; // 값이 있는 첫 칸의 서식(빈 칸 서식은 날짜가 아닐 수 있음)
-    
-    kind[j]=dk!=null&&dxf.has(+SY.get(dk+","+j)||0)?"date":any&&allNum?"num":"str"});
-  const mg=merges.filter(r=>r>h).length,text=out.map(r=>r.map(csvCell).join(",")).join("\n")+"\n";
-  const fxCols=new Set();cells.forEach((c,k)=>{const[r0,c0]=k.split(",").map(Number);const j=keep.indexOf(c0);if(r0>h&&j>=0)fxCols.add(j)}); // 수식이 든 열(화면 표 기준): 붙여넣은 새 행에서 이 열은 비워 두고 저장할 때 위·아래 행의 수식으로 채운다
-  XL={list,sheet:tg,sx:z[tg],h,keep,hS,cS,kind,mg,cells,rowMap,text,base:null,ack:null,lostFx:0,keptFx:0,fxCols};
-  FM.bom=false;FM.eol="\n";return text}
+async function xlsxToText(buf){const r=await xlsxParse(buf);XL=r.XL;FM.bom=false;FM.eol="\n";return r.text} // 쓰기용 정보(XL)는 Pro 만 쓴다
 // 화면 표(ROWS)의 각 행에 원래 시트 행 번호를 붙이고 불러온 때의 값(base)을 기억한다. 저장할 때 안 바뀐 수식 칸을 원본 그대로 두는 데 쓴다.
 // 저장한 뒤: 새로 계산해 쓴 ID·번호 값과 고쳐 쓴 연결 열(Predecessors 등)을 화면 표에도 반영한다 (엑셀을 다시 열어도 같은 값이 되도록)
 function xlApplyPost(){const X=XL,p=X&&X.post;if(!p)return;X.post=null;
@@ -2725,6 +2756,39 @@ if(HOSTED){const C=GANTT_CONF;let ok=false;
   first();if(+C.refresh>0)setInterval(()=>{if(!document.hidden)sync()},Math.max(15,+C.refresh)*1000)}
 }
 
+/*@/PRO*/
+/*@VIEWER
+{const C=window.GANTT_CONF;
+ if(!C||typeof C.src!=="string"||!C.src){$("chart").innerHTML='<p class="mut" style="padding:12px">데이터 주소가 없습니다. Confluence 페이지의 임베드 코드로 여세요.</p>'}
+ else hostedLoader(C,async u=>{const res=await fetch(u,{cache:"no-store"});if(!res.ok)throw new Error("HTTP "+res.status);
+   const t=new TextDecoder("utf-8").decode(await res.arrayBuffer());return/^\uFEFF?\s*[\[{]/.test(t)?jsonToText(t):t})}
+@*/
+/*@IMPORT
+{["modesw","savebtn","undo","redo","cpy","pst","del","fbook"].forEach(i=>{const e=$(i);if(e)e.remove()}); // 편집·저장·즐겨찾기 버튼은 이 파일에 없다
+ const dlb=v=>{v=(v||"").trim();if(!/^https?:\/\//i.test(v)){const p=v.split(/[\\/]/).filter(Boolean);return p.length?p[p.length-1]:v}
+   try{const x=new URL(v);if(x.hostname==="script.google.com"){const m=x.pathname.match(/\/s\/([\w-]+)/);return"Apps Script …"+(m?m[1].slice(-6):"")}
+     if(isGsheet(v)){const m=v.match(/\/d\/([\w-]+)/);return"Google 시트 …"+(m?m[1].slice(-6):"")}
+     return decodeURIComponent(x.pathname.split("/").filter(Boolean).pop()||x.hostname)}catch(e){return v}};
+ const connected=(t,name,note)=>{$("src").value=t;load(t);goToday(false);$("dburl").value=name;$("dburl").title=name;fst(`${note} · ${M.length}행`)};
+ const pick=()=>{const i=document.createElement("input");i.type="file";i.accept=".csv,.tsv,.txt,.xlsx,text/csv";
+   i.onchange=async()=>{const f=i.files[0];if(!f)return;
+     try{const buf=new Uint8Array(await f.arrayBuffer());protCheck(buf);let t;
+       if(isXlsx(buf))t=(await xlsxParse(buf)).text;else{t=new TextDecoder("utf-8").decode(buf);if(/^\uFEFF?\s*[\[{]/.test(t))t=jsonToText(t)}
+       connected(t,f.name,"파일 불러옴(읽기 전용)")}
+     catch(e){fst("파일을 열지 못했습니다: "+(e&&e.message||e))}};i.click()};
+ $("fopen").onclick=pick;
+ {const inp=$("dburl"),box=inp.parentElement,mk=$("dbmk");
+  const upd=()=>{const v=inp.value,on=!!v.trim()&&document.activeElement!==inp;box.classList.toggle("mkon",on);mk.hidden=!on;
+    if(on){const t=dlb(v);if(mk.textContent!==t)mk.textContent=t;inp.removeAttribute("title")}else{mk.textContent="";if(!inp.title)inp.title="CSV·JSON 주소를 입력하고 Enter"}};
+  ["focus","blur","input","change"].forEach(t=>inp.addEventListener(t,upd));setInterval(upd,400);upd()}
+ $("dburl").addEventListener("keydown",async e=>{if(e.key!=="Enter")return;e.preventDefault();e.stopPropagation();
+   const v=$("dburl").value.trim();if(!v||(sampleUp&&v===SAMPLE_PATH))return;
+   if(isGsheet(v)){fst("Google 스프레드시트 불러오는 중…");try{connected(await readGsheet(v),v,"Google 스프레드시트 연결됨(읽기 전용)")}catch(err){fst("스프레드시트를 불러오지 못했습니다: "+err.message)}return}
+   if(/^https?:\/\//i.test(v)){fst("불러오는 중…");try{connected(await readUrlText(v),v,"URL 연결됨(읽기 전용)")}catch(err){fst("URL 을 불러오지 못했습니다: "+err.message+" (주소·CORS 허용 여부 확인)")}}
+   else{fst("입력한 경로는 브라우저가 직접 열 수 없어 파일 선택 창을 엽니다");pick()}});
+ if(window.GANTT_CONF&&typeof GANTT_CONF.src==="string"&&GANTT_CONF.src)hostedLoader(GANTT_CONF,readUrlText)}
+@*/
+
 // ---- 테마: system(시스템 설정 따름) / light / dark ----
 // 우선순위: 사용자가 이 브라우저에서 고른 값(localStorage) > 변환 시 지정한 기본값(meta theme-default) > system
 // 의존성 화살표 표시 스위치: 선택은 이 브라우저에 기억(localStorage), 끄면 화면과 내보내기(draw.io/PowerPoint) 모두에서 빠진다
@@ -2744,7 +2808,7 @@ try{th0=localStorage.getItem(THEME_KEY)||th0}catch(e){}
 applyTheme(th0,false);
 $("theme").addEventListener("click",e=>{const b=e.target.closest("button");if(b)applyTheme(b.dataset.t,true)});
 if(VS){if(VS.z>=+$("zoom").min&&VS.z<=+$("zoom").max)$("zoom").value=VS.z;(VS.l1||[]).forEach(v=>L1S.add(v))}
-if(HOSTED&&!$("src").value)$("chart").innerHTML='<p class="mut" style="padding:12px">데이터를 불러오는 중…</p>';
+if(HOSTED&&!$("src").value){if(!$("chart").firstChild)$("chart").innerHTML='<p class="mut" style="padding:12px">데이터를 불러오는 중…</p>'}
 else{load($("src").value);
 if(VS){ // 저장 당시 화면 복원: 접기·열 너비를 다시 적용하고 그때 보던 자리로 스크롤
   collapsed.clear();(VS.col||[]).forEach(k=>collapsed.add(k));

@@ -6,7 +6,7 @@ from pathlib import Path
 
 from .holidays import to_json as holidays_json
 
-TEMPLATE_VERSION = "0.45.1"  # 정확히 이 버전의 템플릿이 필요
+TEMPLATE_VERSION = "0.46.0"  # 정확히 이 버전의 템플릿이 필요
 MARKER = '<script id="data" type="text/plain"></script>'
 HOL_MARKER = '<script id="holidays" type="application/json"></script>'
 THEMES = ("system", "light", "dark")
@@ -23,7 +23,7 @@ def to_tsv(table):
     return "\n".join("\t".join(_cell(c) for c in r) for r in table.as_rows())
 
 
-def build(table, template, output, theme="system", notion_token=None, db_url=None, holidays=None):
+def build(table, template, output, theme="system", notion_token=None, db_url=None, holidays=None, transform=None):
     """theme: 결과물을 처음 열었을 때의 테마. system은 OS 설정을 따르고, 사용자는 화면에서 바꿀 수 있다."""
     if theme not in THEMES:
         sys.exit(f"테마는 {', '.join(THEMES)} 중 하나여야 합니다: {theme}")
@@ -59,6 +59,10 @@ def build(table, template, output, theme="system", notion_token=None, db_url=Non
         html = html.replace(THEME_META, THEME_META.replace("system", theme))
     elif theme != "system":
         print("[경고] 템플릿에 theme-default 메타가 없어 --theme 을 적용하지 못했습니다.", file=sys.stderr)
+    if transform:  # Confluence 뷰어처럼 기능을 뺀 변형(transform 이 /*@PRO*/ 구간을 지우고 /*@VIEWER 구간을 살린다)
+        html = transform(html)
+    else:  # Pro: 뷰어 전용 코드는 넣지 않는다. 동적 HTML 내보내기가 편집 코드를 잘라낼 수 있도록 PRO·IMPORT 구간 표시는 남긴다
+        html = re.sub(r"/\*@VIEWER[\s\S]*?@\*/\n?", "", html).replace("/*@READLIB*/\n", "").replace("/*@/READLIB*/\n", "")
     out = Path(output)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(html, encoding="utf-8")

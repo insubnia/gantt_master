@@ -2,15 +2,15 @@
 """표 형태의 일정 데이터 -> Gantt HTML 변환기 (명령줄 진입점)
 
 입력은 '소스 스펙' 하나로 지정한다. 접두어로 소스를 고르고, 접두어가 없으면 파일로 본다.
-  (생략)                               gantt_master.html = 데이터 없음(내장 예시), (NOTION_TOKEN 이 있으면) gantt_master_test.html = Notion DB "APCU Master Schedule"
+  (생략)                               gantt_master_pro.html = 데이터 없음(내장 예시), (NOTION_TOKEN 이 있으면) gantt_master_pro_test.html = Notion DB "APCU Master Schedule"
   schedule.tsv                         CSV/TSV 파일
   notion:418086dcd073805eaf83e15dcaddbbbf   Notion 데이터베이스 또는 페이지(표 블록)
   notion:https://www.notion.so/...     Notion URL
   gsheet:<spreadsheet-id>              Google Spreadsheet (예정)
 
 사용 예
-  python make_gantt.py                               # 배포용 out/gantt_master.html (데이터 없음, 내장 예시)
-  NOTION_TOKEN=ntn_xxx python make_gantt.py          # 위 파일 + 시험용 out/gantt_master_test.html (Notion DB "APCU Master Schedule", 토큰 포함)
+  python make_gantt.py                               # 배포용 out/gantt_master_pro.html (데이터 없음, 내장 예시)
+  NOTION_TOKEN=ntn_xxx python make_gantt.py          # 위 파일 + 시험용 out/gantt_master_pro_test.html (Notion DB "APCU Master Schedule", 토큰 포함)
   python make_gantt.py schedule.tsv
   NOTION_TOKEN=ntn_xxx python make_gantt.py notion:415086dcd073805792a4d63bfdf5ce49 -o out/master.html
   python make_gantt.py schedule.tsv --theme dark -o out/gantt-dark.html
@@ -23,10 +23,15 @@
   gantt/checks.py                      열 검사, 날짜 보정 안내, 요약
   gantt/build.py                       템플릿에 데이터 내장 (TEMPLATE_VERSION)
   template/master-schedule-gantt.html  템플릿 (git 관리)
-  out/                                 결과물 (git 제외, -o 기본값 out/gantt_master.html)
+  out/                                 결과물 (git 제외, -o 기본값 out/gantt_master_pro.html)
 결과물은 데이터가 내장된 단일 HTML 파일이라 브라우저로 열기만 하면 됩니다.
 
 변경 이력
+  0.46.0 템플릿 0.46.0 필요. Confluence 읽기 전용 뷰어(편집 코드 제거), 동적 내보내기에서 편집 코드 제거, 출력 이름 gantt_master_pro.html
+         (빌드: 배포용 출력이 out/gantt_master_pro.html(시험용 gantt_master_pro_test.html)로 바뀜. out/gantt_master_confluence.html(약 205KB)도 항상 만들어 git 으로 관리 - 페이지 ID·주소·토큰이 없는 환경 중립 파일)
+         (뷰어: 편집·저장·파일 연결·Notion·구글 시트·xlsx 코드를 숨기는 것이 아니라 빼고 만듦. 템플릿의 PRO/READLIB/VIEWER/IMPORT 구간 표시로 자르고, 남으면 안 되는 코드가 있으면 빌드를 멈춤. 데이터 주소는 임베드 코드가 window.GANTT_CONF 로 넣어 줌)
+         (동적 HTML 내보내기: 꺼 두는 것이 아니라 편집·저장 코드를 잘라내고 읽기 전용 DB 가져오기(URL·파일·구글 시트, CSV·Excel·JSON)만 남김)
+         (automation/confluence_embed.html: 페이지 ID·컨텍스트 경로를 페이지에서 알아내 뷰어에 GANTT_CONF 를 넣고 갱신 주기를 정함. 설정의 page_id 는 sync.py 에서만 씀)
   0.45.1 템플릿 0.45.1 필요. MS Word 소스 코드 삭제, Confluence 자동화 보완
          (MS Word 소스(word.py·word: 접두어·.docx 자동 인식) 삭제. 구현된 적 없는 자리표시였음)
          (automation: 회사 보안 장비 대응 - 기본 User-Agent 를 브라우저와 같게, proxy 설정 추가, Apps Script 응답이 JSON 이 아닐 때 상태·최종 호스트·제목(한글 EUC-KR 포함) 진단 표시, --check 에 연결 방식 표시)
@@ -272,26 +277,22 @@ from gantt.checks import check_columns, summarize, warn_bad_dates
 from gantt.sources import SourceError, describe, resolve
 
 HERE = Path(__file__).resolve().parent
-# 시험용 파일(gantt_master_test.html)이 읽는 Notion 데이터베이스 "APCU Master Schedule"
+# 시험용 파일(gantt_master_pro_test.html)이 읽는 Notion 데이터베이스 "APCU Master Schedule"
 DEFAULT_SOURCE = "notion:418086dcd073805eaf83e15dcaddbbbf"
-TEST_DB_URL = "https://app.notion.com/p/418086dcd073805eaf83e15dcaddbbbf"  # 시험용 파일(gantt_master_test.html)의 DB URL 칸에 미리 채우는 값
+TEST_DB_URL = "https://app.notion.com/p/418086dcd073805eaf83e15dcaddbbbf"  # 시험용 파일(gantt_master_pro_test.html)의 DB URL 칸에 미리 채우는 값
 
 
-def emit_confluence(base_html):
-    """automation/confluence.config.json 이 있으면 Confluence 용 읽기 전용 뷰어 out/gantt_master_confluence.html 도 만든다.
-    (Pro 표시·편집 기능 없음, 데이터 주소로 /download/attachments/<페이지ID>/schedule.json 경로만 박음. 토큰·호스트는 들어가지 않음)"""
-    from automation import common, viewer
-    if not common.config_path().is_file():
-        return
+def emit_confluence(template, pro_html, theme, hol):
+    """Confluence 용 읽기 전용 뷰어 out/gantt_master_confluence.html 도 만든다. 편집·저장·DB 선택 코드는 숨기는 것이 아니라 빼서 만든다
+    (automation/viewer.py). 페이지 ID·주소·토큰은 들어가지 않는다: 데이터 주소(GANTT_CONF)는 임베드 코드(automation/confluence_embed.html)가 넣어 준다."""
+    from automation import viewer
+    out = Path(pro_html).with_name("gantt_master_confluence.html")
     try:
-        c = common.load_config(need=("page",))
-        html = viewer.make_viewer(Path(base_html).read_text(encoding="utf-8"), c)
-    except (common.ConfigError, ValueError) as e:
+        build(None, template, out, theme=theme, holidays=hol, transform=viewer.make_viewer)
+    except ValueError as e:
         print(f"[경고] Confluence 용 뷰어를 만들지 못했습니다: {e}", file=sys.stderr)
         return
-    out = Path(base_html).with_name("gantt_master_confluence.html")
-    out.write_text(html, encoding="utf-8")
-    print(f"완료: {out} (Confluence 뷰어, 데이터 경로 {common.data_path(c)})")
+    print(f"완료: {out} (Confluence 뷰어: 편집·저장·DB 선택 코드 없음, 설정·주소 없음, {out.stat().st_size // 1024}KB)")
 
 
 def main():
@@ -299,11 +300,11 @@ def main():
         description="표 형태의 일정 데이터를 Gantt HTML로 변환",
         epilog="입력 형식:\n" + describe(), formatter_class=argparse.RawDescriptionHelpFormatter,
     )
-    ap.add_argument("source", nargs="?", help="소스 스펙 (파일 경로 .csv/.tsv/.xlsx[#시트], notion:<id>, gsheet:<id>). 생략하면 gantt_master.html 은 데이터 없음(내장 예시), NOTION_TOKEN 이 있으면 gantt_master_test.html 은 Notion DB")
+    ap.add_argument("source", nargs="?", help="소스 스펙 (파일 경로 .csv/.tsv/.xlsx[#시트], notion:<id>, gsheet:<id>). 생략하면 gantt_master_pro.html 은 데이터 없음(내장 예시), NOTION_TOKEN 이 있으면 gantt_master_pro_test.html 은 Notion DB")
     ap.add_argument("--page-id", help="(호환용) notion:<id> 와 같음")
     ap.add_argument("--token", default=os.environ.get("NOTION_TOKEN"), help="Notion 통합 토큰 (기본: $NOTION_TOKEN)")
     ap.add_argument("--template", default=str(HERE / "template" / "master-schedule-gantt.html"))
-    ap.add_argument("-o", "--output", default=str(HERE / "out" / "gantt_master.html"))
+    ap.add_argument("-o", "--output", default=str(HERE / "out" / "gantt_master_pro.html"))
     ap.add_argument("--theme", choices=THEMES, default="system",
                     help="결과물 기본 테마 (system: OS 설정 따름). 화면의 자동/밝게/어둡게 버튼으로 바꿀 수 있음")
     ap.add_argument("--list-sources", action="store_true", help="사용 가능한 소스 목록")
@@ -332,11 +333,11 @@ def main():
         except (SourceError, ValueError) as e:
             sys.exit(f"오류: {e}")
         return
-    # 소스 생략: 배포용 gantt_master.html 은 Notion 을 읽지 않고 데이터 없이 만든다 (열면 템플릿 내장 예시가 오늘 날짜 기준으로 표시됨. URL·토큰·일정 내용 없음).
+    # 소스 생략: 배포용 gantt_master_pro.html 은 Notion 을 읽지 않고 데이터 없이 만든다 (열면 템플릿 내장 예시가 오늘 날짜 기준으로 표시됨. URL·토큰·일정 내용 없음).
     # 토큰이 있으면(환경변수 NOTION_TOKEN 또는 --token) Notion DB 데이터를 담고 DB URL 이 채워진 시험용 <이름>_test.html 도 만든다.
     out = build(None, args.template, args.output, theme=args.theme, holidays=hol)
     print(f"완료: {out} (데이터 없음: 열면 내장 예시가 오늘 날짜 기준으로 표시됨)")
-    emit_confluence(out)
+    emit_confluence(args.template, out, args.theme, hol)
     if args.token:
         o = Path(args.output)
         try:
@@ -345,7 +346,7 @@ def main():
             sys.exit(f"오류: {e}")
         emit(table, o.with_name(f"{o.stem}_test{o.suffix}"), notion_token=args.token, db_url=TEST_DB_URL)
     else:
-        print("[안내] NOTION_TOKEN 이 없어 시험용 파일(gantt_master_test.html)은 만들지 않았습니다.", file=sys.stderr)
+        print("[안내] NOTION_TOKEN 이 없어 시험용 파일(gantt_master_pro_test.html)은 만들지 않았습니다.", file=sys.stderr)
 
 
 if __name__ == "__main__":

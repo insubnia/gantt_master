@@ -1,5 +1,6 @@
 out/*
-!out/gantt_master.html
+!out/gantt_master_pro.html
+!out/gantt_master_confluence.html
 __pycache__/
 certs/
 .DS_Store
