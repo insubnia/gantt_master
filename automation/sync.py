@@ -51,6 +51,8 @@ def main():
     a = ap.parse_args()
     try:
         c = C.load_config()
+        if a.check:
+            log("연결 방식: " + C.proxy_note(c))
         body, rows = C.fetch_script(c)
         if len(rows) < c["min_rows"] and not a.force:
             raise C.HttpError(f"행이 {len(rows)}개뿐이라 올리지 않습니다 (min_rows={c['min_rows']}; --force 로 무시)")

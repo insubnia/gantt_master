@@ -1,7 +1,5 @@
-<div id="gmRoot" style="font-family:'맑은 고딕',sans-serif"><div style="display:flex;gap:6px;align-items:center;margin:2px 0 6px;flex-wrap:wrap"><button type="button" class="aui-button" id="gmNew">새 창으로 크게 보기</button><span id="gmMsg" style="color:#777;font-size:12px"></span></div><iframe id="gmFrame" title="Gantt Master" style="width:100%;height:calc(100vh - 170px);min-height:620px;border:1px solid #c8c8c8;background:#fff"></iframe></div><script>
+<div id="gmRoot" style="font-family:'맑은 고딕',sans-serif"><div style="display:flex;gap:8px;align-items:center;margin:2px 0 8px;flex-wrap:wrap"><button type="button" class="aui-button aui-button-primary" id="gmNew" style="font-weight:bold;padding:4px 14px">⤢ 새 창으로 크게 보기</button><span id="gmMsg" style="color:#777;font-size:12px"></span></div><iframe id="gmFrame" title="Gantt Master" style="width:100%;height:calc(100vh - 170px);min-height:620px;border:1px solid #c8c8c8;background:#fff"></iframe></div><script>
 (function () {
-  // 이 페이지의 첨부 gantt_master_confluence.html(뷰어)을 읽어 iframe 에 띄운다. 뷰어가 같은 페이지의 첨부 schedule.json 을 읽어 그린다.
-  // 주소·토큰은 이 코드에 없다 (페이지 ID·컨텍스트 경로는 Confluence 가 알려 준다).
   var A = window.AJS || {}, base = location.origin + (A.contextPath ? A.contextPath() : '');
   var meta = document.querySelector('meta[name="ajs-page-id"]'), pid = String((A.params && A.params.pageId) || (meta && meta.content));
   var FILE = 'gantt_master_confluence.html', fr = document.getElementById('gmFrame'), msg = document.getElementById('gmMsg'), html = null;

@@ -10,3 +10,4 @@ automation/confluence.config.json
 automation/*.config.json
 !automation/*.config.example.json
 automation/.state/
+/schedule.json

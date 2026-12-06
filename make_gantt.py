@@ -7,7 +7,6 @@
   notion:418086dcd073805eaf83e15dcaddbbbf   Notion 데이터베이스 또는 페이지(표 블록)
   notion:https://www.notion.so/...     Notion URL
   gsheet:<spreadsheet-id>              Google Spreadsheet (예정)
-  word:report.docx                     MS Word 표 (예정)
 
 사용 예
   python make_gantt.py                               # 배포용 out/gantt_master.html (데이터 없음, 내장 예시)
@@ -19,7 +18,7 @@
 
 폴더 구성
   make_gantt.py                        진입점 (인자 처리만)
-  gantt/sources/                       데이터 소스 (file, notion, gsheet, word). 새 소스는 여기에 추가
+  gantt/sources/                       데이터 소스 (file, notion, gsheet, xlsx). 새 소스는 여기에 추가
   gantt/table.py                       소스 공통 표 모델 (Table, 열 이름 느슨 비교)
   gantt/checks.py                      열 검사, 날짜 보정 안내, 요약
   gantt/build.py                       템플릿에 데이터 내장 (TEMPLATE_VERSION)
@@ -28,6 +27,10 @@
 결과물은 데이터가 내장된 단일 HTML 파일이라 브라우저로 열기만 하면 됩니다.
 
 변경 이력
+  0.45.1 템플릿 0.45.1 필요. MS Word 소스 코드 삭제, Confluence 자동화 보완
+         (MS Word 소스(word.py·word: 접두어·.docx 자동 인식) 삭제. 구현된 적 없는 자리표시였음)
+         (automation: 회사 보안 장비 대응 - 기본 User-Agent 를 브라우저와 같게, proxy 설정 추가, Apps Script 응답이 JSON 이 아닐 때 상태·최종 호스트·제목(한글 EUC-KR 포함) 진단 표시, --check 에 연결 방식 표시)
+         (automation/confluence_embed.html: '새 창으로 크게 보기' 버튼 강조(파란색·굵게), 주석 삭제. 루트의 schedule.json 은 git 제외)
   0.45.0 템플릿 0.45.0 필요. JSON DB(Apps Script) 읽기, 호스팅 자동 연결, Confluence 자동화(automation/)
          (템플릿: DB URL 로 JSON({rows:[{열:값}]}·객체 배열·배열의 배열)을 읽음, {error} 응답은 오류로 표시, Apps Script 주소는 'Apps Script …xxxxxx' 로 표시)
          (템플릿: 호스팅 페이지가 window.GANTT_CONF={src,refresh} 를 넣어 주면 열 때 그 주소를 자동으로 불러오고 refresh 초마다 바뀐 경우에만 갱신(접기·스크롤·필터 유지). 값이 없으면 기존 동작 그대로)
@@ -296,7 +299,7 @@ def main():
         description="표 형태의 일정 데이터를 Gantt HTML로 변환",
         epilog="입력 형식:\n" + describe(), formatter_class=argparse.RawDescriptionHelpFormatter,
     )
-    ap.add_argument("source", nargs="?", help="소스 스펙 (파일 경로 .csv/.tsv/.xlsx[#시트], notion:<id>, gsheet:<id>, word:<path>). 생략하면 gantt_master.html 은 데이터 없음(내장 예시), NOTION_TOKEN 이 있으면 gantt_master_test.html 은 Notion DB")
+    ap.add_argument("source", nargs="?", help="소스 스펙 (파일 경로 .csv/.tsv/.xlsx[#시트], notion:<id>, gsheet:<id>). 생략하면 gantt_master.html 은 데이터 없음(내장 예시), NOTION_TOKEN 이 있으면 gantt_master_test.html 은 Notion DB")
     ap.add_argument("--page-id", help="(호환용) notion:<id> 와 같음")
     ap.add_argument("--token", default=os.environ.get("NOTION_TOKEN"), help="Notion 통합 토큰 (기본: $NOTION_TOKEN)")
     ap.add_argument("--template", default=str(HERE / "template" / "master-schedule-gantt.html"))
