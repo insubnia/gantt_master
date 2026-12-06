@@ -28,6 +28,9 @@
 결과물은 데이터가 내장된 단일 HTML 파일이라 브라우저로 열기만 하면 됩니다.
 
 변경 이력
+  0.44.0 템플릿 0.44.0 필요. 대한민국 공휴일(Holiday 스위치·H 키), 툴바 재배치
+         (빌드: 구글 캘린더 '대한민국의 휴일'(공개 ICS)에서 공휴일(대체공휴일 포함)을 받아 HTML 에 내장. 접속 실패·데이터 없음이면 공휴일 없이 빌드하고 Holiday 스위치도 만들지 않음. --no-holidays 로 건너뛸 수 있음)
+         (템플릿: Holiday 스위치/H 키로 일 줄·본문에 공휴일을 일요일처럼 표시, 이름은 툴팁, draw.io 내보내기에도 반영. 툴바는 Dependencies·Holiday 위 / Risk·Zoom 아래, Zoom·Dependencies 글자 삭제, 슬라이더 축소)
   0.43.0 템플릿 0.43.0 필요. DB URL 이름 표시, 열 정리(Font Size·Actual Start·옛 의존성 열 삭제), 샘플 확장, 드래그 선택 스크롤 수정
          (템플릿: DB URL 칸은 포커스가 없으면 주소 대신 DB 이름(파일명·시트 이름·별명)을 보여 주고, 내장 예시는 sample.csv 로 표시)
          (템플릿: Font Size·Actual Start(실적 막대)·Start/End Dependency·Dependencies·Figure Size·완료일·선행 열 지원 삭제. 의존성은 Predecessors 하나만 사용)
@@ -256,6 +259,7 @@ from pathlib import Path
 
 from gantt import __version__
 from gantt.build import TEMPLATE_VERSION, THEMES, build
+from gantt.holidays import fetch as fetch_holidays
 from gantt.checks import check_columns, summarize, warn_bad_dates
 from gantt.sources import SourceError, describe, resolve
 
@@ -279,16 +283,21 @@ def main():
                     help="결과물 기본 테마 (system: OS 설정 따름). 화면의 자동/밝게/어둡게 버튼으로 바꿀 수 있음")
     ap.add_argument("--list-sources", action="store_true", help="사용 가능한 소스 목록")
     ap.add_argument("--version", action="version", version=f"%(prog)s {__version__} (템플릿 {TEMPLATE_VERSION})")
+    ap.add_argument("--no-holidays", action="store_true", help="구글 캘린더 '대한민국의 휴일' 공휴일을 받아 내장하지 않음 (기본: 빌드 때 받아 넣음)")
     args = ap.parse_args()
 
     if args.list_sources:
         print(describe())
         return
+    hol = {} if args.no_holidays or args.list_sources else fetch_holidays()  # 구글 캘린더 '대한민국의 휴일' (빌드 시점)
+    if hol:
+        print(f"[안내] 공휴일 {len(hol)}일 내장 ({min(hol)} ~ {max(hol)}, 구글 캘린더 '대한민국의 휴일')")
+
     def emit(table, output, **kw):
         check_columns(table)
         warn_bad_dates(table)
         summarize(table)
-        out = build(table, args.template, output, theme=args.theme, **kw)
+        out = build(table, args.template, output, theme=args.theme, holidays=hol, **kw)
         print(f"완료: {out} (출처: {table.origin}, 데이터 {len(table.rows)}행)")
 
     spec = args.source or (f"notion:{args.page_id}" if args.page_id else "")
@@ -300,7 +309,7 @@ def main():
         return
     # 소스 생략: 배포용 gantt_master.html 은 Notion 을 읽지 않고 데이터 없이 만든다 (열면 템플릿 내장 예시가 오늘 날짜 기준으로 표시됨. URL·토큰·일정 내용 없음).
     # 토큰이 있으면(환경변수 NOTION_TOKEN 또는 --token) Notion DB 데이터를 담고 DB URL 이 채워진 시험용 <이름>_test.html 도 만든다.
-    out = build(None, args.template, args.output, theme=args.theme)
+    out = build(None, args.template, args.output, theme=args.theme, holidays=hol)
     print(f"완료: {out} (데이터 없음: 열면 내장 예시가 오늘 날짜 기준으로 표시됨)")
     if args.token:
         o = Path(args.output)

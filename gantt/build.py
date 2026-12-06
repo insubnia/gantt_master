@@ -4,8 +4,11 @@ import re
 import sys
 from pathlib import Path
 
-TEMPLATE_VERSION = "0.43.0"  # 정확히 이 버전의 템플릿이 필요
+from .holidays import to_json as holidays_json
+
+TEMPLATE_VERSION = "0.44.0"  # 정확히 이 버전의 템플릿이 필요
 MARKER = '<script id="data" type="text/plain"></script>'
+HOL_MARKER = '<script id="holidays" type="application/json"></script>'
 THEMES = ("system", "light", "dark")
 THEME_META = '<meta name="theme-default" content="system">'
 
@@ -20,7 +23,7 @@ def to_tsv(table):
     return "\n".join("\t".join(_cell(c) for c in r) for r in table.as_rows())
 
 
-def build(table, template, output, theme="system", notion_token=None, db_url=None):
+def build(table, template, output, theme="system", notion_token=None, db_url=None, holidays=None):
     """theme: 결과물을 처음 열었을 때의 테마. system은 OS 설정을 따르고, 사용자는 화면에서 바꿀 수 있다."""
     if theme not in THEMES:
         sys.exit(f"테마는 {', '.join(THEMES)} 중 하나여야 합니다: {theme}")
@@ -36,6 +39,8 @@ def build(table, template, output, theme="system", notion_token=None, db_url=Non
         sys.exit("템플릿에서 데이터 삽입 위치를 찾지 못했습니다. 최신 템플릿을 사용하세요.")
     if tsv:
         html = html.replace(MARKER, f'<script id="data" type="text/plain">{tsv}</script>')
+    if holidays and HOL_MARKER in html:  # 구글 캘린더 '대한민국의 휴일' 공휴일 (빌드 시점에 받은 만큼)
+        html = html.replace(HOL_MARKER, f'<script id="holidays" type="application/json">{holidays_json(holidays)}</script>')
     if notion_token:  # 환경변수 NOTION_TOKEN(또는 --token)이 있을 때만 화면에서 Notion DB 를 직접 읽을 수 있도록 토큰을 넣는다 (내보내기 파일에는 넣지 않음)
         if re.search(r"[<>&\s]", notion_token):
             sys.exit("Notion 토큰 형식이 올바르지 않습니다.")

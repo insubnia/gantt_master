@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Gantt Master Pro</title>
-<meta name="template-version" content="0.43.0">
+<meta name="template-version" content="0.44.0">
 <meta name="google-client-id" content="">
 <meta name="theme-default" content="system">
 <style>
@@ -99,7 +99,7 @@ body>*{flex:none}
 .dy{position:absolute;height:18px;box-sizing:border-box;border-top:1px solid var(--line);color:var(--mut);text-align:center;line-height:17px;overflow:hidden;white-space:nowrap;letter-spacing:-.2px}
 .dy.mon{border-left:1px solid var(--line)}
 .dy.sat{color:var(--sat);background:color-mix(in srgb,var(--sat) 18%,transparent)}
-.dy.sun{color:var(--sun);background:color-mix(in srgb,var(--sun) 18%,transparent)}
+.dy.sun,.dy.hol{color:var(--sun);background:color-mix(in srgb,var(--sun) 18%,transparent)}
 .we{position:absolute;left:0;pointer-events:none}
 .we i{position:absolute;top:0;bottom:0}
 .we i.mb{background:color-mix(in srgb,var(--fg) var(--mbp,3.5%),transparent)}
@@ -109,6 +109,7 @@ body>*{flex:none}
 .fcb{position:absolute;top:55px;height:9px;overflow:visible;z-index:3;pointer-events:none;display:none}
 #chart.hl-fc .fcb{display:block}
 .fcb path{fill:none;stroke:var(--fc);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.we i.hol{background:color-mix(in srgb,var(--sun) 5%,transparent)}
 .we i.sat{background:color-mix(in srgb,var(--sat) 4%,transparent)}
 .we i.sun{background:color-mix(in srgb,var(--sun) 4%,transparent)}
 /* 오늘 표시: 헤더의 배지(Today M/D) + 세로 실선 + 오늘 하루 칸의 옅은 음영. 의존성(빨강)·세로선(보라)과 겹치지 않는 청록 계열 */
@@ -147,7 +148,8 @@ body>*{flex:none}
 @media (prefers-reduced-motion:reduce){.rkr::before,.rkr::after{animation:none}}
 #chart.hl-risk :is(.pl,.sm,.dr,.mn,.dt,.ms):not(.rk){opacity:.28}
 #chart :is(.pl,.sm,.dr,.mn,.dt,.ms){transition:opacity .25s}
-.tgl{display:flex;flex-direction:column;align-items:flex-start;gap:5px}
+.tgl{display:contents}
+#depsw{grid-area:1/2}#holsw{grid-area:1/3}#rkbtn{grid-area:2/1}.zoom{grid-area:2/2/3/4} /* 위: (빈칸) Dependencies Holiday / 아래: Risk, Zoom 은 두 칸에 걸쳐 */
 .rkb{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 9px 0 4px;font-weight:600;border:1px solid var(--line);border-radius:14px;font-size:13px;color:var(--fg);background:var(--bg);user-select:none}
 .rkb:hover:not(:disabled){background:color-mix(in srgb,var(--mut) 14%,var(--bg))}
 .rkb:disabled{opacity:.45;cursor:default}
@@ -201,8 +203,8 @@ svg.dep path.halo.dind{stroke:var(--g);stroke-opacity:calc(.45*var(--lv))}
 #card b.sk-ok{color:var(--s-ok)}#card b.sk-o{color:var(--s-o)}#card b.sk-r{color:var(--s-r)} /* 마일스톤 기한 상태 글자는 도형과 같은 색 */
 #card dd{margin:0;white-space:pre-line;word-break:break-word}
 #tip{position:fixed;z-index:20;padding:2px 7px;border-radius:4px;background:var(--fg);color:var(--bg);font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;pointer-events:none;white-space:nowrap}
-.rt{display:inline-flex;align-items:flex-end;gap:18px;margin-left:auto} /* 필터 폭과 무관하게 항상 차트 오른쪽 위에 고정 (의존성 스위치 + Zoom) */
-.zoom{display:inline-flex;align-items:center;gap:6px}
+.rt{display:inline-grid;grid-template-columns:auto auto auto;align-items:center;justify-items:start;gap:5px 18px;margin-left:auto} /* 필터 폭과 무관하게 항상 차트 오른쪽 위에 고정 (의존성 스위치 + Zoom) */
+.zoom{display:inline-flex;align-items:center;gap:6px;justify-self:end}.zoom input[type=range]{width:84px}
 /* 의존성 on/off 스위치 (iOS 스타일): 숨은 체크박스 + 트랙 + 움직이는 손잡이 */
 .sw{display:inline-flex;align-items:center;gap:8px;cursor:pointer;user-select:none;font-size:13px;color:var(--fg);position:relative}
 .sw[hidden]{display:none}
@@ -442,11 +444,12 @@ svg.dep path.halo.dind{stroke:var(--g);stroke-opacity:calc(.45*var(--lv))}
   <div class="rt">
     
   <div class="tgl">
+    <label class="sw" id="holsw" title="대한민국 공휴일(구글 캘린더 '대한민국의 휴일') 표시/숨김 (H)" hidden><input type="checkbox" id="hol" role="switch" aria-label="Holiday"><span class="tr"></span><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="4" width="15" height="13.5" rx="2" fill="none" stroke="var(--mut)" stroke-width="1.4"/><path d="M2.5 8.4H17.5M6.5 2.3v3.2M13.5 2.3v3.2" stroke="var(--mut)" stroke-width="1.4" stroke-linecap="round"/><circle cx="6.3" cy="12.2" r="1" fill="var(--mut)"/><circle cx="9.9" cy="12.2" r="1" fill="var(--mut)"/><circle cx="6.3" cy="15.1" r="1" fill="var(--mut)"/><rect x="11.6" y="10.9" width="3.6" height="3.6" rx=".9" fill="var(--sun)"/></svg></label>
     <button type="button" id="rkbtn" class="rkb" aria-pressed="false" title="기한 임박(주황)·지연(빨강) 마일스톤 강조 (R: 누르는 동안만, Shift+R: 켜기/끄기)" disabled><svg class="rki" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle class="o2" cx="10" cy="10" r="9" fill="none" stroke="var(--s-o)" stroke-width="1.3"/><circle class="o1" cx="10" cy="10" r="6.4" fill="none" stroke="var(--s-r)" stroke-width="1.6"/><rect x="6.9" y="6.9" width="6.2" height="6.2" rx="1" transform="rotate(45 10 10)" fill="var(--s-r)" stroke="var(--bd)" stroke-width="1.2"/></svg><span>Risk</span><i class="rkc r" hidden></i><i class="rkc o" hidden></i></button>
-    <label class="sw" id="depsw" title="의존성(선행 → 후행) 화살표 표시/숨김" hidden><input type="checkbox" id="dep" role="switch" checked aria-label="의존성 화살표 표시"><span class="tr"></span><svg width="22" height="12" viewBox="0 0 24 12" aria-hidden="true"><path d="M1 9C8 9 8 3 15 3" stroke="var(--dep)" stroke-width="2.5" stroke-dasharray="5 3" fill="none"/><path d="M14 0L23 3L14 6z" fill="var(--dep)"/></svg><span>Dependencies</span></label>
+    <label class="sw" id="depsw" title="의존성(선행 → 후행) 화살표 표시/숨김 (D)" hidden><input type="checkbox" id="dep" role="switch" checked aria-label="Dependencies"><span class="tr"></span><svg width="22" height="12" viewBox="0 0 24 12" aria-hidden="true"><path d="M1 9C8 9 8 3 15 3" stroke="var(--dep)" stroke-width="2.5" stroke-dasharray="5 3" fill="none"/><path d="M14 0L23 3L14 6z" fill="var(--dep)"/></svg></label>
   </div>
-  <div class="zoom"><label for="zoom">Zoom</label>
-    <input type="range" id="zoom" min="1" max="12" value="4" step="1">
+  <div class="zoom">
+    <input type="range" id="zoom" aria-label="Zoom" title="Zoom" min="1" max="12" value="4" step="1">
     <button id="zm" class="zb" title="축소 (Alt+휠 아래)" aria-label="축소">−</button><button id="zp" class="zb" title="확대 (Alt+휠 위)" aria-label="확대">+</button></div>
   </div>
 </div>
@@ -456,6 +459,7 @@ svg.dep path.halo.dind{stroke:var(--g);stroke-opacity:calc(.45*var(--lv))}
 <div id="card" hidden aria-hidden="true"></div>
 
 <script id="data" type="text/plain"></script>
+<script id="holidays" type="application/json"></script>
 <script>
 {const m=document.querySelector('meta[name="template-version"]');if(m)document.getElementById("ver").textContent="Gantt Master v"+m.content} // 버전은 위 meta 한 곳에서만 관리
 // 이 페이지의 원본 HTML(스크립트 실행 전 상태). 'HTML 저장'이 이것을 바탕으로 파일을 만든다
@@ -464,6 +468,13 @@ const D=864e5,RH=48,SUMH=32,HH0=44,$=id=>document.getElementById(id);
 let HH=HH0; // 시간축 헤더 높이: 연·월 두 줄(44) + 확대하면 ISO 주 줄, 더 확대하면 요일 줄이 더해진다 (render 가 정한다)
 // 동적 HTML 로 저장한 파일에는 저장 당시의 화면 상태(필터·접기·줌·열 너비·의존성·스크롤)가 들어 있다. 없으면 null
 const VS=(()=>{try{return JSON.parse(($("vstate")?.textContent||"").trim()||"null")}catch(e){return null}})();
+// 공휴일: 빌드 때 구글 캘린더 '대한민국의 휴일'에서 받아 내장한 {날짜: 이름}. 없으면(오프라인 빌드 등) Holiday 스위치를 숨긴다
+const HOLD=(()=>{const m=new Map();try{const o=JSON.parse(($("holidays")?.textContent||"").trim()||"{}");for(const k in o){const t=Date.parse(k+"T00:00:00Z");if(!isNaN(t))m.set(Math.floor(t/D),o[k])}}catch(e){}return m})();
+let HOLON=false; // Holiday 스위치(Dependencies 와 같은 토글)
+const HOL_KEY="gantt-hol";
+function setHol(on,save){HOLON=!!on&&HOLD.size>0;$("hol").checked=HOLON;if(save){try{localStorage.setItem(HOL_KEY,HOLON?"1":"0")}catch(e){}render()}}
+$("holsw").hidden=!HOLD.size;$("hol").addEventListener("change",()=>setHol($("hol").checked,true));
+{let on=false;try{on=localStorage.getItem(HOL_KEY)==="1"}catch(e){}if(VS&&VS.hol!=null)on=!!VS.hol;HOLON=on&&HOLD.size>0;$("hol").checked=HOLON}
 // 레벨은 최대 MAXL(L1~L5)까지 입력받되, 실제로 값이 있는 최대 깊이 NL까지만 그린다
 const MAXL=5,CW0=Array(MAXL).fill(70);let CW=[...CW0],NL=3;
 const CXof=()=>CW.slice(0,NL).map((_,i)=>CW.slice(0,i).reduce((a,b)=>a+b,0)),LWof=()=>CW.slice(0,NL).reduce((a,b)=>a+b,0);
@@ -512,6 +523,7 @@ const KEYS=[
   ["T","오늘로 이동"],
   ["W","주간 단위 Zoom (오늘 중심)"],
   ["D","의존성 표시"],
+  ["H","공휴일 표시"],
   ["F / Shift+F","Focus 기간 (F: 누르는 동안, Shift+F: 유지)"],
   ["R / Shift+R","[View] Risk 강조 (R: 누르는 동안, Shift+R: 유지)"],
   ["Ctrl/⌘ + S","[Edit] 저장"],
@@ -1034,8 +1046,9 @@ function render(){
   let wk="",dy="",we="";
   if(wkOn)for(let ws=mn-dowOf(mn);ws<mx;ws+=7){const s0=Math.max(ws,mn),e0=Math.min(ws+7,mx);wk+=`<div class="wk" style="left:${X(s0)}px;width:${(e0-s0)*ppd}px;top:42px">W${isoWeek(ws)}</div>`}
   if(dyOn){const fz=Math.round(Math.min(12,(ppd-.4)/1.1)*10)/10,ty=42+HW; // 두 자리 날짜가 한 칸에 들어가는 글자 크기
-    for(let d=mn;d<mx;d++){const w=dowOf(d),c=w===5?" sat":w===6?" sun":"";dy+=`<div class="dy${c}${w===0?" mon":""}" style="left:${X(d)}px;width:${ppd}px;top:${ty}px;font-size:${fz}px">${new Date(d*D).getUTCDate()}</div>`;
-      if(c)we+=`<i class="${c.trim()}" style="left:${X(d)}px;width:${ppd}px"></i>`}}
+    for(let d=mn;d<mx;d++){const w=dowOf(d),hn=HOLON?HOLD.get(d):null,c=w===5?" sat":w===6?" sun":"";dy+=`<div class="dy${c}${hn?" hol":""}${w===0?" mon":""}" style="left:${X(d)}px;width:${ppd}px;top:${ty}px;font-size:${fz}px"${hn?` title="${esc(hn)}"`:""}>${new Date(d*D).getUTCDate()}</div>`;
+      if(c)we+=`<i class="${c.trim()}" style="left:${X(d)}px;width:${ppd}px"></i>`;
+      if(hn)we+=`<i class="hol" style="left:${X(d)}px;width:${ppd}px"></i>`}}
   // Focus 기간: 오늘 -2주 ~ +1주(양 끝 날 포함). 일 줄이 보일 때만 그리고, F 키가 클래스(hl-fc)로 켜고 끈다
   let fcb="";
   if(dyOn){const f0=Math.max(today-FC_BEFORE,mn),f1=Math.min(today+FC_AFTER+1,mx);
@@ -1303,7 +1316,7 @@ $("chart").addEventListener("wheel",e=>{if(!e.altKey||!view)return;e.preventDefa
   zoomTo(+$("zoom").value+(e.deltaY<0?1:-1),day,cx)},{passive:false});
 const PAN_X=120,PAN_Y=96; // 방향키 한 번에 움직이는 거리(px): 좌우 120, 상하 2행
 // 단축키 문자 해석: 한글 자판 상태에서도 같은 키로 동작한다 (ㅅ=t, ㅇ=d). 영문이 아닌 글자(한글·키릴 등)나 IME 조합 중('Process')이면 물리 키(e.code)로 영문 글자를 얻는다
-const KEY_KO={"ㅅ":"t","ㅆ":"t","ㅇ":"d","ㄱ":"r","ㄲ":"r","ㅈ":"w","ㅉ":"w","ㄹ":"f"};
+const KEY_KO={"ㅅ":"t","ㅆ":"t","ㅇ":"d","ㄱ":"r","ㄲ":"r","ㅈ":"w","ㅉ":"w","ㄹ":"f","ㅗ":"h"};
 function keyOf(e){let k=(e.key||"").toLowerCase();
   if(KEY_KO[k])return KEY_KO[k];
   if(!/^[a-z?]$/.test(k)&&/^Key[A-Z]$/.test(e.code||""))k=e.code.slice(3).toLowerCase();
@@ -1318,6 +1331,7 @@ document.addEventListener("keydown",e=>{if(e.ctrlKey||e.metaKey||e.altKey)return
   else if(k==="w"){if(view){const z=$("zoom");if(+z.value!==11){z.value=11;render()}goToday(false)}e.preventDefault()} // 오늘 + 확대 단계 11
   else if(k==="+"||k==="="){if(!EDIT&&VSEL.size)vsApply(false);else zoomStep(1);e.preventDefault()}
   else if(k==="-"||k==="_"){if(!EDIT&&VSEL.size)vsApply(true);else zoomStep(-1);e.preventDefault()}
+  else if(k==="h"){if(!$("holsw").hidden)setHol(!HOLON,true);e.preventDefault()}
   else if(k==="d"){if(!$("depsw").hidden)setDep(!$("dep").checked,true);e.preventDefault()}
   else if(k==="?"){toggleHelp();e.preventDefault()}
   else if(e.key==="Escape"&&!$("help").hidden){toggleHelp(false);e.preventDefault()}});
@@ -1443,7 +1457,7 @@ function toDrawio(){if(!view)return"";
     if(++m>11){m=0;y++}}
   flush(mx);
   if(ppd>=DY_PPD-1e-6){for(let ws=mn-dowOf(mn);ws<mx;ws+=7){const s0=Math.max(ws,mn),e0=Math.min(ws+7,mx);rect(LW+X(s0),44,(e0-s0)*ppd,HW,"W"+isoWeek(ws),box+`fillColor=${K.bg};fontColor=${K.mut};fontSize=9;`)} // 화면과 같은 ISO 주 줄
-    for(let d=mn;d<mx;d++){const w=dowOf(d);rect(LW+X(d),44+HW,ppd,HW,String(new Date(d*D).getUTCDate()),box+`fillColor=${w===5?"#dbeafe":w===6?"#fee2e2":K.bg};fontColor=${w===5?"#2563eb":w===6?"#dc2626":K.mut};fontSize=${Math.max(5,Math.round((ppd-.4)/1.1*.75))};spacing=0;`)}} // 날짜 줄 (토 파랑·일 빨강)
+    for(let d=mn;d<mx;d++){const w0=dowOf(d),w=HOLON&&HOLD.has(d)?6:w0;rect(LW+X(d),44+HW,ppd,HW,String(new Date(d*D).getUTCDate()),box+`fillColor=${w===5?"#dbeafe":w===6?"#fee2e2":K.bg};fontColor=${w===5?"#2563eb":w===6?"#dc2626":K.mut};fontSize=${Math.max(5,Math.round((ppd-.4)/1.1*.75))};spacing=0;`)}} // 날짜 줄 (토 파랑·일 빨강)
   for(let i=0;i<=n;i++){const lv=i>0&&i<n?bndLvl(out[i-1],out[i]):9; // L1/L2 경계는 왼쪽 패널까지 이어서 굵고 진하게 (L1: 전체 폭, L2: L2 열부터)
     if(lv===0)line(0,HH+RY[i],LW+W,HH+RY[i],`strokeColor=${K.yr};strokeWidth=2;`);
     else if(lv===1)line(CX[1]??LW,HH+RY[i],LW+W,HH+RY[i],`strokeColor=${K.mut};`);
@@ -1687,7 +1701,7 @@ function swapScript(html,id,type,body){
   if(i>=0){const j=html.indexOf(SC_C,i)+SC_C.length;return html.slice(0,i)+tag+html.slice(j)}
   const k=html.indexOf(`${SC_O} id="data"`);return html.slice(0,k)+tag+"\n"+html.slice(k)}
 function viewState(){const c=$("chart");
-  return{z:+$("zoom").value,l1:[...L1S],col:[...collapsed],cw:[...CW],dep:$("dep").checked,sx:Math.round(c.scrollLeft),sy:Math.round(c.scrollTop)}}
+  return{z:+$("zoom").value,l1:[...L1S],col:[...collapsed],cw:[...CW],dep:$("dep").checked,hol:HOLON,sx:Math.round(c.scrollLeft),sy:Math.round(c.scrollTop)}}
 function dynamicHtml(){
   if(!M.length||!LOADED)throw new Error("그려진 차트가 없습니다");
   if(LOADED.toLowerCase().includes("</scr"+"ipt"))throw new Error("데이터에 스크립트 종료 태그가 있어 저장할 수 없습니다");
