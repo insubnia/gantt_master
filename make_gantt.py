@@ -28,6 +28,10 @@
 결과물은 데이터가 내장된 단일 HTML 파일이라 브라우저로 열기만 하면 됩니다.
 
 변경 이력
+  0.43.0 템플릿 0.43.0 필요. DB URL 이름 표시, 열 정리(Font Size·Actual Start·옛 의존성 열 삭제), 샘플 확장, 드래그 선택 스크롤 수정
+         (템플릿: DB URL 칸은 포커스가 없으면 주소 대신 DB 이름(파일명·시트 이름·별명)을 보여 주고, 내장 예시는 sample.csv 로 표시)
+         (템플릿: Font Size·Actual Start(실적 막대)·Start/End Dependency·Dependencies·Figure Size·완료일·선행 열 지원 삭제. 의존성은 Predecessors 하나만 사용)
+         (템플릿: 내장 샘플 확장(Cluster HMI 등), 마일스톤 카드의 기한 상태 글자를 도형 색으로, 왼쪽 패널 드래그 선택 중 스크롤해도 선택 유지·가장자리 자동 스크롤)
   0.42.0 템플릿 0.42.0 필요. 간접 의존성 강조, 열 이름 정리(Actual Start·Completed Date), 도움말 정리, 의존성 선 위치 수정
          (템플릿: 막대·마일스톤에 올리면 선행/후행을 최대 4단계까지 깊이에 따라 연하게 강조(선행 초록·후행 파랑), 무관한 항목은 흐리게)
          (템플릿: 착수일→Actual Start, 완료일→Completed Date 로 통일(예전 열 이름도 인식), Completed Date 를 Finish Date 오른쪽으로, Sourced DB 표는 10행까지 보이고 내장 예시일 때만 펼침)

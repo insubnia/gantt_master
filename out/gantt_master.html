@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Gantt Master Pro</title>
-<meta name="template-version" content="0.42.0">
+<meta name="template-version" content="0.43.0">
 <meta name="google-client-id" content="">
 <meta name="theme-default" content="system">
 <style>
 *{box-sizing:border-box}
 :root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
---bg:#fbfbfa;--fg:#1d2430;--mut:#6a7383;--line:#e3e6ea;--grp:#e4e9ee;--plan:#2f6f73;--late:#c2412d;--fc:#7c3aed;--today:#e0245e;--today-fg:#ffffff;--dep-glow:#1fc24b;--dep:#0057ff;--done:#5b8a3c;--prog:#2f6f73;--none:#8a97a6;--ms:#e5a305;--star:#d98e04;--s-ok:#6fb82a;--s-o:#ff6a1f;--s-r:#e5303a;--act:#1d2430;--yr:#4a5565;--bd:#2a3340;--hl:#a21caf;--mline:color-mix(in srgb,var(--mut) 45%,var(--bg));--sat:#2563eb;--sun:#dc2626;--b0:#05785b;--b1:#9f5102;--b2:#0470a5;--b3:#ab413e;--b4:#7354ae;--b5:#267d30;--b6:#3c65b9;--b7:#607200;--b8:#9a4485;--b9:#8c6802;color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--mbp:6%;--bg:#1b1f27;--fg:#d6dbe3;--mut:#8f99a8;--line:#2d343f;--grp:#262c37;--plan:#6aa8aa;--late:#d98473;--fc:#a78bfa;--today:#ff6b9a;--today-fg:#2b0a16;--dep-glow:#86d08c;--dep:#3d9bff;--done:#86ad6a;--prog:#6aa8aa;--none:#7f8b9a;--ms:#e6ba4b;--star:#dcae4e;--s-ok:#9ad04a;--s-o:#ff7d45;--s-r:#ff5c70;--act:#c6ccd6;--yr:#8f9bab;--bd:#a7b0be;--hl:#c7a9ea;--sat:#7aa6dc;--sun:#df8585;--b0:#5db0a0;--b1:#c8906b;--b2:#72acd5;--b3:#d5908a;--b4:#ad99d2;--b5:#7dad7e;--b6:#8ea3db;--b7:#9fa465;--b8:#cc8fb1;--b9:#b49c5f;color-scheme:dark}}
-:root[data-theme="dark"]{--mbp:6%;--bg:#1b1f27;--fg:#d6dbe3;--mut:#8f99a8;--line:#2d343f;--grp:#262c37;--plan:#6aa8aa;--late:#d98473;--fc:#a78bfa;--today:#ff6b9a;--today-fg:#2b0a16;--dep-glow:#86d08c;--dep:#3d9bff;--done:#86ad6a;--prog:#6aa8aa;--none:#7f8b9a;--ms:#e6ba4b;--star:#dcae4e;--s-ok:#9ad04a;--s-o:#ff7d45;--s-r:#ff5c70;--act:#c6ccd6;--yr:#8f9bab;--bd:#a7b0be;--hl:#c7a9ea;--sat:#7aa6dc;--sun:#df8585;--b0:#5db0a0;--b1:#c8906b;--b2:#72acd5;--b3:#d5908a;--b4:#ad99d2;--b5:#7dad7e;--b6:#8ea3db;--b7:#9fa465;--b8:#cc8fb1;--b9:#b49c5f;color-scheme:dark}
+--bg:#fbfbfa;--fg:#1d2430;--mut:#6a7383;--line:#e3e6ea;--grp:#e4e9ee;--plan:#2f6f73;--late:#c2412d;--fc:#7c3aed;--today:#e0245e;--today-fg:#ffffff;--dep-glow:#1fc24b;--dep:#0057ff;--done:#5b8a3c;--prog:#2f6f73;--none:#8a97a6;--ms:#e5a305;--star:#d98e04;--s-ok:#6fb82a;--s-o:#ff6a1f;--s-r:#e5303a;--yr:#4a5565;--bd:#2a3340;--hl:#a21caf;--mline:color-mix(in srgb,var(--mut) 45%,var(--bg));--sat:#2563eb;--sun:#dc2626;--b0:#05785b;--b1:#9f5102;--b2:#0470a5;--b3:#ab413e;--b4:#7354ae;--b5:#267d30;--b6:#3c65b9;--b7:#607200;--b8:#9a4485;--b9:#8c6802;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--mbp:6%;--bg:#1b1f27;--fg:#d6dbe3;--mut:#8f99a8;--line:#2d343f;--grp:#262c37;--plan:#6aa8aa;--late:#d98473;--fc:#a78bfa;--today:#ff6b9a;--today-fg:#2b0a16;--dep-glow:#86d08c;--dep:#3d9bff;--done:#86ad6a;--prog:#6aa8aa;--none:#7f8b9a;--ms:#e6ba4b;--star:#dcae4e;--s-ok:#9ad04a;--s-o:#ff7d45;--s-r:#ff5c70;--yr:#8f9bab;--bd:#a7b0be;--hl:#c7a9ea;--sat:#7aa6dc;--sun:#df8585;--b0:#5db0a0;--b1:#c8906b;--b2:#72acd5;--b3:#d5908a;--b4:#ad99d2;--b5:#7dad7e;--b6:#8ea3db;--b7:#9fa465;--b8:#cc8fb1;--b9:#b49c5f;color-scheme:dark}}
+:root[data-theme="dark"]{--mbp:6%;--bg:#1b1f27;--fg:#d6dbe3;--mut:#8f99a8;--line:#2d343f;--grp:#262c37;--plan:#6aa8aa;--late:#d98473;--fc:#a78bfa;--today:#ff6b9a;--today-fg:#2b0a16;--dep-glow:#86d08c;--dep:#3d9bff;--done:#86ad6a;--prog:#6aa8aa;--none:#7f8b9a;--ms:#e6ba4b;--star:#dcae4e;--s-ok:#9ad04a;--s-o:#ff7d45;--s-r:#ff5c70;--yr:#8f9bab;--bd:#a7b0be;--hl:#c7a9ea;--sat:#7aa6dc;--sun:#df8585;--b0:#5db0a0;--b1:#c8906b;--b2:#72acd5;--b3:#d5908a;--b4:#ad99d2;--b5:#7dad7e;--b6:#8ea3db;--b7:#9fa465;--b8:#cc8fb1;--b9:#b49c5f;color-scheme:dark}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;padding:16px 16px 0;height:100vh;height:100dvh;box-sizing:border-box;display:flex;flex-direction:column;background:var(--bg);color:var(--fg);font:14px/1.45 "Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
 h1{font-size:20px;margin:0 0 4px}
@@ -132,7 +132,6 @@ body>*{flex:none}
 .tg{position:absolute;top:2px;right:2px;width:16px;height:16px;padding:0;line-height:13px;font-size:13px;font-weight:700;border-radius:4px;border:1px solid var(--line);background:var(--bg);color:var(--fg);cursor:pointer;z-index:3}
 .tg:hover{background:var(--grp)}
 .sm{position:absolute;top:20px;height:8px;border:1.5px solid var(--bd);border-radius:2px;background:color-mix(in srgb,var(--mut) 45%,var(--bg));z-index:1}
-.act{position:absolute;height:4px;border-radius:2px;background:var(--act);z-index:2;box-shadow:0 0 0 1px var(--bg)}
 .ms{position:absolute;width:12px;height:12px;top:20px;transform:rotate(45deg);background:var(--ms);border:1.5px solid var(--bd);z-index:3} /* 의존성 선(z2)보다 위: 선이 도형 뒤로 지나간다 */
 /* 마름모는 12px 정사각형을 45° 회전(대각선 ≈17px). 원·네모는 시각적 균형을 위해 18px, 중심선(26px)은 동일 */
 .ms.ci{border-radius:50%;transform:none}
@@ -146,8 +145,8 @@ body>*{flex:none}
 .rkr::after{animation-delay:1.1s}
 @keyframes rkp{0%{transform:scale(.8);opacity:.9}100%{transform:scale(2.8);opacity:0}}
 @media (prefers-reduced-motion:reduce){.rkr::before,.rkr::after{animation:none}}
-#chart.hl-risk :is(.pl,.act,.sm,.dr,.mn,.dt,.ms):not(.rk){opacity:.28}
-#chart :is(.pl,.act,.sm,.dr,.mn,.dt,.ms){transition:opacity .25s}
+#chart.hl-risk :is(.pl,.sm,.dr,.mn,.dt,.ms):not(.rk){opacity:.28}
+#chart :is(.pl,.sm,.dr,.mn,.dt,.ms){transition:opacity .25s}
 .tgl{display:flex;flex-direction:column;align-items:flex-start;gap:5px}
 .rkb{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 9px 0 4px;font-weight:600;border:1px solid var(--line);border-radius:14px;font-size:13px;color:var(--fg);background:var(--bg);user-select:none}
 .rkb:hover:not(:disabled){background:color-mix(in srgb,var(--mut) 14%,var(--bg))}
@@ -199,6 +198,7 @@ svg.dep path.halo.dind{stroke:var(--g);stroke-opacity:calc(.45*var(--lv))}
 #card .cp{color:var(--mut);margin:2px 0 6px 12px}
 #card dl{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:0}
 #card dt{color:var(--mut);white-space:nowrap}
+#card b.sk-ok{color:var(--s-ok)}#card b.sk-o{color:var(--s-o)}#card b.sk-r{color:var(--s-r)} /* 마일스톤 기한 상태 글자는 도형과 같은 색 */
 #card dd{margin:0;white-space:pre-line;word-break:break-word}
 #tip{position:fixed;z-index:20;padding:2px 7px;border-radius:4px;background:var(--fg);color:var(--bg);font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;pointer-events:none;white-space:nowrap}
 .rt{display:inline-flex;align-items:flex-end;gap:18px;margin-left:auto} /* 필터 폭과 무관하게 항상 차트 오른쪽 위에 고정 (의존성 스위치 + Zoom) */
@@ -245,6 +245,9 @@ svg.dep path.halo.dind{stroke:var(--g);stroke-opacity:calc(.45*var(--lv))}
 .dbin:focus-within{border-color:var(--plan);box-shadow:0 0 0 2px color-mix(in srgb,var(--plan) 25%,transparent)}
 .dbin input{flex:1;min-width:0;border:0;border-radius:0;padding:0 10px;height:30px;font-size:13px;background:transparent;color:var(--fg)}
 .dbin input:focus{outline:none}
+.dbin{position:relative}.dbin.mkon input{color:transparent}
+.dbin .mk[hidden]{display:none}
+.dbin .mk{position:absolute;left:10px;right:10px;top:0;bottom:0;display:flex;align-items:center;font-size:13px;color:var(--fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
 #fopen{width:34px;padding:0;justify-content:center}
 .fb{display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 10px;font-size:13px;font-weight:600;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:6px}
 .fb:hover:not(:disabled){border-color:var(--plan)}
@@ -402,7 +405,7 @@ svg.dep path.halo.dind{stroke:var(--g);stroke-opacity:calc(.45*var(--lv))}
 <!--FSRC-->
 <div class="fsrc" id="fsrc">
   <span class="fl">DB URL</span>
-  <div class="dbin"><input type="text" id="dburl" autocomplete="off" spellcheck="false" aria-label="DB URL 또는 파일" title="CSV 주소를 입력하고 Enter"></div>
+  <div class="dbin"><input type="text" id="dburl" autocomplete="off" spellcheck="false" aria-label="DB URL 또는 파일" title="CSV 주소를 입력하고 Enter"><span class="mk" id="dbmk" aria-hidden="true" hidden></span></div>
   <button id="fopen" class="fb" title="로컬 CSV 또는 Excel(.xlsx) 파일을 선택해 연결합니다. 연결하면 편집 모드(도형·날짜 수정)를 쓸 수 있고, 저장 버튼으로 파일에 반영합니다 (Chrome/Edge)" aria-label="파일 선택">
     <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 3.5h5l1.5 1.5h6.5v7.5h-13z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg></button>
   <button id="fbook" class="fb" title="Favorites &amp; recent DBs (saved only in this browser)" aria-label="Favorites and recent DBs" aria-haspopup="true" aria-expanded="false">
@@ -539,13 +542,13 @@ let LOADED=""; // 마지막으로 그린 표 텍스트 (동적 HTML 저장 시 �
 let view=null; // 마지막 render의 좌표계 {mn, ppd, LW, today, W}
 // 내장 예시: 데이터가 비어 있는 파일(배포용 gantt_master.html)을 열 때 보이는 표. 날짜는 '오늘'(이 컴퓨터의 날짜) 기준 일수로 열 때마다 계산해 언제 열어도 오늘 선 주변에 일정이 온다
 const SAMPLE=(()=>{const t0=todayDay(),d=n=>n==null?"":new Date((t0+n)*D).toISOString().slice(0,10),R=[];
-  R.push(["ID","L1","L2","L3","L4","Name","Description","Start Date","Finish Date","Completed Date","Shape","Actual Start","Status","Color","L1 Color","Font Size","Figure Scale","Predecessors"]);
-  const row=(l1,l2,l3,l4,name,s,e,shape,o={})=>R.push([o.id||"",l1,l2,l3,l4,name,o.desc||"",d(s),d(e),d(o.cdone!=null?o.cdone:o.done),shape||"",d(o.act),o.status||"",o.color||"",o.l1c||"",o.fz||"",o.fig||"",o.pre||""]);
+  R.push(["ID","L1","L2","L3","L4","Name","Description","Start Date","Finish Date","Completed Date","Shape","Status","Color","L1 Color","Figure Scale","Predecessors"]);
+  const row=(l1,l2,l3,l4,name,s,e,shape,o={})=>R.push([o.id||"",l1,l2,l3,l4,name,o.desc||"",d(s),d(e),d(o.cdone!=null?o.cdone:o.done),shape||"",o.status||"",o.color||"",o.l1c||"",o.fig||"",o.pre||""]);
   const A="Program Alpha",B="Platform SW",C="Validation";
-  // 기간 막대: 완료(초록)/진행/지연(빨강), 실적 막대(Actual Start~Completed Date), 설명, 의존성, 서로 겹치는 막대(트랙 분리)
-  row(A,"Design","","","Concept",-150,-85,"",{id:"A01",status:"완료",act:-148,done:-80,l1c:"#002c5f",desc:"요구사항 정리와 기본 구조 확정"});
-  row(A,"Design","","","Detailed Design",-84,20,"",{id:"A02",pre:"A01",act:-80,desc:"마우스를 올리면 설명·선행/후행·기간이 카드로 보입니다"});
-  row(A,"Development","Platform","","Core Module A",36,110,"",{id:"B01",pre:"A03",status:"지연",act:38});
+  // 기간 막대: 완료(초록)/진행/지연(빨강), 설명, 의존성, 서로 겹치는 막대(트랙 분리)
+  row(A,"Design","","","Concept",-150,-85,"",{id:"A01",status:"완료",l1c:"#002c5f",desc:"요구사항 정리와 기본 구조 확정"});
+  row(A,"Design","","","Detailed Design",-84,20,"",{id:"A02",pre:"A01",desc:"마우스를 올리면 설명·선행/후행·기간이 카드로 보입니다"});
+  row(A,"Development","Platform","","Core Module A",36,110,"",{id:"B01",pre:"A03",status:"지연"});
   row(A,"Development","Platform","","Core Module B",40,140,"",{id:"B02",pre:"A03",color:"#e07b00",desc:"Color 열에 색을 적으면 이 막대만 그 색으로 칠합니다"});
   row(A,"Development","Platform","","Integration",141,200,"",{id:"B03",pre:"B01, B02"});
   row(A,"Development","Application","","UI v1",36,85,"",{id:"C01",pre:"A03"});
@@ -561,9 +564,9 @@ const SAMPLE=(()=>{const t0=todayDay(),d=n=>n==null?"":new Date((t0+n)*D).toISOS
   row(A,"Milestones","","","Gate 2",null,110,"v",{desc:"Completed Date 가 비어 있고 기한이 멀면 기본색"});
   row(A,"Milestones","","","Demo",null,2,"<>",{desc:"미완료: 기한 7일 전부터 주황, 지나면(1일 이상) 빨강"});
   row(A,"Milestones","","","Safety\nReview",null,170,"()",{fig:"1.3",desc:"이름 안 줄바꿈은 여러 줄로 보입니다"});
-  row(A,"Milestones","","","Release",null,260,"*",{fz:"+1",desc:"별은 강조용이라 더 크게 그려집니다"});
+  row(A,"Milestones","","","Release",null,260,"*",{desc:"별은 강조용이라 더 크게 그려집니다"});
   row(A,"Milestones","","","Code Freeze",null,230,"|",{desc:"Shape 가 | 이면 그룹 전체에 걸친 세로선입니다"});
-  row(B,"Kernel","","","Boot",-60,-10,"",{id:"D01",status:"완료",act:-60,done:-8,l1c:"#00796b"});
+  row(B,"Kernel","","","Boot",-60,-10,"",{id:"D01",status:"완료",l1c:"#00796b"});
   row(B,"Kernel","","","Scheduler",-9,70,"",{id:"D02",pre:"D01"});
   row(B,"Kernel","","","Memory",20,110,"",{id:"D03",pre:"D01"});
   row(B,"Kernel","","","Power",71,150,"",{id:"D04",pre:"D02"});
@@ -580,6 +583,28 @@ const SAMPLE=(()=>{const t0=todayDay(),d=n=>n==null?"":new Date((t0+n)*D).toISOS
   row(C,"Field","Summer","","Heat Soak",191,240,"",{id:"E04",pre:"E03"});
   row(C,"Field","Sign-off","","Sign-off",null,245,"<>",{pre:"E04"});
   row(C,"Field","Winter","Highway","Endurance Run",110,170,"",{desc:"L4 까지 계층을 쓸 수 있습니다 (L5 도 가능)"});
+  // 두 번째 L1(Color 로 구분), L4 로 묶인 하위 그룹, 스프린트 띠, 기한 상태(초록·주황·빨강) 마일스톤
+  const H="Cluster HMI";
+  row(H,"UX","","","User Research",-120,-60,"",{id:"H01",status:"완료",l1c:"#5d4037",desc:"완료(Status) 막대는 초록으로 칠해집니다"});
+  row(H,"UX","","","Wireframe",-59,-10,"",{id:"H02",pre:"H01",status:"완료"});
+  row(H,"UX","","","Visual Design",-9,60,"",{id:"H03",pre:"H02"});
+  row(H,"Graphics","Engine","","Render Core",10,120,"",{id:"H04",pre:"H02"});
+  row(H,"Graphics","Engine","Shader","Shader Pack",30,90,"",{id:"H05",pre:"H02",desc:"L4 이름이 있으면 접힌 상태로 시작합니다 (+ 로 펼치기)"});
+  row(H,"Graphics","Engine","Shader","Post FX",91,140,"",{id:"H06",pre:"H05"});
+  row(H,"Graphics","Assets","","Icons & Fonts",20,85,"",{id:"H07"});
+  row(H,"Integration","","","HMI Integration",121,190,"",{id:"H08",pre:"H04, H07"});
+  row(H,"Integration","","","Usability Test",191,230,"",{id:"H09",pre:"H08"});
+  row(H,"Sprints","","","Sprint 1",-9,4,"=");
+  row(H,"Sprints","","","Sprint 2",5,18,"=");
+  row(H,"Sprints","","","Sprint 3",19,32,"=");
+  row(H,"Milestones","","","Spec Review",null,-4,"<>",{id:"H10",desc:"미완료인데 기한이 지났으면 빨강입니다"});
+  row(H,"Milestones","","","Design Freeze",null,62,"[]",{id:"H11",pre:"H03",cdone:60,desc:"기한보다 일찍 끝나면 초록입니다"});
+  row(H,"Milestones","","","HMI Alpha",null,125,"^",{id:"H12",pre:"H04",cdone:131,desc:"기한을 넘겨 완료하면 완료일 위치에 그리고 원래 기한은 흐리게 남깁니다"});
+  row(H,"Milestones","","","HMI Beta",null,195,"v",{pre:"H08"});
+  row(H,"Milestones","","","SOP",null,270,"*",{fig:"1.2"});
+  row(C,"Bench","Unit","","Static Analysis",-30,40,"",{id:"E05",desc:"Unit Test 와 기간이 겹쳐 위아래 줄로 갈라집니다"});
+  row(C,"Milestones","","","Test Plan Approved",null,-12,"<>",{cdone:-14});
+  row(C,"Milestones","","","Report Due",null,60,"()");
   return R})();
 const sampleText=()=>SAMPLE.map(r=>r.map(c=>/[\t\n"]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c).join("\t")).join("\n");
 let M=[];const collapsed=new Set(),gk=(c,p)=>c+"›"+p.slice(0,c+1).join("›");
@@ -596,7 +621,7 @@ function parse(t){
   row.push(f);rows.push(row);
   return rows.filter(x=>x.some(v=>v.trim()));
 }
-const COLALIAS={finishdate:"enddate",actualstartdate:"actualstart","착수일":"actualstart","완료일":"completeddate"}; // 예전 열 이름도 같은 열로 본다: End Date→Finish Date, 착수일→Actual Start, 완료일→Completed Date
+const COLALIAS={finishdate:"enddate"}; // 예전 열 이름 End Date 는 Finish Date 와 같은 열로 본다
 const k=s=>{const t=(s||"").toLowerCase().replace(/[\s_]/g,"");return COLALIAS[t]||t}
 function pd(s){s=(s||"").trim();if(!s)return null;
   const m=s.match(/(\d{4})\s*[-./년]\s*(\d{1,2})\s*[-./월]\s*(\d{1,2})/);
@@ -605,11 +630,6 @@ function pd(s){s=(s||"").trim();if(!s)return null;
   const t=Date.parse(s+" UTC");return isNaN(t)?null:Math.floor(t/D)}
 const okd=s=>{const m=(s||"").match(/(\d{4})\s*[-./년]\s*(\d{1,2})\s*[-./월]\s*(\d{1,2})/);if(!m)return true;
   const t=new Date(Date.UTC(+m[1],m[2]-1,+m[3]));return t.getUTCMonth()==m[2]-1&&t.getUTCDate()==+m[3]};
-// Font Size 값 해석: 부호가 있으면(+1, -2) 기본 12px 에 더하거나 빼고, 부호 없는 숫자는 그 값 자체(절대값)로 쓴다. 비어 있으면 기본값. 결과는 8~20px.
-// (Figure Scale 은 대상마다 기본 크기가 달라 배율로 쓴다: 아래 o.fs)
-const sizeSpec=v=>{const t=String(v||"").replace(/＋/g,"+").replace(/[−–－]/g,"-").replace(/\s+/g,"").replace(/px$/i,""),m=t.match(/^([+-])?(\d+(?:\.\d+)?)$/);
-  return m?{rel:!!m[1],n:(m[1]==="-"?-1:1)*parseFloat(m[2])}:null};
-const sizeOf=(sp,base,lo,hi)=>!sp?base:Math.min(hi,Math.max(lo,sp.rel?base+sp.n:sp.n));
 const SEQ_H=/^(seq|no\.?|#|번호|순번)$/i; // 번호 열(미리 채워 두는 일련번호): 이 열만 값이 있는 행은 빈 행으로 본다
 function model(rows){
   const H=rows[0].map(k),seqc=rows[0].map(h=>SEQ_H.test(String(h||"").trim()));
@@ -617,9 +637,9 @@ function model(rows){
   return rows.slice(1).map((r,i)=>{
     const p=Array.from({length:MAXL},(_,j)=>g(r,"l"+(j+1)));
     const o={i,id:g(r,"id"),p,l1:p[0],name:g(r,"name"),desc:g(r,"description"),
-      rs:g(r,"startdate"),re:g(r,"enddate"),s:pd(g(r,"startdate")),e:pd(g(r,"enddate")),as:pd(g(r,"actualstart")),ae:pd(g(r,"completeddate")),rcd:g(r,"completeddate"),cd:pd(g(r,"completeddate")),
-      st:g(r,"status"),fzRaw:g(r,"fontsize"),figRaw:g(r,"figurescale")||g(r,"figuresize"),fz:sizeOf(sizeSpec(g(r,"fontsize")),12,8,20),fs:Math.min(2,Math.max(.5,parseFloat(g(r,"figurescale")||g(r,"figuresize"))||1)),
-      sd:[g(r,"startdependency"),g(r,"predecessors"),g(r,"선행"),g(r,"dependencies")].filter(Boolean).join(", "),ed:g(r,"enddependency")}; // Predecessors(예전 이름 Dependencies): 선행 행의 ID 목록 (선행 종료 -> 이 항목 시작)
+      rs:g(r,"startdate"),re:g(r,"enddate"),s:pd(g(r,"startdate")),e:pd(g(r,"enddate")),rcd:g(r,"completeddate"),cd:pd(g(r,"completeddate")),
+      st:g(r,"status"),figRaw:g(r,"figurescale"),fz:12,fs:Math.min(2,Math.max(.5,parseFloat(g(r,"figurescale"))||1)),
+      sd:g(r,"predecessors")}; // Predecessors: 선행 행의 ID 목록 (선행 종료 -> 이 항목 시작)
     const sh=g(r,"shape").replace(/[\\\s]/g,"");o.sh=sh;
     o.vl=SH.vl.test(sh); // Shape "|" : 해당 그룹의 모든 행에 걸친 세로선
     o.kind=shapeKind(sh);
@@ -691,7 +711,7 @@ const SH={
 const shapeKind=sh=>SH.ci.test(sh)?"ci":SH.sq.test(sh)?"sq":SH.up.test(sh)?"up":SH.dn.test(sh)?"dn":SH.st.test(sh)?"st":"";
 const isShape=sh=>Object.values(SH).some(r=>r.test(sh));
 // 마일스톤 도형 크기: 원·네모·삼각형은 세로(높이) 기본 17px, 마름모는 대각선 17px(회전 전 한 변 12px).
-// Figure Scale 열(예전 이름 Figure Size)에 값이 있을 때만 배율(o.fs, 0.5~2)이 적용되고, 없으면 fs=1 이라 기본 크기 그대로다. 대상마다 기본 크기가 달라 배율로 쓴다.
+// Figure Scale 열에 값이 있을 때만 배율(o.fs, 0.5~2)이 적용되고, 없으면 fs=1 이라 기본 크기 그대로다. 대상마다 기본 크기가 달라 배율로 쓴다.
 const MS_BASE=17,MS_C=26; // MS_C: 행 안에서 도형 중심선(y)
 const msSize=o=>{const s=Math.round(MS_BASE*o.fs);return {s,d:Math.round(s/Math.SQRT2),sq:Math.round(s*16/17)}}; // s: 높이/대각선, d: 마름모 한 변
 // cx는 도형 중심 x. 접힌 요약(sm2)은 8px 고정
@@ -726,13 +746,11 @@ function check(){
     const sh=isShape(o.sh),one=(o.s==null)!==(o.e==null);
     if(one&&!sh)w.push(nm(o)+": 날짜가 하나뿐인데 Shape가 비어 있음");
     if(sh&&o.s!=null&&o.e!=null&&o.s!==o.e&&!o.bandSh&&!o.line)w.push(nm(o)+": Shape가 있는데 기간(막대) 날짜가 입력됨");
-    if(o.fzRaw&&!sizeSpec(o.fzRaw))w.push(nm(o)+`: Font Size '${o.fzRaw}'는 숫자가 아님 (예: 14, +1, -2) → 기본값 12 사용`);
     if(o.figRaw&&!(parseFloat(o.figRaw)>0))w.push(nm(o)+`: Figure Scale '${o.figRaw}'는 0보다 큰 숫자가 아님 (예: 0.8, 1.5) → 배율 1 사용`);
-    if(o.ae!=null&&o.as==null&&!o.ms)w.push(nm(o)+": Completed Date만 있고 Actual Start 없음");
     if(!o.name&&!o.p.slice(1).some(Boolean))w.push(nm(o)+": Name과 하위 레벨(L2~)이 모두 없음");
     for(let c=1;c<MAXL;c++)if(!o.p[c-1]&&o.p[c]){w.push(nm(o)+`: L${c}가 비었는데 L${c+1}가 있음`);break}
   });
-  M.forEach(o=>o.blank?0:(o.sd+" "+o.ed).split(/[,\s;]+/).filter(Boolean).forEach(d=>{if(!ids[d])w.push(`행 ${o.i+1}: 존재하지 않는 의존성 ID ${d}`)}));
+  M.forEach(o=>o.blank?0:(o.sd||"").split(/[,\s;]+/).filter(Boolean).forEach(d=>{if(!ids[d])w.push(`행 ${o.i+1}: 존재하지 않는 의존성 ID ${d}`)}));
   // 의존 관계: 선행이 끝나기 전에 후행이 시작하면 일정 불일치, 서로 물고 도는 관계는 순환
   const byId={};M.forEach(o=>{if(o.id)byId[o.id]=o});
   const preds=o=>(o.sd||"").split(/[,\s;]+/).filter(d=>byId[d]).map(d=>byId[d]);
@@ -867,8 +885,8 @@ const MS_LH=14; // 마일스톤 이름 한 줄 높이(px). 이름의 맨 아랫�
 // 마일스톤 기한 상태. Completed Date 가 있으면: Finish 이내 = ok(초록), 늦음 = r(빨강). 없으면 오늘 기준: Finish 가 지났으면(1일 이상) r, 7일 이내로 임박했으면 o(주황), 그 밖은 판정 없음(기본색 = 노랑)
 const DUE_O=7;
 const msState=o=>{if(o.cd!=null)return o.cd<=o.d?"ok":"r";const n=o.d-todayDay();return n<0?"r":n<=DUE_O?"o":null};
-const stText=o=>{if(!o.stt)return"";if(o.cd!=null)return o.stt==="ok"?(o.d-o.cd?o.d-o.cd+"일 일찍 완료":"기한 당일 완료")+" · <b>기한 준수</b>":o.cd-o.d+"일 늦게 완료 · <b>지연</b>";
-  const n=o.d-todayDay();return n<0?`미완료 · ${-n}일 지남 · <b>지연</b>`:`미완료 · ${n?n+"일 남음":"오늘 마감"} · <b>기한 임박</b>`};
+const stText=o=>{if(!o.stt)return"";if(o.cd!=null)return o.stt==="ok"?(o.d-o.cd?o.d-o.cd+"일 일찍 완료":"기한 당일 완료")+" · <b class=\"sk-ok\">기한 준수</b>":o.cd-o.d+"일 늦게 완료 · <b class=\"sk-r\">지연</b>";
+  const n=o.d-todayDay();return n<0?`미완료 · ${-n}일 지남 · <b class="sk-r">지연</b>`:`미완료 · ${n?n+"일 남음":"오늘 마감"} · <b class="sk-o">기한 임박</b>`};
 const shifted=o=>o.late&&!EDIT; // 편집 모드에서는 값을 고치는 칸(Finish)과 위치가 같아야 하므로 이월 표시를 하지 않는다
 const dvd=o=>shifted(o)?o.cd:o.d; // 화면에 그리는 날짜
 const msDt=o=>shifted(o)?`${fmd(o.d)} → ${fmd(o.cd)} (+${o.cd-o.d}d)`:fmd(o.d); // 마일스톤 날짜 글자: 이월되면 "11/1 → 11/5 (+4d)"
@@ -933,7 +951,7 @@ function render(){
   {const z=$("zoom");$("zm").disabled=+z.value<=+z.min;$("zp").disabled=+z.value>=+z.max}
   const L1=l1Sel(),ppd=PPD(+$("zoom").value),root=$("chart");
   // L1 필터(복수 선택, 비어 있으면 전체) + 날짜가 하나도 없는 행은 제외
-  const sel=M.filter(o=>(!L1.size||L1.has(o.l1))&&[o.s,o.e,o.as,o.ae].some(v=>v!=null));
+  const sel=M.filter(o=>(!L1.size||L1.has(o.l1))&&[o.s,o.e].some(v=>v!=null));
   // 같은 L1~L3 경로의 항목(막대·마일스톤)은 모두 하나의 lane(row)에 모은다
   const lanes0=[],lane={};
   sel.filter(o=>!o.vl).forEach(o=>{const key=P(o).join("\u0001");
@@ -955,7 +973,7 @@ function render(){
     else{sums[key]={i:l.i,sum:true,key,lv:g,cnt:1,its:[...l.its],p:[...p]};out.push(sums[key])}});
   // 접힌 행의 하위 레벨: 실제 값이 있던 레벨만 ELL(…)로, 원래 비어 있던 레벨은 빈 칸 그대로 (셀 병합·버튼 위치가 펼친 상태와 같아진다)
   out.forEach(r=>{if(r.sum)r.p=r.p.map((v,c)=>c<=r.lv?v:r.its.some(it=>it.p[c])?ELL:"")});
-  const all=[];sel.forEach(o=>[o.s,o.e,o.as,o.ae,shifted(o)?o.cd:null].forEach(v=>v!=null&&all.push(v)));
+  const all=[];sel.forEach(o=>[o.s,o.e,shifted(o)?o.cd:null].forEach(v=>v!=null&&all.push(v)));
   // 시간축 경계: 맨 앞/뒤 마일스톤(이름·날짜 라벨 포함)이 잘리지 않도록 라벨이 차지하는 폭만큼 날짜 범위를 넓힌 뒤 월 단위로 맞춘다
   sel.forEach(o=>{if(!o.ms||o.d==null)return;const hw=Math.max(textW(o.text,o.fz,600)/2,textW(msDt(o),11,400)/2,msSize(o).s/2)+6,dd=Math.ceil(hw/ppd);all.push(dvd(o)-dd,dvd(o)+dd,o.d)});
   $("info").textContent="";
@@ -1058,9 +1076,7 @@ function render(){
         const bar=`<div class="pl ${pc}${o.line?" ln":""}"${oidA(o)} style="left:${XC(o.s)}px;width:${bw}px;height:${bh}px;top:${bt}px;line-height:${lh}px;font-size:${bfz}px${cc}"${o.line?` title="${tip}"`:""}>${o.line?"":`<span class="pt" style="left:${LW+7}px">${nl(o.text)}</span>`}</div>`;
         if(o.line)t.tl+=bar;
         else t.tb+=bar+stk("dr",spanDr(o.s,o.e),bt+bh+2,14,XC(o.s),XC(o.e),trk[i].lab?.get(o)??XC(o.s),drW(o.s,o.e),false)}
-      else if(o.as==null)t.tb+=`<span class="dr" style="left:8px">${esc(o.text)} (일정 없음)</span>`;
-      if(o.as!=null){const ae=o.ae??today;
-        t.tb+=`<div class="act" style="left:${XC(o.as)}px;width:${Math.max(2,(ae-o.as)*ppd)}px;top:${hasPl&&!o.line?bt+bh-5:38}px"></div>`}
+      else t.tb+=`<span class="dr" style="left:8px">${esc(o.text)} (일정 없음)</span>`;
     });
     rows+=`<div class="row${rowCls(i)}" style="height:${rh}px">${T.map((t,k)=>`<div class="tk" style="top:${trk[i].pad+k*RH}px">${t.tl}${t.tb}${t.tm}</div>`).join("")}</div>`});
   let ov=lines;
@@ -1075,12 +1091,12 @@ function render(){
   const pos={};let nDep=0,dv="";flat.forEach(f=>{pos[f.o.id||("#"+f.o.i)]=f});
   const ends=p=>p.o.ms?XC(dvd(p.o)):XC(p.o.e),begs=p=>p.o.ms?XC(dvd(p.o)):XC(p.o.s);
   flat.forEach(({o,i,tk})=>{if(o.s==null&&o.e==null)return;
-    [[o.sd,begs],[o.ed,ends]].forEach(([v,fx],ki)=>{
+    [[o.sd,begs]].forEach(([v,fx])=>{
       (v||"").split(/[,\s;]+/).filter(Boolean).forEach(id=>{const p=pos[id];if(!p||(p.o.s==null&&p.o.e==null))return;
         const x1=ends(p),y1=RY[p.i]+trk[p.i].pad+p.tk*RH+depCy(p.o,trk[p.i].band?.has(p.o)),x2=fx({o}),y2=RY[i]+trk[i].pad+tk*RH+depCy(o,trk[i].band?.has(o));
-        const c=depPath(x1,y1,x2,y2,ppd,msRects(p.o),msRects(o));nDep++;dv+=`<path class="halo" d="${c.d}" data-a="${esc(p.o.id||"")}" data-b="${esc(o.id||"")}" fill="none"/><path d="${c.d}" data-a="${esc(p.o.id||"")}" data-b="${esc(o.id||"")}" data-k="${ki?"e":"s"}" fill="none" stroke="var(--dep)" stroke-width="${DEP_W}" stroke-dasharray="${DEP_DASH}" stroke-linejoin="round" shape-rendering="geometricPrecision" marker-end="url(#ar)"></path><path class="hit" d="${c.d}" data-a="${esc(p.o.id||"")}" data-b="${esc(o.id||"")}" data-k="${ki?"e":"s"}" fill="none" stroke="transparent" stroke-width="${DEP_HIT}"></path>`})})});
+        const c=depPath(x1,y1,x2,y2,ppd,msRects(p.o),msRects(o));nDep++;dv+=`<path class="halo" d="${c.d}" data-a="${esc(p.o.id||"")}" data-b="${esc(o.id||"")}" fill="none"/><path d="${c.d}" data-a="${esc(p.o.id||"")}" data-b="${esc(o.id||"")}" data-k="s" fill="none" stroke="var(--dep)" stroke-width="${DEP_W}" stroke-dasharray="${DEP_DASH}" stroke-linejoin="round" shape-rendering="geometricPrecision" marker-end="url(#ar)"></path><path class="hit" d="${c.d}" data-a="${esc(p.o.id||"")}" data-b="${esc(o.id||"")}" data-k="s" fill="none" stroke="transparent" stroke-width="${DEP_HIT}"></path>`})})});
   const svg=`<svg class="ov" style="top:${HH}px" shape-rendering="crispEdges" width="${W}" height="${TH}"><defs></defs>${ov}</svg>`;
-  // 의존성 화살표는 화면의 모든 것(막대·마일스톤·실적 막대·세로선 라벨) 위에 그린다
+  // 의존성 화살표는 화면의 모든 것(막대·마일스톤·세로선 라벨) 위에 그린다
   const dsvg=nDep?`<svg class="dep" style="top:${HH}px" width="${W}" height="${TH}"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--dep)"/></marker></defs>${dv}</svg>`:"";
   root.innerHTML=`<div id="inner"><div id="left" style="width:${LW}px"><div class="hd" style="height:${HH}px">${hdr}</div><div class="cs" style="height:${TH}px">${lc}</div>${rzs}</div><div id="right" style="width:${W}px"><div class="hd" style="height:${HH}px">${yr}${mo}${wk}${dy}${fcb}${tdp}</div>${weDiv}${rows}${svg}${vlab}${dsvg}<div class="cur" id="cur" hidden></div><div class="sel" id="sel" hidden><b></b></div></div></div>`;
   applyFocus();
@@ -1095,7 +1111,7 @@ $("chart").addEventListener("scroll",stickVl,{passive:true});
 
 // Sourced DB 표 보기(읽기용): 머리글 고정, 줄 번호, 줄무늬, 날짜는 고정폭, 긴 칸은 … 로 줄이고 마우스를 올리면 전체
 function renderTbl(){const el=$("tbl");if(!el||!ROWS.length)return;
-  const H=ROWS[0],kk=H.map(k),isL=i=>/^l[1-5]$/.test(kk[i]),isD=i=>["startdate","enddate","completeddate","actualstart"].includes(kk[i]);
+  const H=ROWS[0],kk=H.map(k),isL=i=>/^l[1-5]$/.test(kk[i]),isD=i=>["startdate","enddate","completeddate"].includes(kk[i]);
   let h='<table><thead><tr><th class="n">#</th>'+H.map(c=>`<th title="${esc(c)}">${esc(c)}</th>`).join("")+"</tr></thead><tbody>";
   for(let r=1;r<ROWS.length;r++){const row=ROWS[r];h+=`<tr><td class="n">${r}</td>`+H.map((c,i)=>{const v=(row[i]||"").replace(/\r/g,"");
     return `<td class="${isL(i)?"l":isD(i)?"d":""}${v?"":" e"}" title="${esc(v)}">${v?esc(v).replace(/\n/g," ⏎ "):"·"}</td>`}).join("")+"</tr>"}
@@ -1140,8 +1156,9 @@ $("l1rst").onclick=()=>{L1S.clear();$("l1in").value="";l1Draw();render()};
 document.addEventListener("pointerdown",e=>{if(!$("l1box").contains(e.target))l1Open(false)}); // 바깥 클릭으로 닫기
 const emb=($("data")?.textContent||"").trim();
 $("src").value=emb||sampleText();
+const SAMPLE_PATH="sample.csv"; // 내장 예시일 때 DB URL 칸에 보여 주는 가상의 파일 이름
 const SAMPLE_TXT=emb?null:$("src").value;let sampleUp=!emb; // 내장 예시를 처음 띄울 때만 Sourced DB 를 펼쳐 둔다. 다른 DB 를 소싱하면 load() 가 접는다
-if(sampleUp)$("src").closest("details").open=true;
+if(sampleUp){$("src").closest("details").open=true;$("dburl").value=SAMPLE_PATH}
 $("src").addEventListener("change",()=>load($("src").value)); // 표를 직접 고치고 입력창을 벗어나면 다시 그린다
 $("chart").addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("button.tg");if(!b)return;
   const k=b.dataset.k;
@@ -1222,12 +1239,22 @@ window.addEventListener("blur",closeCtx);window.addEventListener("resize",closeC
     const cell=e.target.closest&&e.target.closest(".c[data-lv]");
     if(e.target.closest&&e.target.closest("button,.rz,input"))return;
     if(!cell){if(VSEL.size&&!e.shiftKey&&!e.ctrlKey&&!e.metaKey&&e.target.closest("#chart")&&!e.target.closest(".pl,.ms,.bl,.mn,.dt,.vl")){VSEL.clear();vsDraw()}return}
-    e.preventDefault();dn={x:e.clientX,y:e.clientY,cell,key:vsKey(cell),on:false,add:e.ctrlKey||e.metaKey,sh:e.shiftKey,base:new Set(VSEL)}});
-  window.addEventListener("pointermove",e=>{if(!dn)return;if(!dn.on){if(Math.hypot(e.clientX-dn.x,e.clientY-dn.y)<5)return;dn.on=true}
-    const x0=Math.min(dn.x,e.clientX),x1=Math.max(dn.x,e.clientX),y0=Math.min(dn.y,e.clientY),y1=Math.max(dn.y,e.clientY);
-    Object.assign(band.style,{left:x0+"px",top:y0+"px",width:x1-x0+"px",height:y1-y0+"px"});band.hidden=false;
+    e.preventDefault();dn={x:e.clientX,y:e.clientY,cy:e.clientY+$("chart").scrollTop,lx:e.clientX,ly:e.clientY,cell,key:vsKey(cell),on:false,add:e.ctrlKey||e.metaKey,sh:e.shiftKey,base:new Set(VSEL)}});
+  // 끌어서 고르는 영역은 세로로는 '내용 기준'(시작점이 스크롤과 함께 움직임)이라, 끄는 도중 스크롤해도 이미 고른 칸이 풀리지 않는다.
+  // 왼쪽 패널은 가로로 고정이라 x 는 화면 기준이다. 마우스가 차트 위·아래 가장자리에 닿으면 자동으로 스크롤한다.
+  let raf=0;
+  const drag=()=>{if(!dn||!dn.on)return;const ch=$("chart"),cr=ch.getBoundingClientRect(),st=ch.scrollTop,c1=dn.ly+st;
+    const x0=Math.min(dn.x,dn.lx),x1=Math.max(dn.x,dn.lx),y0c=Math.min(dn.cy,c1),y1c=Math.max(dn.cy,c1);
+    const by0=Math.max(cr.top,y0c-st),by1=Math.min(cr.bottom,y1c-st);
+    Object.assign(band.style,{left:x0+"px",top:by0+"px",width:x1-x0+"px",height:Math.max(0,by1-by0)+"px"});band.hidden=false;
     VSEL.clear();if(dn.add||dn.sh)dn.base.forEach(k=>VSEL.add(k));
-    vsCells().forEach(el=>{const r=el.getBoundingClientRect();if(r.right>x0&&r.left<x1&&r.bottom>y0&&r.top<y1)VSEL.add(vsKey(el))});vsDraw()});
+    vsCells().forEach(el=>{const r=el.getBoundingClientRect(),t=r.top+st,b=r.bottom+st;if(r.right>x0&&r.left<x1&&b>y0c&&t<y1c)VSEL.add(vsKey(el))});vsDraw()};
+  const auto=()=>{raf=0;if(!dn||!dn.on)return;const ch=$("chart"),cr=ch.getBoundingClientRect(),m=36;
+    const dy=dn.ly>cr.bottom-m?Math.min(24,(dn.ly-(cr.bottom-m))/2+2):dn.ly<cr.top+m+(typeof HH==="number"?HH:0)?-Math.min(24,((cr.top+m+(typeof HH==="number"?HH:0))-dn.ly)/2+2):0;
+    if(dy){const b=ch.scrollTop;ch.scrollTop+=dy;if(ch.scrollTop!==b)drag();raf=requestAnimationFrame(auto)}};
+  window.addEventListener("pointermove",e=>{if(!dn)return;if(!dn.on){if(Math.hypot(e.clientX-dn.x,e.clientY-dn.y)<5)return;dn.on=true}
+    dn.lx=e.clientX;dn.ly=e.clientY;drag();if(!raf)raf=requestAnimationFrame(auto)});
+  $("chart").addEventListener("scroll",()=>{if(dn&&dn.on)drag()});
   window.addEventListener("pointerup",e=>{if(!dn)return;const d=dn;dn=null;band.hidden=true;if(d.on){vsAnc=null;return}
     const k=d.key;if(!k)return;const lv=+d.cell.dataset.lv,r=+d.cell.dataset.r;
     if(d.sh&&vsAnc){const a=Math.min(vsAnc.r,r),b=Math.max(vsAnc.r,r);if(!d.add)VSEL.clear();
@@ -1333,7 +1360,7 @@ function endDrag(cancel){if(!drag)return;const was=drag.on;drag=null;const rt=$(
 window.addEventListener("pointerup",()=>endDrag(false));window.addEventListener("pointercancel",()=>endDrag(true));
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&(sel||drag)){if(drag)drag.on=false;endDrag(true);sel=null;drawSel()}});
 
-// ---- 기간 막대/띠에 마우스를 올리면 그 항목의 데이터를 카드로 보여준다 (이름, 경로, 기간, 실적, 상태, 설명, 선행/후행) ----
+// ---- 기간 막대/띠에 마우스를 올리면 그 항목의 데이터를 카드로 보여준다 (이름, 경로, 기간, 상태, 설명, 선행/후행) ----
 const isoD=d=>new Date(d*D).toISOString().slice(0,10),nlb=x=>esc(x).replace(/\n/g,"<br>");
 function cardHtml(o,color){
   const byId={};M.forEach(x=>{if(x.id)byId[x.id]=x});
@@ -1343,7 +1370,6 @@ function cardHtml(o,color){
   if(o.ms)dd.push(["날짜",`${isoD(o.d)} (${WD[new Date(o.d*D).getUTCDay()]})`]);
   if(o.ms&&o.stt)dd.push(["상태",(o.cd!=null?isoD(o.cd)+" · ":"")+stText(o)]);
   else if(o.s!=null&&o.e!=null)dd.push(["기간",`${isoD(o.s)} ~ ${isoD(o.e)}<br><b>${dur(o.s,o.e)}</b> · ${o.e-o.s+1}일`]);
-  if(o.as!=null)dd.push(["실적",`${isoD(o.as)} ~ ${o.ae!=null?isoD(o.ae):"진행 중"}`+(o.ae==null?"":` · ${o.ae-o.as+1}일`)]);
   if(o.st)dd.push(["상태",nlb(o.st)]);
   const pre=ids(o.sd).map(i=>byId[i]).filter(Boolean),suc=M.filter(x=>x.id&&ids(x.sd).includes(o.id));
   if(pre.length)dd.push(["선행",pre.map(one).join("<br>")]);
@@ -1355,7 +1381,7 @@ function hideCard(){$("card").hidden=true}
 const depGap=(a,b)=>b===a?"0 (같은 날)":b>a?`+${dur(a,b-1)} (${b-a}일)`:`−${dur(b,a-1)} (${a-b}일 겹침)`;
 const oneLn=t=>esc(String(t||"").replace(/\s*\n\s*/g," ")); // 이름 안 줄바꿈(Shift+Enter)은 공백으로 이어 한 줄로 보인다
 function depCard(e,dp){const p=M.find(q=>q.id===dp.dataset.a),o=M.find(q=>q.id===dp.dataset.b);if(!p||!o)return false;
-  const toEnd=dp.dataset.k==="e",pe=p.ms?dvd(p):p.e,sd=o.ms?dvd(o):toEnd?o.e:o.s;if(pe==null||sd==null)return false;
+  const pe=p.ms?dvd(p):p.e,sd=o.ms?dvd(o):o.s;if(pe==null||sd==null)return false;
   const bad=sd<pe,dw=d=>`${isoD(d)} (${WD[new Date(d*D).getUTCDay()]})`;
   const c=$("card");c.innerHTML=`<div class="ct" style="border-left-color:var(--dep)">${oneLn(p.text)} → ${oneLn(o.text)}</div><dl>
     <dt>간격</dt><dd><b${bad?' style="color:var(--late)"':""}>${depGap(pe,sd)}</b>${bad?" · 일정 불일치":""}</dd>
@@ -1385,7 +1411,7 @@ function toDrawio(){if(!view)return"";
   // 색은 지금 보고 있는 화면(밝게/어둡게/자동)의 CSS 토큰에서 읽는다. 그래서 내보낸 결과가 화면과 같은 테마가 된다
   const tok=(n,d)=>rgbOf(getComputedStyle(document.documentElement).getPropertyValue(n))||d,bgc=bgRGB(),hx=n=>hexOf(tok(n,[128,128,128]));
   const K={bg:hexOf(bgc),grp:L1MIX.map(t=>hexOf(mixRGB(tok("--grp",bgc),bgc,t))),line:hx("--line"),mline:hexOf(mixRGB(tok("--mut",bgc),bgc,.45)),yr:hx("--yr"),bd:hx("--bd"),fg:hx("--fg"),mut:hx("--mut"),
-    hl:hx("--hl"),st:{ok:hx("--s-ok"),o:hx("--s-o"),r:hx("--s-r")},today:hx("--today"),todayFg:hx("--today-fg"),dep:hx("--dep"),b:Array.from({length:BARC},(_,i)=>hx("--b"+i)),done:hx("--done"),late:hx("--late"),ms:hx("--ms"),act:hx("--act"),sm:hexOf(mixRGB(tok("--mut",[128,128,128]),bgc,.45))}; // sm: 화면의 요약 막대 색
+    hl:hx("--hl"),st:{ok:hx("--s-ok"),o:hx("--s-o"),r:hx("--s-r")},today:hx("--today"),todayFg:hx("--today-fg"),dep:hx("--dep"),b:Array.from({length:BARC},(_,i)=>hx("--b"+i)),done:hx("--done"),late:hx("--late"),ms:hx("--ms"),sm:hexOf(mixRGB(tok("--mut",[128,128,128]),bgc,.45))}; // sm: 화면의 요약 막대 색
   const r2=v=>Math.round(v*100)/100;let id=2;const cells=[];let sink=cells; // 도형은 sink 에 쌓는다 (층별로 모았다가 화면과 같은 순서로 cells 에 옮김)
   // 도형은 객체로 쌓는다(문자열로 변환될 때 부모/상대 좌표가 정해짐). grp() 로 묶으면 부모가 그룹 셀이 되고 좌표는 그룹 왼쪽 위 기준 상대 좌표가 된다
   let curG=null;
@@ -1422,7 +1448,7 @@ function toDrawio(){if(!view)return"";
     if(lv===0)line(0,HH+RY[i],LW+W,HH+RY[i],`strokeColor=${K.yr};strokeWidth=2;`);
     else if(lv===1)line(CX[1]??LW,HH+RY[i],LW+W,HH+RY[i],`strokeColor=${K.mut};`);
     else line(LW,HH+RY[i],LW+W,HH+RY[i],`strokeColor=${K.line};`)}
-  // 겹침 순서는 화면(HTML)과 같게: 격자·세로선·Today(z0) < 행 내용(z1: 트랙별로 선·띠 < 막대·기간문구 < 마일스톤 이름·도형·날짜) < 실적 막대(z2) < 세로선 라벨(z3) < 의존성 화살표(맨 위)
+  // 겹침 순서는 화면(HTML)과 같게: 격자·세로선·Today(z0) < 행 내용(z1: 트랙별로 선·띠 < 막대·기간문구 < 마일스톤 이름·도형·날짜) < 세로선 라벨(z3) < 의존성 화살표(맨 위)
   const vlCells=[];
   (view.vlS||[]).forEach(({o,i1,i2,y1})=>{const x=LW+XC(o.d);
     grp(`${nm1(o.text)} · ${fmd(o.d)}`,()=>{line(x,HH+y1,x,HH+RY[i2+1],`strokeColor=${K.hl};strokeWidth=2;dashed=1;dashPattern=6 3;`);
@@ -1433,7 +1459,7 @@ function toDrawio(){if(!view)return"";
     line(tx,HH,tx,H,`strokeColor=${K.today};strokeWidth=2;`);
     rect(tx-tw/2,3,tw,17,tl,`rounded=1;arcSize=50;html=0;fillColor=${K.today};strokeColor=none;fontColor=${K.todayFg};fontSize=10;fontStyle=1;`)}
   // 행 내용
-  const pos={},flat=[],actCells=[],rowsAt=cells.length;
+  const pos={},flat=[],rowsAt=cells.length;
   out.forEach((row,i)=>{const top0=HH+RY[i];let top=top0;
     const T=Array.from({length:trk[i].n},()=>({tl:[],tb:[],tm:[]})),at=(o,l)=>{sink=T[trk[i].tk.get(o)??trk[i].c][l]},done=()=>{T.forEach(t=>cells.push(...t.tl,...t.tb,...t.tm));sink=cells};
     if(row.sum){let a0=null,b0=null;
@@ -1473,18 +1499,17 @@ function toDrawio(){if(!view)return"";
         cid=rect(LW+XC(o.s),top+bt,bw,bh,lbl,`rounded=${o.line?0:1};arcSize=30;html=0;fillColor=${fill};strokeColor=${o.line?"none":K.bd};fontColor=${txt(fill)};fontStyle=1;fontSize=${bfz};align=left;spacingLeft=4;whiteSpace=nowrap;overflow=hidden;`);
         at(o,"tb");if(!o.line)text(LW+(trk[i].lab?.get(o)??XC(o.s))-4,top+bt+bh,260,14,`${dur(o.s,o.e)}(${fmd(o.s)}~${fmd(o.e)})`,`fontSize=9;fontColor=${K.mut};align=left;`)});
         flat.push({o,i,cid,top})}
-      if(o.as!=null){const ae=o.ae??today;sink=actCells;rect(LW+XC(o.as),top+(hasPl&&!o.line?bt+bh-5:38),Math.max(2,(ae-o.as)*ppd),4,"",`rounded=1;html=0;fillColor=${K.act};strokeColor=none;`)}
       sink=cells;
     });done()});
   // 의존성 화살표
   flat.forEach(f=>{pos[f.o.id||("#"+f.o.i)]=f});
   const edgeCells=[],endX=q=>LW+(q.o.ms?XC(dvd(q.o)):XC(q.o.e)),begX=q=>LW+(q.o.ms?XC(dvd(q.o)):XC(q.o.s)); // 화면과 같은 의존성 경로(꺾이는 점)를 waypoint 로 함께 내보낸다
-  flat.forEach(f=>[[f.o.sd,"entryX=0;entryY=0.5;",begX],[f.o.ed,"entryX=1;entryY=0.5;",endX]].forEach(([v,ent,fx])=>
+  flat.forEach(f=>[[f.o.sd,"entryX=0;entryY=0.5;",begX]].forEach(([v,ent,fx])=>
     (v||"").split(/[,\s;]+/).filter(Boolean).forEach(d=>{const p=pos[d];if(!p||(p.o.s==null&&p.o.e==null))return;
       const dp=depPath(endX(p),p.top+depCy(p.o,trk[p.i].band?.has(p.o)),fx(f),f.top+depCy(f.o,trk[f.i].band?.has(f.o)),ppd,msRects(p.o),msRects(f.o)),mid=dp.pts.slice(1,-1).map(q=>`<mxPoint x="${r2(q[0])}" y="${r2(q[1])}"/>`).join("");
       edgeCells.push(`<mxCell id="c${id++}" style="html=0;${dp.straight?"":"curved=1;"}endArrow=block;endFill=1;strokeColor=${K.dep};strokeOpacity=${DEP_OP*100};strokeWidth=${DEP_W};dashed=1;dashPattern=${DEP_DASH};${dp.straight?"":`exitX=1;exitY=0.5;${ent}`}" edge="1" parent="1"${dp.straight?"":` source="${p.cid}" target="${f.cid}"`}><mxGeometry relative="1" as="geometry">${dp.straight?`<mxPoint x="${r2(dp.pts[0][0])}" y="${r2(dp.pts[0][1])}" as="sourcePoint"/><mxPoint x="${r2(dp.pts[1][0])}" y="${r2(dp.pts[1][1])}" as="targetPoint"/>`:`<Array as="points">${mid}</Array>`}</mxGeometry></mxCell>`)})));
   sink=cells;rect(1,1,LW+W-2,H-2,"",`rounded=1;absoluteArcSize=1;arcSize=8;html=0;fillColor=none;strokeColor=${K.yr};strokeWidth=2;`); // 차트를 감싸는 굵은 테두리 (화면의 #chart 테두리)
-  cells.push(...actCells,...vlCells,...($("chart").classList.contains("nodep")?[]:edgeCells)); // 화면에서 의존성을 껐으면 내보내기에서도 뺀다; // 의존성 화살표가 맨 위
+  cells.push(...vlCells,...($("chart").classList.contains("nodep")?[]:edgeCells)); // 화면에서 의존성을 껐으면 내보내기에서도 뺀다; // 의존성 화살표가 맨 위
   return `<mxGraphModel dx="0" dy="0" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="${r2(LW+W)}" pageHeight="${r2(H)}" background="${K.bg}" adaptiveColors="none"><root><mxCell id="0"/><mxCell id="1" parent="0"/>${cells.join("")}</root></mxGraphModel>`;
 }
 $("drawio").onclick=()=>{const xml=toDrawio();if(!xml)return;
@@ -2009,9 +2034,9 @@ async function gsEnter(){if(!GS)return;
       if(!cid)return;if(!/^[\w.-]+\.apps\.googleusercontent\.com$/.test(cid)){fst("클라이언트 ID 형식이 올바르지 않습니다");return}
       try{localStorage.setItem("gantt-gcid",cid)}catch(e){}}
     fst("Google 로그인…");await gToken();fst("시트 확인 중…");
-    const info=await gApi(`/spreadsheets/${GS.id}?fields=sheets.properties(sheetId,title)`),sh=(GS.gid==null?info.sheets[0]:info.sheets.find(x=>x.properties.sheetId===GS.gid));
+    const info=await gApi(`/spreadsheets/${GS.id}?fields=properties.title,sheets.properties(sheetId,title)`),sh=(GS.gid==null?info.sheets[0]:info.sheets.find(x=>x.properties.sheetId===GS.gid));
     if(!sh)throw new Error("주소의 탭(gid)을 시트에서 찾지 못했습니다");
-    GS.title=sh.properties.title;GS.sheetId=sh.properties.sheetId;hSub(SRCURL,GS.title);
+    GS.title=sh.properties.title;GS.sheetId=sh.properties.sheetId;hSub(SRCURL,(info.properties&&info.properties.title)||GS.title);
     const v=await gVals();
     // 화면을 읽은 gviz 는 열의 자료형(숫자/글자)이 섞이면 소수 쪽 칸을 비워 돌려준다(예: Predecessors 열의 "356, 216"). 열 이름이 맞고 화면이 빈 칸인 곳은 시트 값으로 채운 뒤 비교한다.
     let healed=0;if(v.length&&ROWS[0].every((h,c)=>String(h==null?"":h).trim()===String(v[0][c]==null?"":v[0][c]).trim()))
@@ -2077,7 +2102,7 @@ async function xlsxToText(buf){const list=await zipList(buf),dec=new TextDecoder
     for(let r=rowN(a);r<=rowN(b);r++)for(let c=colN(a);c<=colN(b);c++)if(!G.has(r+","+c))G.set(r+","+c,v)});
   if(!G.size)throw new Error("시트가 비어 있습니다");let nr=0,nc=0;G.forEach((_,k)=>{const[r,c]=k.split(",");nr=Math.max(nr,+r+1);nc=Math.max(nc,+c+1)});
   let rows=[];for(let r=0;r<nr;r++){const a=[];for(let c=0;c<nc;c++)a.push(G.get(r+","+c)||"");rows.push(a)}
-  const kn=new Set(["id","l1","l2","l3","l4","l5","name","startdate","enddate","completeddate","shape","description","status","actualstart","fontsize","figurescale","figuresize","color","l1color","predecessors","dependencies","seq","순서"]);
+  const kn=new Set(["id","l1","l2","l3","l4","l5","name","startdate","enddate","completeddate","shape","description","status","figurescale","color","l1color","predecessors","seq","순서"]);
   const nm=k;let h=0;for(let i=0;i<Math.min(30,rows.length);i++)if(rows[i].filter(v=>kn.has(nm(v))).length>=2){h=i;break}
   const body=rows.slice(h),keep=body[0].map((_,j)=>j).filter(j=>(body[0][j]||"").trim()||body.slice(1).some(r=>(r[j]||"").trim()));
   const outA=body.map((r,bi)=>({r:keep.map(j=>r[j]),bi})).filter(({r},i)=>i===0||r.some(v=>(v||"").trim())),out=outA.map(x=>x.r),rowMap=outA.map(x=>h+x.bi); // rowMap[i]: 화면 표의 i 번째 행이 원래 시트의 몇 번째(0부터) 행인지
@@ -2165,7 +2190,7 @@ async function buildXlsx(){const X=XL;if(!X)throw new Error("xlsx 정보가 없�
     if(X.cells.has(k)&&vs(v)===vs(X.base[bi][j])&&!(same?kept.has(k):outF[i]&&outF[i][j]))X.lostFx++})});
   // ID 열이 수식(예: =ROW()-2)이면 행이 밀릴 때 ID 값이 바뀐다. Predecessors/Successors 는 ID 글자로 연결되어 있으므로, 바뀔 새 ID 를 미리 계산해 연결 열도 같이 고쳐 쓴다.
   // 삭제된 행을 가리키던 연결은 지우고, 남은 행은 옛 ID → 새 ID 로 바꾼다. (ID 수식을 계산할 수 없으면 idUnknown 으로 알려 저장할 때 선택하게 한다.)
-  const hk=ROWS[0].map(k),jOf=n=>hk.indexOf(k(n)),idJ=jOf("ID"),depJ=["Predecessors","Start Dependency","Dependencies","선행","End Dependency","Successors"].map(jOf).filter(j=>j>=0);
+  const hk=ROWS[0].map(k),jOf=n=>hk.indexOf(k(n)),idJ=jOf("ID"),depJ=["Predecessors","Successors"].map(jOf).filter(j=>j>=0);
   let idMap=null,dead=null;X.post=null;X.idUnknown=0;
   if(!same&&X.base&&X.rowMap){const cv=new Map();
     ROWS.forEach((r,i)=>(outF[i]||[]).forEach((f,j)=>{if(!f)return;const ev=evalF(f.text,X.h+1+i);if(ev!=null)cv.set(i+","+j,String(ev));else if(j===idJ)X.idUnknown++}));
@@ -2262,7 +2287,7 @@ function drawDbm(m,editKey){const l=hLoad(),fav=hFavs(l),rec=l.filter(x=>!x.fav)
   const row=(x,n)=>{const t=x.alias||x.name,bd=n!=null&&n<9?`<kbd class="kn" title="숫자 ${n+1} 키로 열기">${n+1}</kbd>`:"";
     if(editKey===x.key)return`<div class="it" data-k="${esc(x.key)}"><input type="text" value="${esc(x.alias||"")}" placeholder="${esc(x.name)}" aria-label="Nickname" maxlength="60"></div>`;
     return`<div class="it" data-k="${esc(x.key)}"><button class="ic${x.fav?" on":""}" data-a="fav" title="${x.fav?"Remove from favorites":"Add to favorites"}" aria-label="Favorite">${HI.star}</button>
-      <button class="mn2" data-a="open" title="${esc(x.src)}"><span class="nm">${bd}${esc(t)}</span><span class="sb"><i>${KT[x.kind]}</i><span>${x.alias?esc(x.name)+" · ":""}${x.kind==="file"?esc(x.src)+" · "+hTime(x.t)+(x.h?"":" · re-select needed"):esc(x.src)}</span></span></button>
+      <button class="mn2" data-a="open" title="${esc(x.kind==="file"?x.src:(x.alias||x.name))}"><span class="nm">${bd}${esc(t)}</span><span class="sb"><i>${KT[x.kind]}</i><span>${x.kind==="file"?(x.alias?esc(x.name)+" · ":"")+esc(x.src)+" · "+hTime(x.t)+(x.h?"":" · re-select needed"):x.alias?esc(x.name):""}</span></span></button>
       ${x.fav?`<button class="ic" data-a="ren" title="Rename (nickname)" aria-label="Rename">${HI.pen}</button>`:""}<button class="ic x" data-a="del" title="Remove from list" aria-label="Remove">${HI.x}</button></div>`};
   m.innerHTML=`<h5>Favorites</h5>${fav.length?`<div class="favs">${fav.map((x,n)=>row(x,n)).join("")}</div>`:'<div class="em">Click the star on a recent DB to pin it here</div>'}
     <h5>Recent${rec.length?'<button data-a="clr" title="Remove all recent items (favorites are kept)">Clear</button>':""}</h5>${rec.length?rec.map(x=>row(x)).join(""):'<div class="em">No DB opened yet</div>'}`;
@@ -2305,8 +2330,19 @@ document.addEventListener("click",e=>{const m=$("dbm");if(!m||!m.contains(e.targ
   else if(a==="del"){if(it.h)idbDo("del",key);hSave(l.filter(x=>x.key!==key));drawDbm(m)}
   else if(a==="open")openHist(it)});
 // 입력칸: http(s) 주소는 바로 불러오고, 그 밖의 경로는 브라우저가 직접 열 수 없어 파일 선택 창을 연다
+// 화면 공유·발표 중 주소/경로가 그대로 보이지 않도록, 입력란에 포커스가 없으면 호스트·경로 대신 DB 이름만 보여 준다 (포커스하면 전체 값).
+// 이름: 파일 = 파일명, 구글 시트·Notion = 기록에 저장된 이름(별명 우선; 편집 모드로 로그인하면 시트 이름을 알게 됨), 모르면 종류 + 끝 6자리, 내장 예시 = sample.csv
+function dbLabel(v){v=(v||"").trim();if(!/^https?:\/\//i.test(v)){const p=v.split(/[\\/]/).filter(Boolean);return p.length?p[p.length-1]:v}
+  const k=hKind(v),it=hLoad().find(x=>x.key===hKey(k,v));
+  if(it&&it.alias)return it.alias;
+  if(it&&it.name&&!/^(Google 시트|Notion) …/.test(it.name))return it.name;
+  return hName(k,v)}
+{const inp=$("dburl"),box=inp.parentElement,mk=$("dbmk");
+  const upd=()=>{const v=inp.value,on=!!v.trim()&&document.activeElement!==inp;box.classList.toggle("mkon",on);mk.hidden=!on;
+    if(on){const t=dbLabel(v);if(mk.textContent!==t)mk.textContent=t;inp.removeAttribute("title")}else{mk.textContent="";if(!inp.title)inp.title="CSV 주소를 입력하고 Enter"}};
+  ["focus","blur","input","change"].forEach(t=>inp.addEventListener(t,upd));setInterval(upd,400);upd()} // 코드로 값을 바꾸는 경우를 위해 가볍게 주기 확인
 $("dburl").addEventListener("keydown",async e=>{if(e.key!=="Enter")return;e.preventDefault();e.stopPropagation();
-  const v=$("dburl").value.trim();if(!v)return;
+  const v=$("dburl").value.trim();if(!v||(v===SAMPLE_PATH&&!FH&&!SRCURL))return;
   if(isGsheet(v)){if(!await guard()){$("dburl").value=FH?FH.name:SRCURL;return}fst("Google 스프레드시트 불러오는 중…");
     try{await attachGsheet(v)}catch(err){fst("스프레드시트를 불러오지 못했습니다: "+err.message)}return}
   if(isNotion(v)){if(!NTOK){fst("Notion 토큰이 없습니다 — 환경변수 NOTION_TOKEN 을 설정하고 make_gantt.py 로 다시 빌드한 파일에서 쓸 수 있습니다");return}
@@ -2362,7 +2398,7 @@ function doCopy(){
   selDraw()}
 function doPaste(){
   if(!CPY){fst("복사해 둔 것이 없습니다");return}
-  const nr=cloneRows(),lc=lcols(),w=ROWS[0].length,blank=["ID","Predecessors","Successors","Dependencies","Start Dependency","End Dependency"].map(colOf).filter(c=>c>=0).concat(XL&&XL.fxCols?[...XL.fxCols]:GS&&GS.fxCols?[...GS.fxCols]:[]); // xlsx 의 수식 열(Seq·ID 등)은 비워 둔다: 저장할 때 위·아래 행의 수식으로 채운다
+  const nr=cloneRows(),lc=lcols(),w=ROWS[0].length,blank=["ID","Predecessors","Successors"].map(colOf).filter(c=>c>=0).concat(XL&&XL.fxCols?[...XL.fxCols]:GS&&GS.fxCols?[...GS.fxCols]:[]); // xlsx 의 수식 열(Seq·ID 등)은 비워 둔다: 저장할 때 위·아래 행의 수식으로 채운다
   const mk=r=>{const x=r.slice();while(x.length<w)x.push("");blank.forEach(c=>x[c]="");return x};
   const lastOf=q=>{for(let i=nr.length-1;i>=1;i--)if(pref(rowPath(nr[i]),q))return i+1;return nr.length};
   if(CPY.kind==="objs"&&!CSEL&&CPY.sn&&CPY.base!=null){pgOn();fst("붙일 lane·날짜 위에서 클릭하세요 (Esc 취소)");return}
@@ -2410,7 +2446,7 @@ function pgUpdate(){const ch=$("chart"),rt=$("right");if(!ch)return;ch.querySele
   const lane=trimP(view.out[rows[0]].p).join(" › ")||"(lane 없음)";
   tipEl.textContent=`${lane} · ${isoD(CPY.base+sh)}${CPY.sn.length>1?` · ${CPY.sn.length}개`:""}`;tipEl.hidden=false;tipEl.style.left=PGP.x+16+"px";tipEl.style.top=PGP.y+18+"px"}
 function pgPaste(){pgUpdate();if(!PGT)return;const{sh,rows}=PGT;
-  const nr=cloneRows(),lc=lcols(),w=ROWS[0].length,blank=["ID","Predecessors","Successors","Dependencies","Start Dependency","End Dependency"].map(colOf).filter(c=>c>=0).concat(XL&&XL.fxCols?[...XL.fxCols]:GS&&GS.fxCols?[...GS.fxCols]:[]),sc=colOf("Start Date"),ec=colOf("End Date");
+  const nr=cloneRows(),lc=lcols(),w=ROWS[0].length,blank=["ID","Predecessors","Successors"].map(colOf).filter(c=>c>=0).concat(XL&&XL.fxCols?[...XL.fxCols]:GS&&GS.fxCols?[...GS.fxCols]:[]),sc=colOf("Start Date"),ec=colOf("End Date");
   const lastOf=q=>{for(let i=nr.length-1;i>=1;i--)if(pref(rowPath(nr[i]),q))return i+1;return nr.length};const made=[];
   CPY.sn.forEach((q,k)=>{const x=q.row.slice();while(x.length<w)x.push("");blank.forEach(c=>x[c]="");
     const path=trimP(view.out[rows[k]].p);for(let j=0;j<5;j++)if(lc[j]>=0)x[lc[j]]=j<path.length?path[j]:"";
@@ -2424,13 +2460,13 @@ $("chart").addEventListener("pointerleave",()=>{if(PG){PGP=null;pgUpdate()}});
 window.addEventListener("pointerdown",e=>{if(PG&&e.button===0&&pgTarget()&&$("chart").contains(e.target)){e.stopPropagation();e.preventDefault()}},true); // 붙일 자리에서는 막대 드래그·영역 선택·점 연결이 일어나지 않게
 window.addEventListener("click",e=>{if(PG&&pgTarget()&&$("chart").contains(e.target)){e.stopPropagation();e.preventDefault();pgPaste()}},true);
 // 행을 지울 때, 지운 행의 ID 를 가리키던 연결(Predecessors/Successors 등)도 함께 지운다 (끊어진 연결이 남지 않게)
-const DEP_NAMES=["Predecessors","Start Dependency","Dependencies","선행","End Dependency","Successors"];
+const DEP_NAMES=["Predecessors","Successors"];
 function dropRefs(nr,gone){const idc=colOf("ID"),ids=new Set(gone.map(r=>idc>=0?String(r[idc]||"").trim():"").filter(Boolean));if(!ids.size)return;
   const dj=DEP_NAMES.map(colOf).filter(c=>c>=0);let n=0;
   nr.forEach((r,i)=>{if(!i)return;dj.forEach(c=>{const t=String(r[c]||"");if(!t)return;const ps=t.split(/[,\s;]+/).filter(Boolean),keep=ps.filter(p=>!ids.has(p));if(keep.length!==ps.length){r[c]=keep.join(", ");n++}})});
   return n}
 async function doDelete(){
-  if(DSEL&&!OSEL.size&&!CSEL){const q=DSEL;DSEL=null;delDep(q.a,q.b,q.k);return}
+  if(DSEL&&!OSEL.size&&!CSEL){const q=DSEL;DSEL=null;delDep(q.a,q.b);return}
   if(OSEL.size){const n=OSEL.size,kill=new Set([...OSEL].map(i=>i+1)),nr=cloneRows().filter((r,i)=>i===0||!kill.has(i)),c=dropRefs(nr,ROWS.filter((r,i)=>i>0&&kill.has(i)));
     commitRows(nr);selDraw();fst(`객체 ${n}개 삭제됨`+(c?` (끊어진 연결 ${c}곳 정리)`:""));return}
   if(!CSEL)return; // 왼쪽 패널에서 고른 lane(행 그룹): 그 아래 모든 행을 지운다 (확인 후, Undo 가능)
@@ -2512,29 +2548,28 @@ function endEd(cancel){if(!ed)return;const q=ed;ed=null;tipEl.hidden=true;$("cha
   if(!cancel&&q.days)commit(q.multi.length>1?q.multi.flatMap(x=>x.ms?datesCh(x,x.d+q.days,x.d+q.days):datesCh(x,x.s+q.days,x.e+q.days)):datesCh(q.o,q.s,q.e))}
 window.addEventListener("pointerup",()=>endEd(false));window.addEventListener("pointercancel",()=>endEd(true));
 // ---- 의존성 연결 ----
-// 연결: 막대·마일스톤에 마우스를 올리면 오른쪽에 점(#dport)이 뜨고, 그것을 다른 항목으로 끌어 놓는다. 놓은 항목의 왼쪽 절반 = 선행의 종료 → 이 항목의 '시작'(Predecessors),
-// 오른쪽 절반 = 선행의 종료 → 이 항목의 '종료'(End Dependency). 선행·후행 항목에 ID 가 없으면 자동으로 매기고, 열이 없으면 만든다. 순환 연결은 막는다.
+// 연결: 막대·마일스톤에 마우스를 올리면 오른쪽에 점(#dport)이 뜨고, 그것을 다른 항목으로 끌어 놓는다. 선행의 종료 → 놓은 항목의 '시작'(Predecessors). 선행·후행 항목에 ID 가 없으면 자동으로 매기고, 열이 없으면 만든다. 순환 연결은 막는다.
 // 삭제: Edit 모드에서 화살표 선을 클릭해 고르고(주황색으로 표시) Delete 키로 지운다. 일반 객체와 같은 방식이며 Undo(Ctrl/⌘+Z)로 되돌릴 수 있다.
-const DEPC=["Predecessors","Start Dependency","Dependencies","선행"];
+const DEPC=["Predecessors"];
 const depList=v=>(v||"").split(/[,\s;]+/).filter(Boolean);
 function ensureCol(nr,names){for(const n of names){const c=nr[0].map(k).indexOf(k(n));if(c>=0)return c}const c=nr[0].length;nr[0].push(names[0]);for(let r=1;r<nr.length;r++)nr[r].push("");return c}
-function reach(from,to){const succ={};M.forEach(o=>[o.sd,o.ed].forEach(v=>depList(v).forEach(p=>(succ[p]=succ[p]||[]).push(o.id))));
+function reach(from,to){const succ={};M.forEach(o=>depList(o.sd).forEach(p=>(succ[p]=succ[p]||[]).push(o.id)));
   const seen=new Set([from]),st=[from];while(st.length){const a=st.pop();if(a===to)return true;(succ[a]||[]).forEach(b=>{if(b&&!seen.has(b)){seen.add(b);st.push(b)}})}return false}
-function addDep(src,tgt,side){
+function addDep(src,tgt){
   if(src.i===tgt.i)return;
-  if((side==="e"?depList(tgt.ed):depList(tgt.sd)).includes(src.id)){fst("이미 연결되어 있습니다");return}
+  if(depList(tgt.sd).includes(src.id)){fst("이미 연결되어 있습니다");return}
   if(src.id&&tgt.id&&reach(tgt.id,src.id)){fst("순환 의존성이라 연결할 수 없습니다");return}
   const nr=cloneRows();nr.forEach(r=>{while(r.length<nr[0].length)r.push("")});
   const ic=ensureCol(nr,["ID"]),ids=new Set(nr.slice(1).map(r=>r[ic]).filter(Boolean));
   const give=o=>{const r=nr[o.i+1];if(!r[ic]){let n=1,id;do{id="T"+String(n++).padStart(3,"0")}while(ids.has(id));r[ic]=id;ids.add(id)}return r[ic]};
-  const a=give(src);give(tgt);const dc=side==="e"?ensureCol(nr,["End Dependency"]):ensureCol(nr,DEPC),r=nr[tgt.i+1],list=depList(r[dc]);
+  const a=give(src);give(tgt);const dc=ensureCol(nr,DEPC),r=nr[tgt.i+1],list=depList(r[dc]);
   if(!list.includes(a))list.push(a);r[dc]=list.join(", ");
-  commitRows(nr);if($("chart").classList.contains("nodep"))setDep(true,true);fst(`연결됨: ${src.text} → ${tgt.text} (${side==="e"?"종료":"시작"})`)}
-function delDep(a,b,kd){
-  const nr=cloneRows(),H=nr[0].map(k),idc=H.indexOf("id"),cols=(kd==="e"?["End Dependency"]:DEPC).map(n=>H.indexOf(k(n))).filter(c=>c>=0);
+  commitRows(nr);if($("chart").classList.contains("nodep"))setDep(true,true);fst(`연결됨: ${src.text} → ${tgt.text}`)}
+function delDep(a,b){
+  const nr=cloneRows(),H=nr[0].map(k),idc=H.indexOf("id"),cols=DEPC.map(n=>H.indexOf(k(n))).filter(c=>c>=0);
   nr.forEach((r,i)=>{if(i&&(r[idc]||"").trim()===b)cols.forEach(c=>{r[c]=depList(r[c]).filter(x=>x!==a).join(", ")})});
   commitRows(nr);fst("연결을 삭제했습니다 (Ctrl/⌘+Z 로 되돌리기)")}
-const dport=(()=>{const d=document.createElement("div");d.id="dport";d.hidden=true;d.title="끌어서 다른 항목에 놓으면 의존성 연결 (막대: 왼쪽 절반 = 시작, 오른쪽 절반 = 종료 / 마일스톤: 시작).";document.body.appendChild(d);return d})();
+const dport=(()=>{const d=document.createElement("div");d.id="dport";d.hidden=true;d.title="끌어서 다른 항목에 놓으면 의존성 연결 (선행 종료 → 대상 시작).";document.body.appendChild(d);return d})();
 const dlink=(()=>{const s=document.createElementNS("http://www.w3.org/2000/svg","svg");s.id="dlink";s.setAttribute("hidden","");s.innerHTML='<line style="stroke:var(--dep)" stroke-width="2.5" stroke-dasharray="6 4"/>';document.body.appendChild(s);return s})();
 const LK_SNAP=16;
 let portO=null,portT=null,lk=null;
@@ -2570,20 +2605,20 @@ function updLink(){if(!lk)return;const rr=$("right").getBoundingClientRect(),c=$
   dport.style.left=x1-7+"px";dport.style.top=y1-7+"px";dport.style.visibility=x1>c.left+view.LW&&x1<c.right&&y1>c.top+HH&&y1<c.bottom?"":"hidden";
   lkClear();lk.tgt=null;
   for(const el of document.elementsFromPoint(lk.px,lk.py)){const t=el.closest&&el.closest(ESEL);if(!t||!$("chart").contains(t))continue;const o=M[+t.dataset.i];
-    if(!linkable(o)||o.i===lk.src.i)continue;const r=t.getBoundingClientRect();lk.tgt=o;lk.side=!o.ms&&lk.px>r.left+r.width/2?"e":"s";
+    if(!linkable(o)||o.i===lk.src.i)continue;const r=t.getBoundingClientRect();lk.tgt=o;lk.side="s";
     document.querySelectorAll(`#chart [data-i="${o.i}"]`).forEach(x=>{if(x.matches(".pl,.ms"))x.classList.add("lktgt")});break}
   if(!lk.tgt&&c&&lk.px>c.left+view.LW&&lk.px<c.right&&lk.py>c.top+HH&&lk.py<c.bottom){ // 자석: 정확히 놓지 못해도 가까운(LK_SNAP px 이내) 항목에 붙는다
     let best=null,bd=LK_SNAP+1;
     $("chart").querySelectorAll(ESEL).forEach(t=>{const o=M[+t.dataset.i];if(!linkable(o)||o.i===lk.src.i)return;const r=t.getBoundingClientRect();
       const dx=Math.max(r.left-lk.px,0,lk.px-r.right),dy=Math.max(r.top-lk.py,0,lk.py-r.bottom),d=Math.hypot(dx,dy);if(d<bd){bd=d;best={o,t,r}}});
-    if(best){lk.tgt=best.o;lk.side=!best.o.ms&&lk.px>best.r.left+best.r.width/2?"e":"s";
+    if(best){lk.tgt=best.o;lk.side="s";
       document.querySelectorAll(`#chart [data-i="${best.o.i}"]`).forEach(x=>{if(x.matches(".pl,.ms"))x.classList.add("lktgt")})}}
   tipEl.hidden=false;tipEl.style.left=lk.px+14+"px";tipEl.style.top=lk.py+16+"px";
-  tipEl.textContent=lk.tgt?`${lk.src.text} → ${lk.tgt.text} · ${lk.side==="e"?"종료":"시작"}에 연결`:"연결할 항목 위에 놓으세요"}
+  tipEl.textContent=lk.tgt?`${lk.src.text} → ${lk.tgt.text}`:"연결할 항목 위에 놓으세요"}
 window.addEventListener("pointermove",e=>{if(!lk)return;lk.px=e.clientX;lk.py=e.clientY;updLink()});
 function endLk(cancel){if(!lk)return;const q=lk;lk=null;try{dport.releasePointerCapture(q.id)}catch(_){}
   dlink.setAttribute("hidden","");dlink.style.clipPath="";[...dlink.firstChild.attributes].forEach(a=>{if(/^[xy][12]$/.test(a.name))dlink.firstChild.setAttribute(a.name,0)});dport.style.visibility="";tipEl.hidden=true;lkClear();document.body.style.cursor="";hidePort();
-  dragged=true;setTimeout(()=>{dragged=false},0);if(!cancel&&q.tgt)addDep(q.src,q.tgt,q.side)}
+  dragged=true;setTimeout(()=>{dragged=false},0);if(!cancel&&q.tgt)addDep(q.src,q.tgt)}
 window.addEventListener("pointerup",()=>endLk(false));window.addEventListener("pointercancel",()=>endLk(true));
 window.addEventListener("blur",()=>endLk(true));dport.addEventListener("lostpointercapture",()=>{if(lk)endLk(true)});
 document.addEventListener("keydown",e=>{if(lk&&e.key==="Escape"){e.stopPropagation();endLk(true)}},true);
