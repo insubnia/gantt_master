@@ -27,6 +27,8 @@
 결과물은 데이터가 내장된 단일 HTML 파일이라 브라우저로 열기만 하면 됩니다.
 
 변경 이력
+  0.46.1 템플릿 0.46.1 필요. Focus 기간을 확대 단계와 상관없이 표시
+         (템플릿: F / Shift+F 의 Focus 기간(오늘 -2주~+1주)이 요일 줄이 없는 확대 단계에서도 보임. 괄호는 요일 줄이 있으면 그 위, 없으면 헤더 맨 아래. 범위가 보이는 날짜 밖이면 안내만 표시)
   0.46.0 템플릿 0.46.0 필요. Confluence 읽기 전용 뷰어(편집 코드 제거), 동적 내보내기에서 편집 코드 제거, 출력 이름 gantt_master_pro.html
          (빌드: 배포용 출력이 out/gantt_master_pro.html(시험용 gantt_master_pro_test.html)로 바뀜. out/gantt_master_confluence.html(약 205KB)도 항상 만들어 git 으로 관리 - 페이지 ID·주소·토큰이 없는 환경 중립 파일)
          (뷰어: 편집·저장·파일 연결·Notion·구글 시트·xlsx 코드를 숨기는 것이 아니라 빼고 만듦. 템플릿의 PRO/READLIB/VIEWER/IMPORT 구간 표시로 자르고, 남으면 안 되는 코드가 있으면 빌드를 멈춤. 데이터 주소는 임베드 코드가 window.GANTT_CONF 로 넣어 줌)
