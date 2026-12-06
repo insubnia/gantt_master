@@ -119,11 +119,15 @@ class HttpError(Exception):
     pass
 
 
+LAST = {}  # 마지막 응답의 상태·형식·최종 호스트 (오류 진단용)
+
+
 def request(url, c, method="GET", headers=None, body=None, timeout=60):
     """요청 한 번. 실패 메시지에는 주소·토큰을 넣지 않는다."""
     req = urllib.request.Request(url, data=body, method=method, headers=headers or {})
     try:
         with urllib.request.urlopen(req, timeout=timeout, context=_ctx(c)) as r:
+            LAST.update(status=r.status, ctype=r.headers.get("Content-Type", ""), host=urllib.parse.urlsplit(r.url).hostname or "")  # 진단용(주소 전체·토큰 제외)
             return r.status, r.read()
     except urllib.error.HTTPError as e:
         raise HttpError(f"HTTP {e.code} {e.reason}")
@@ -141,7 +145,10 @@ def fetch_script(c):
     try:
         j = json.loads(body.decode("utf-8"))
     except ValueError:
-        raise HttpError("Apps Script 응답이 JSON 이 아닙니다 (배포 주소·권한 확인)")
+        head = " ".join(body.decode("utf-8", "replace").split())[:100]
+        title = re.search(r"<title>(.*?)</title>", body.decode("utf-8", "replace"), re.I | re.S)
+        raise HttpError(f"Apps Script 응답이 JSON 이 아닙니다 (HTTP {LAST.get('status')}, {LAST.get('ctype') or '형식 없음'}, "
+                        f"최종 호스트 {LAST.get('host')}, {len(body)}바이트, 제목 '{(title.group(1).strip() if title else '없음')[:60]}', 앞부분 '{head}')")
     if isinstance(j, dict) and j.get("error"):
         raise HttpError("Apps Script 오류: " + str(j["error"])[:120])
     rows = j.get("rows") if isinstance(j, dict) else None
