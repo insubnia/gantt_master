@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Gantt Master Pro</title>
-<meta name="template-version" content="0.44.0">
+<meta name="template-version" content="0.45.0">
 <meta name="google-client-id" content="">
 <meta name="theme-default" content="system">
 <style>
@@ -1131,7 +1131,7 @@ function renderTbl(){const el=$("tbl");if(!el||!ROWS.length)return;
   el.innerHTML=h+"</tbody></table>"}
 $("srcv")&&$("srcv").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const t=b.dataset.v==="t";
   $("srcv").querySelectorAll("button").forEach(x=>x.setAttribute("aria-checked",x===b));$("tbl").hidden=!t;$("src").hidden=t});
-function load(text){
+function load(text,keep){
   try{const rows=parse(text);if(rows.length<2)throw 0;M=model(rows);ROWS=rows;LOADED=text;renderTbl();if(sampleUp&&text!==SAMPLE_TXT){sampleUp=false;$("src").closest("details").open=false}}
   catch(e){$("chart").innerHTML='<p class="mut" style="padding:12px">표를 읽지 못했습니다. 첫 줄에 열 이름이 있는 탭 또는 쉼표 구분 데이터를 붙여넣어 주세요.</p>';return}
   // 실제 값이 있는 최대 깊이까지만 열을 그린다 (L4/L5가 비어 있으면 L3까지)
@@ -1140,7 +1140,7 @@ function load(text){
   // L1 필터 목록 (복수 선택). 데이터를 다시 읽어도 이전 선택은 유지
   L1V=[...new Set(M.map(o=>o.l1).filter(Boolean))];
   [...L1S].forEach(v=>{if(!L1V.includes(v))L1S.delete(v)}); // 데이터를 다시 읽어도 남아 있는 값의 선택은 유지
-  l1Draw();l1Colors();collapsed.clear();autoCollapse();check();render();
+  l1Draw();l1Colors();if(!keep){collapsed.clear();autoCollapse()}check();render();
 }
 // ---- L1 필터 (Confluence Table Filter 식 다중 선택): 고른 값은 칩으로, 목록은 입력란 아래 드롭다운. 비어 있으면 전체 ----
 let L1V=[];const L1S=new Set();let l1Hi=0;
@@ -1168,9 +1168,10 @@ $("l1chips").addEventListener("click",e=>{const b=e.target.closest("button[data-
 $("l1rst").onclick=()=>{L1S.clear();$("l1in").value="";l1Draw();render()};
 document.addEventListener("pointerdown",e=>{if(!$("l1box").contains(e.target))l1Open(false)}); // 바깥 클릭으로 닫기
 const emb=($("data")?.textContent||"").trim();
-$("src").value=emb||sampleText();
+const HOSTED=!!(window.GANTT_CONF&&typeof GANTT_CONF.src==="string"&&GANTT_CONF.src); // 호스팅 페이지(예: Confluence)가 DB 주소를 정해 준 경우: 내장 예시 대신 그 주소의 데이터를 기다린다
+$("src").value=emb||(HOSTED?"":sampleText());
 const SAMPLE_PATH="sample.csv"; // 내장 예시일 때 DB URL 칸에 보여 주는 가상의 파일 이름
-const SAMPLE_TXT=emb?null:$("src").value;let sampleUp=!emb; // 내장 예시를 처음 띄울 때만 Sourced DB 를 펼쳐 둔다. 다른 DB 를 소싱하면 load() 가 접는다
+const SAMPLE_TXT=emb||HOSTED?null:$("src").value;let sampleUp=!emb&&!HOSTED; // 내장 예시를 처음 띄울 때만 Sourced DB 를 펼쳐 둔다. 다른 DB 를 소싱하면 load() 가 접는다
 if(sampleUp){$("src").closest("details").open=true;$("dburl").value=SAMPLE_PATH}
 $("src").addEventListener("change",()=>load($("src").value)); // 표를 직접 고치고 입력창을 벗어나면 다시 그린다
 $("chart").addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("button.tg");if(!b)return;
@@ -1831,8 +1832,18 @@ function datesCh(o,s,e){const v={};
   else{v["Start Date"]=isoD(s);v["Finish Date"]=isoD(e)}return chOf(o,v)}
 // 연결: 파일(선택 창) 또는 URL(CSV 주소, 읽기 전용). 하나로 일원화한 입력칸 #dburl 에 이름·주소를 보여준다
 let SRCURL="",LASTURL="";
+// JSON(Apps Script 웹 앱 등) → 표 글자. 받는 모양: {rows:[{열:값,…}]} · [{열:값,…}] · [[머리글…],[값…]…]. {error:"…"} 는 오류로 알린다
+function jsonToText(t){let j;try{j=JSON.parse(t)}catch(e){throw new Error("JSON 을 읽지 못했습니다: "+e.message)}
+  if(j&&!Array.isArray(j)){if(j.error)throw new Error("서버 오류: "+j.error+(Array.isArray(j.missing)&&j.missing.length?" ("+j.missing.join(", ")+")":""));j=j.rows||j.data||j.items}
+  if(!Array.isArray(j)||!j.length)throw new Error("JSON 에서 행을 찾지 못했습니다 (rows 배열이 필요)");
+  let H,B;
+  if(Array.isArray(j[0])){H=j[0].map(String);B=j.slice(1)}
+  else{H=[];j.forEach(o=>{if(o&&typeof o==="object")Object.keys(o).forEach(c=>{if(!H.includes(c))H.push(c)})});B=j.map(o=>H.map(c=>o&&o[c]))}
+  const q=v=>{v=v==null?"":String(v);return/[\t\n"]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+  return[H,...B].map(r=>H.map((_,i)=>q(r[i])).join("\t")).join("\n")}
 async function readUrl(u){const res=await fetch(u,{cache:"no-store"});if(!res.ok)throw new Error("HTTP "+res.status);
-  const buf=new Uint8Array(await res.arrayBuffer());protCheck(buf);if(isXlsx(buf))return xlsxToText(buf);FM.bom=buf[0]===0xEF&&buf[1]===0xBB&&buf[2]===0xBF;const t=new TextDecoder("utf-8").decode(buf);FM.eol=t.includes("\r\n")?"\r\n":"\n";return t}
+  const buf=new Uint8Array(await res.arrayBuffer());protCheck(buf);if(isXlsx(buf))return xlsxToText(buf);FM.bom=buf[0]===0xEF&&buf[1]===0xBB&&buf[2]===0xBF;const t=new TextDecoder("utf-8").decode(buf);FM.eol=t.includes("\r\n")?"\r\n":"\n";
+  return/^\uFEFF?\s*[\[{]/.test(t)?jsonToText(t):t}
 function connected(t,name,write,note){GS=null;write=write&&CAN_EDIT;$("src").value=t;load(t);xlBind(t);goToday(false);undoS=[];redoS=[];canWrite=write;dirty=false;updSave();
   $("dburl").value=name;$("dburl").title=name;$("modesw").classList.remove("off");
   $("modesw").querySelectorAll("button").forEach(b=>b.disabled=false);$("modesw").querySelector('[data-m="edit"]').disabled=!write;setMode("view");fst(`${note} · ${M.length}행`)}
@@ -2267,7 +2278,8 @@ const idbDo=async(m,k,v)=>{try{const d=await idbOpen();return await new Promise(
 const hKind=u=>isGsheet(u)?"gs":isNotion(u)?"nt":"url";
 const hKey=(k,u)=>{if(k==="gs"){const m=u.match(/\/d\/([\w-]+)/),g=u.match(/[#?&]gid=(\d+)/);return"gs:"+(m?m[1]:u)+"#"+(g?g[1]:"")}return k+":"+u};
 const hName=(k,u)=>{if(k==="gs"){const m=u.match(/\/d\/([\w-]+)/);return"Google 시트 …"+(m?m[1].slice(-6):"")}if(k==="nt"){const m=u.replace(/-/g,"").match(/([0-9a-f]{32})/i);return"Notion …"+(m?m[1].slice(-6):"")}
-  try{const x=new URL(u);return decodeURIComponent(x.pathname.split("/").filter(Boolean).pop()||x.hostname)}catch(e){return u}};
+  try{const x=new URL(u);if(x.hostname==="script.google.com"){const m=x.pathname.match(/\/s\/([\w-]+)/);return"Apps Script …"+(m?m[1].slice(-6):"")}
+    return decodeURIComponent(x.pathname.split("/").filter(Boolean).pop()||x.hostname)}catch(e){return u}};
 async function hRecord(kind,src,name,handle){if(!CAN_EDIT)return; // 내보낸 동적 HTML 에서는 즐겨찾기·최근 목록을 쓰지 않는다
 
   let key=hKey(kind,src);
@@ -2701,6 +2713,16 @@ document.addEventListener("keydown",e=>{if(!EDIT)return;const t=e.target;if(t&&t
   else if((e.ctrlKey||e.metaKey)&&!e.altKey&&e.key.toLowerCase()==="v"){e.preventDefault();doPaste()}
   else if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&(e.key==="Delete"||e.key==="Backspace")){if(OSEL.size||CSEL||DSEL){e.preventDefault();doDelete()}}
   else if(e.key==="Escape"){closeEd();OSEL.clear();CSEL=null;DSEL=null;CPY=null;pgOff();selDraw()}},true);
+// ---- 호스팅(Confluence 등) 연결: 바깥 페이지가 window.GANTT_CONF={src:"<CSV·JSON 주소>",refresh:<초>} 를 넣어 주면 열 때 그 주소를 자동으로 불러오고,
+//      refresh 초마다 다시 읽어 내용이 바뀌었을 때만 화면을 갱신한다 (접기·스크롤 위치·필터 유지). 값이 없으면 아무 일도 하지 않는다.
+if(HOSTED){const C=GANTT_CONF;let ok=false;
+  const fail=e=>{const m="불러오지 못했습니다: "+(e&&e.message||e);fst(m);if(!M.length)$("chart").innerHTML=`<p class="mut" style="padding:12px">${esc(m)}</p>`},
+    first=()=>attachUrl(C.src).then(()=>{ok=true}).catch(fail),
+    sync=async()=>{if(!ok)return first();
+      try{const t=await readUrl(C.src);if(t===LASTURL)return;LASTURL=t;
+        const c=$("chart"),x=c.scrollLeft,y=c.scrollTop;$("src").value=t;load(t,true);c.scrollLeft=x;c.scrollTop=y;fst(`갱신됨 · ${M.length}행 · ${new Date().toLocaleTimeString()}`)}
+      catch(e){fst("갱신 실패: "+(e&&e.message||e))}};
+  first();if(+C.refresh>0)setInterval(()=>{if(!document.hidden)sync()},Math.max(15,+C.refresh)*1000)}
 }
 
 // ---- 테마: system(시스템 설정 따름) / light / dark ----
@@ -2722,12 +2744,13 @@ try{th0=localStorage.getItem(THEME_KEY)||th0}catch(e){}
 applyTheme(th0,false);
 $("theme").addEventListener("click",e=>{const b=e.target.closest("button");if(b)applyTheme(b.dataset.t,true)});
 if(VS){if(VS.z>=+$("zoom").min&&VS.z<=+$("zoom").max)$("zoom").value=VS.z;(VS.l1||[]).forEach(v=>L1S.add(v))}
-load($("src").value);
+if(HOSTED&&!$("src").value)$("chart").innerHTML='<p class="mut" style="padding:12px">데이터를 불러오는 중…</p>';
+else{load($("src").value);
 if(VS){ // 저장 당시 화면 복원: 접기·열 너비를 다시 적용하고 그때 보던 자리로 스크롤
   collapsed.clear();(VS.col||[]).forEach(k=>collapsed.add(k));
   if(Array.isArray(VS.cw)&&VS.cw.length===CW.length)CW=VS.cw.map((w,i)=>+w>0?+w:CW[i]);
   render();const c=$("chart");c.scrollLeft=VS.sx||0;c.scrollTop=VS.sy||0}
-else goToday(false);
+else goToday(false)}
  // 처음 열 때 오늘이 가로 중앙에 오도록 (범위 밖이면 그대로)
 </script>
 </body>

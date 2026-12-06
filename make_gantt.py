@@ -28,6 +28,11 @@
 결과물은 데이터가 내장된 단일 HTML 파일이라 브라우저로 열기만 하면 됩니다.
 
 변경 이력
+  0.45.0 템플릿 0.45.0 필요. JSON DB(Apps Script) 읽기, 호스팅 자동 연결, Confluence 자동화(automation/)
+         (템플릿: DB URL 로 JSON({rows:[{열:값}]}·객체 배열·배열의 배열)을 읽음, {error} 응답은 오류로 표시, Apps Script 주소는 'Apps Script …xxxxxx' 로 표시)
+         (템플릿: 호스팅 페이지가 window.GANTT_CONF={src,refresh} 를 넣어 주면 열 때 그 주소를 자동으로 불러오고 refresh 초마다 바뀐 경우에만 갱신(접기·스크롤·필터 유지). 값이 없으면 기존 동작 그대로)
+         (빌드: automation/confluence.config.json 이 있으면 out/gantt_master_confluence.html(Pro·편집 없는 읽기 전용 뷰어, 데이터 경로 /download/attachments/<페이지ID>/schedule.json 만 박음, 토큰·호스트 없음) 도 만듦)
+         (automation/: sync.py 가 Apps Script JSON 을 Confluence 페이지 첨부로 올림(바뀐 경우만, 오류·빈 데이터면 덮어쓰지 않음), install_launchd.py 주기 실행, confluence_embed.html HTML 매크로 코드. 설정·토큰은 git 제외)
   0.44.0 템플릿 0.44.0 필요. 대한민국 공휴일(Holiday 스위치·H 키), 툴바 재배치
          (빌드: 구글 캘린더 '대한민국의 휴일'(공개 ICS)에서 공휴일(대체공휴일 포함)을 받아 HTML 에 내장. 접속 실패·데이터 없음이면 공휴일 없이 빌드하고 Holiday 스위치도 만들지 않음. --no-holidays 로 건너뛸 수 있음)
          (템플릿: Holiday 스위치/H 키로 일 줄·본문에 공휴일을 일요일처럼 표시, 이름은 툴팁, draw.io 내보내기에도 반영. 툴바는 Dependencies·Holiday 위 / Risk·Zoom 아래, Zoom·Dependencies 글자 삭제, 슬라이더 축소)
@@ -269,6 +274,23 @@ DEFAULT_SOURCE = "notion:418086dcd073805eaf83e15dcaddbbbf"
 TEST_DB_URL = "https://app.notion.com/p/418086dcd073805eaf83e15dcaddbbbf"  # 시험용 파일(gantt_master_test.html)의 DB URL 칸에 미리 채우는 값
 
 
+def emit_confluence(base_html):
+    """automation/confluence.config.json 이 있으면 Confluence 용 읽기 전용 뷰어 out/gantt_master_confluence.html 도 만든다.
+    (Pro 표시·편집 기능 없음, 데이터 주소로 /download/attachments/<페이지ID>/schedule.json 경로만 박음. 토큰·호스트는 들어가지 않음)"""
+    from automation import common, viewer
+    if not common.config_path().is_file():
+        return
+    try:
+        c = common.load_config(need=("page",))
+        html = viewer.make_viewer(Path(base_html).read_text(encoding="utf-8"), c)
+    except (common.ConfigError, ValueError) as e:
+        print(f"[경고] Confluence 용 뷰어를 만들지 못했습니다: {e}", file=sys.stderr)
+        return
+    out = Path(base_html).with_name("gantt_master_confluence.html")
+    out.write_text(html, encoding="utf-8")
+    print(f"완료: {out} (Confluence 뷰어, 데이터 경로 {common.data_path(c)})")
+
+
 def main():
     ap = argparse.ArgumentParser(
         description="표 형태의 일정 데이터를 Gantt HTML로 변환",
@@ -311,6 +333,7 @@ def main():
     # 토큰이 있으면(환경변수 NOTION_TOKEN 또는 --token) Notion DB 데이터를 담고 DB URL 이 채워진 시험용 <이름>_test.html 도 만든다.
     out = build(None, args.template, args.output, theme=args.theme, holidays=hol)
     print(f"완료: {out} (데이터 없음: 열면 내장 예시가 오늘 날짜 기준으로 표시됨)")
+    emit_confluence(out)
     if args.token:
         o = Path(args.output)
         try:

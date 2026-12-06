@@ -1,0 +1,190 @@
+"""Confluence 자동화 공통: 설정 읽기·검사, Confluence 첨부 REST 호출.
+
+설정: automation/confluence.config.json (예시: confluence.config.example.json). 환경변수 CONFLUENCE_CONFIG 가 있으면 그 경로.
+이 파일들은 git 에 올라가지 않는다. 토큰·주소는 화면(출력·로그)에 찍지 않는다.
+표준 라이브러리만 쓴다.
+"""
+import json
+import os
+import re
+import ssl
+import sys
+import urllib.error
+import urllib.parse
+import urllib.request
+import uuid
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+STATE_DIR = HERE / ".state"
+EXAMPLE_MARK = re.compile(r"<[^>]*>")  # 예시 값(<...>)이 그대로 남아 있는지 검사
+
+
+class ConfigError(Exception):
+    pass
+
+
+def config_path():
+    return Path(os.environ.get("CONFLUENCE_CONFIG") or HERE / "confluence.config.json")
+
+
+def parse_page_url(url):
+    """페이지 주소 -> (origin, context_path, page_id 또는 '')."""
+    u = urllib.parse.urlsplit(url.strip())
+    if u.scheme not in ("http", "https") or not u.netloc:
+        raise ConfigError("confluence_page_url 이 http(s) 주소가 아닙니다")
+    path = u.path
+    ctx = path
+    for mark in ("/pages/", "/display/", "/spaces/", "/x/", "/viewpage.action"):
+        i = path.find(mark)
+        if i >= 0:
+            ctx = path[:i]
+            break
+    else:
+        ctx = ""
+    q = urllib.parse.parse_qs(u.query)
+    pid = (q.get("pageId") or [""])[0]
+    if not pid:
+        m = re.search(r"/pages/(\d+)", path)
+        pid = m.group(1) if m else ""
+    return f"{u.scheme}://{u.netloc}", ctx.rstrip("/"), pid
+
+
+def load_config(need=("script", "confluence")):
+    """설정을 읽고 검사한다. 비밀(토큰)은 반환 dict 안에만 있고 메시지에는 넣지 않는다."""
+    p = config_path()
+    if not p.is_file():
+        raise ConfigError(f"설정 파일이 없습니다: {p.name} (confluence.config.example.json 을 복사해 .example 을 지우고 값을 채우세요)")
+    if os.name == "posix" and p.stat().st_mode & 0o077:
+        print(f"[경고] {p.name} 을 다른 사용자가 읽을 수 있습니다. 'chmod 600 {p.name}' 을 권장합니다.", file=sys.stderr)
+    try:
+        raw = json.loads(p.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as e:
+        raise ConfigError(f"설정 파일을 읽지 못했습니다: {e}")
+    if not isinstance(raw, dict):
+        raise ConfigError("설정 파일은 JSON 객체여야 합니다")
+
+    def s(k, d=""):
+        v = raw.get(k, d)
+        return v.strip() if isinstance(v, str) else d
+
+    def need_val(k):
+        v = s(k)
+        if not v or EXAMPLE_MARK.search(v):
+            raise ConfigError(f"설정 '{k}' 값이 비어 있거나 예시 그대로입니다")
+        return v
+
+    c = {}
+    if "script" in need:
+        url = need_val("apps_script_url")
+        h = urllib.parse.urlsplit(url)
+        if h.scheme != "https" or h.hostname not in ("script.google.com", "script.googleusercontent.com"):
+            raise ConfigError("apps_script_url 은 https://script.google.com/macros/s/…/exec 형식이어야 합니다")
+        c["script_url"], c["script_token"] = url, need_val("apps_script_token")
+    if "confluence" in need or "page" in need:
+        origin, ctx, pid = parse_page_url(need_val("confluence_page_url"))
+        pid = s("page_id") or pid
+        if not pid.isdigit():
+            raise ConfigError("페이지 ID 를 주소에서 찾지 못했습니다. 설정에 숫자 'page_id' 를 넣어 주세요 (예: …/viewpage.action?pageId=<숫자> 주소를 쓰면 자동)")
+        if "context_path" in raw:
+            ctx = s("context_path").rstrip("/")
+        c.update(origin=origin, ctx=ctx, page_id=pid, base=origin + ctx)
+    if "confluence" in need:
+        c["conf_token"] = need_val("confluence_token")
+    for k, d in (("data_name", "schedule.json"), ("viewer_name", "gantt_master_confluence.html")):
+        v = s(k, d) or d
+        if not re.fullmatch(r"[\w][\w.\- ]{0,100}", v) or "/" in v:
+            raise ConfigError(f"'{k}' 에는 파일 이름만 쓸 수 있습니다")
+        c[k] = v
+    r = raw.get("refresh_seconds", 60)
+    c["refresh"] = int(r) if isinstance(r, (int, float)) and r >= 0 else 60
+    m = raw.get("min_rows", 1)
+    c["min_rows"] = int(m) if isinstance(m, (int, float)) and m >= 0 else 1
+    c["ca_bundle"] = s("ca_bundle")
+    return c
+
+
+def data_path(c):
+    """뷰어가 데이터를 읽는 주소(호스트 없이 경로만: Confluence 안의 iframe 에서 같은 출처로 읽는다)."""
+    return f"{c['ctx']}/download/attachments/{c['page_id']}/{urllib.parse.quote(c['data_name'])}"
+
+
+def _ctx(c):
+    if c.get("ca_bundle"):
+        return ssl.create_default_context(cafile=c["ca_bundle"])
+    return ssl.create_default_context()
+
+
+class HttpError(Exception):
+    pass
+
+
+def request(url, c, method="GET", headers=None, body=None, timeout=60):
+    """요청 한 번. 실패 메시지에는 주소·토큰을 넣지 않는다."""
+    req = urllib.request.Request(url, data=body, method=method, headers=headers or {})
+    try:
+        with urllib.request.urlopen(req, timeout=timeout, context=_ctx(c)) as r:
+            return r.status, r.read()
+    except urllib.error.HTTPError as e:
+        raise HttpError(f"HTTP {e.code} {e.reason}")
+    except urllib.error.URLError as e:
+        raise HttpError(f"접속 실패: {e.reason}")
+    except TimeoutError:
+        raise HttpError("시간 초과")
+
+
+# ---- Apps Script ----
+def fetch_script(c):
+    """Apps Script 웹 앱에서 JSON 을 받아 (본문 bytes, 행 수) 를 돌려준다. 오류 응답·빈 응답이면 예외."""
+    url = c["script_url"] + "?" + urllib.parse.urlencode({"t": c["script_token"]})
+    _, body = request(url, c, headers={"User-Agent": "gantt-master-sync"})
+    try:
+        j = json.loads(body.decode("utf-8"))
+    except ValueError:
+        raise HttpError("Apps Script 응답이 JSON 이 아닙니다 (배포 주소·권한 확인)")
+    if isinstance(j, dict) and j.get("error"):
+        raise HttpError("Apps Script 오류: " + str(j["error"])[:120])
+    rows = j.get("rows") if isinstance(j, dict) else None
+    if not isinstance(rows, list):
+        raise HttpError("Apps Script 응답에 rows 배열이 없습니다")
+    return body, rows
+
+
+# ---- Confluence 첨부 (Data Center REST) ----
+def _auth(c, extra=None):
+    h = {"Authorization": "Bearer " + c["conf_token"], "X-Atlassian-Token": "no-check", "Accept": "application/json"}
+    h.update(extra or {})
+    return h
+
+
+def find_attachment(c, name):
+    q = urllib.parse.urlencode({"filename": name})
+    _, b = request(f"{c['base']}/rest/api/content/{c['page_id']}/child/attachment?{q}", c, headers=_auth(c))
+    res = json.loads(b.decode("utf-8")).get("results") or []
+    return res[0]["id"] if res else None
+
+
+def _multipart(name, data, ctype, comment):
+    bd = "----gm" + uuid.uuid4().hex
+    parts = []
+    for k, v in (("comment", comment), ("minorEdit", "true")):
+        parts.append(f'--{bd}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode("utf-8"))
+    parts.append((f'--{bd}\r\nContent-Disposition: form-data; name="file"; filename="{name}"\r\n'
+                  f"Content-Type: {ctype}\r\n\r\n").encode("utf-8") + data + b"\r\n")
+    parts.append(f"--{bd}--\r\n".encode("utf-8"))
+    return b"".join(parts), f"multipart/form-data; boundary={bd}"
+
+
+def upload_attachment(c, name, data, ctype, comment):
+    """같은 이름의 첨부가 있으면 새 버전으로 덮어쓰고, 없으면 새로 만든다."""
+    att = find_attachment(c, name)
+    body, ct = _multipart(name, data, ctype, comment)
+    url = f"{c['base']}/rest/api/content/{c['page_id']}/child/attachment" + (f"/{att}/data" if att else "")
+    request(url, c, method="POST", headers=_auth(c, {"Content-Type": ct}), body=body, timeout=120)
+    return "갱신" if att else "새로 올림"
+
+
+def page_info(c):
+    """연결 확인용: 페이지 제목(권한이 없으면 예외)."""
+    _, b = request(f"{c['base']}/rest/api/content/{c['page_id']}", c, headers=_auth(c))
+    return json.loads(b.decode("utf-8")).get("title", "")
