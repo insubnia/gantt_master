@@ -1,6 +1,6 @@
 """Confluence 자동화 공통: 설정 읽기·검사, Confluence 첨부 REST 호출.
 
-설정: automation/confluence.config.json (예시: confluence.config.example.json). 환경변수 CONFLUENCE_CONFIG 가 있으면 그 경로.
+설정: confluence/confluence.config.json (예시: confluence.config.example.json). 환경변수 CONFLUENCE_CONFIG 가 있으면 그 경로.
 이 파일들은 git 에 올라가지 않는다. 토큰·주소는 화면(출력·로그)에 찍지 않는다.
 표준 라이브러리만 쓴다.
 """

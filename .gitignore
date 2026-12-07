@@ -7,8 +7,8 @@ certs/
 gantt.config.json
 
 # Confluence 자동화: 설정(토큰·주소)·상태·로그는 올리지 않는다
-automation/confluence.config.json
-automation/*.config.json
-!automation/*.config.example.json
-automation/.state/
+confluence/confluence.config.json
+confluence/*.config.json
+!confluence/*.config.example.json
+confluence/.state/
 /schedule.json

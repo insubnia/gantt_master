@@ -6,7 +6,7 @@ from pathlib import Path
 
 from .holidays import to_json as holidays_json
 
-TEMPLATE_VERSION = "0.46.1"  # 정확히 이 버전의 템플릿이 필요
+TEMPLATE_VERSION = "0.46.2"  # 정확히 이 버전의 템플릿이 필요
 MARKER = '<script id="data" type="text/plain"></script>'
 HOL_MARKER = '<script id="holidays" type="application/json"></script>'
 THEMES = ("system", "light", "dark")
@@ -34,7 +34,7 @@ def build(table, template, output, theme="system", notion_token=None, db_url=Non
     m = re.search(r'<meta name="template-version" content="([^"]+)">', html)
     if not m or m.group(1) != TEMPLATE_VERSION:
         print(f"[경고] 템플릿 버전이 {m.group(1) if m else '표시 없음'} 입니다 (필요: {TEMPLATE_VERSION}). "
-              "최신 template/master-schedule-gantt.html을 사용하세요.", file=sys.stderr)
+              "최신 template/gantt_master.html을 사용하세요.", file=sys.stderr)
     if MARKER not in html:
         sys.exit("템플릿에서 데이터 삽입 위치를 찾지 못했습니다. 최신 템플릿을 사용하세요.")
     if tsv:

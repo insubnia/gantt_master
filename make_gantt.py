@@ -22,11 +22,13 @@
   gantt/table.py                       소스 공통 표 모델 (Table, 열 이름 느슨 비교)
   gantt/checks.py                      열 검사, 날짜 보정 안내, 요약
   gantt/build.py                       템플릿에 데이터 내장 (TEMPLATE_VERSION)
-  template/master-schedule-gantt.html  템플릿 (git 관리)
+  template/gantt_master.html  템플릿 (git 관리)
   out/                                 결과물 (git 제외, -o 기본값 out/gantt_master_pro.html)
 결과물은 데이터가 내장된 단일 HTML 파일이라 브라우저로 열기만 하면 됩니다.
 
 변경 이력
+  0.46.2 템플릿 0.46.2 필요. 이름 정리: template/master-schedule-gantt.html → template/gantt_master.html, automation/ → confluence/ (기능 변화 없음)
+         (설정 confluence.config.json·.state 는 git 제외라 새 폴더로 직접 옮겨야 함. launchd 를 쓰고 있었다면 install_launchd.py 를 다시 실행)
   0.46.1 템플릿 0.46.1 필요. Focus 기간을 확대 단계와 상관없이 표시
          (템플릿: F / Shift+F 의 Focus 기간(오늘 -2주~+1주)이 요일 줄이 없는 확대 단계에서도 보임. 괄호는 요일 줄이 있으면 그 위, 없으면 헤더 맨 아래. 범위가 보이는 날짜 밖이면 안내만 표시)
   0.46.0 템플릿 0.46.0 필요. Confluence 읽기 전용 뷰어(편집 코드 제거), 동적 내보내기에서 편집 코드 제거, 출력 이름 gantt_master_pro.html
@@ -286,8 +288,8 @@ TEST_DB_URL = "https://app.notion.com/p/418086dcd073805eaf83e15dcaddbbbf"  # 시
 
 def emit_confluence(template, pro_html, theme, hol):
     """Confluence 용 읽기 전용 뷰어 out/gantt_master_confluence.html 도 만든다. 편집·저장·DB 선택 코드는 숨기는 것이 아니라 빼서 만든다
-    (automation/viewer.py). 페이지 ID·주소·토큰은 들어가지 않는다: 데이터 주소(GANTT_CONF)는 임베드 코드(automation/confluence_embed.html)가 넣어 준다."""
-    from automation import viewer
+    (confluence/viewer.py). 페이지 ID·주소·토큰은 들어가지 않는다: 데이터 주소(GANTT_CONF)는 임베드 코드(confluence/confluence_embed.html)가 넣어 준다."""
+    from confluence import viewer
     out = Path(pro_html).with_name("gantt_master_confluence.html")
     try:
         build(None, template, out, theme=theme, holidays=hol, transform=viewer.make_viewer)
@@ -305,7 +307,7 @@ def main():
     ap.add_argument("source", nargs="?", help="소스 스펙 (파일 경로 .csv/.tsv/.xlsx[#시트], notion:<id>, gsheet:<id>). 생략하면 gantt_master_pro.html 은 데이터 없음(내장 예시), NOTION_TOKEN 이 있으면 gantt_master_pro_test.html 은 Notion DB")
     ap.add_argument("--page-id", help="(호환용) notion:<id> 와 같음")
     ap.add_argument("--token", default=os.environ.get("NOTION_TOKEN"), help="Notion 통합 토큰 (기본: $NOTION_TOKEN)")
-    ap.add_argument("--template", default=str(HERE / "template" / "master-schedule-gantt.html"))
+    ap.add_argument("--template", default=str(HERE / "template" / "gantt_master.html"))
     ap.add_argument("-o", "--output", default=str(HERE / "out" / "gantt_master_pro.html"))
     ap.add_argument("--theme", choices=THEMES, default="system",
                     help="결과물 기본 테마 (system: OS 설정 따름). 화면의 자동/밝게/어둡게 버튼으로 바꿀 수 있음")

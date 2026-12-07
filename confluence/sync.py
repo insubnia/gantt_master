@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Apps Script(구글 시트 DB) -> Confluence 페이지 첨부 동기화. 주기 실행용(launchd/cron).
 
-  python3 automation/sync.py            # 데이터가 바뀌었으면 schedule.json 을, 뷰어(out/gantt_master_confluence.html)가 바뀌었으면 뷰어를 올린다
-  python3 automation/sync.py --check    # 설정·접속만 확인(아무것도 올리지 않음)
-  python3 automation/sync.py --dry-run  # 무엇을 올릴지만 보여 준다
-  python3 automation/sync.py --force    # 바뀌지 않았어도 다시 올린다
+  python3 confluence/sync.py            # 데이터가 바뀌었으면 schedule.json 을, 뷰어(out/gantt_master_confluence.html)가 바뀌었으면 뷰어를 올린다
+  python3 confluence/sync.py --check    # 설정·접속만 확인(아무것도 올리지 않음)
+  python3 confluence/sync.py --dry-run  # 무엇을 올릴지만 보여 준다
+  python3 confluence/sync.py --force    # 바뀌지 않았어도 다시 올린다
 
 안전장치: Apps Script 가 오류·빈 데이터를 돌려주면 Confluence 의 기존 파일을 덮어쓰지 않는다. 출력에는 주소·토큰을 찍지 않는다.
 """
@@ -17,7 +17,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from automation import common as C  # noqa: E402
+from confluence import common as C  # noqa: E402
 
 VIEWER_FILE = ROOT / "out" / "gantt_master_confluence.html"
 STATE = C.STATE_DIR / "state.json"

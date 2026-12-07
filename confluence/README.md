@@ -7,10 +7,10 @@
    - `apps_script_url`, `apps_script_token`: Apps Script 웹 앱 주소와 스크립트 속성 `TOKEN` 값
    - `confluence_page_url`, `confluence_token`: 뷰어를 올릴 페이지 주소와 개인 액세스 토큰
 2. `python3 make_gantt.py` → `out/gantt_master_pro.html`(Pro)과 `out/gantt_master_confluence.html`(뷰어, 설정·주소 없음, git 제외) 생성. 뷰어는 편집·저장·DB 선택·파일 접근·Notion·구글 시트 코드를 숨긴 것이 아니라 **빼고** 만든다(약 200KB)
-3. `python3 automation/sync.py --check` 로 접속 확인
-4. `python3 automation/sync.py` → `schedule.json` 과 뷰어를 페이지 첨부로 올림
+3. `python3 confluence/sync.py --check` 로 접속 확인
+4. `python3 confluence/sync.py` → `schedule.json` 과 뷰어를 페이지 첨부로 올림
 5. Confluence 페이지에 HTML 매크로를 넣고 `confluence_embed.html` 내용을 붙여 넣는다
-6. 주기 실행: `python3 automation/install_launchd.py --minutes 5` (해제: `--uninstall`)
+6. 주기 실행: `python3 confluence/install_launchd.py --minutes 5` (해제: `--uninstall`)
 
 ## 안전
 - 토큰·주소는 `confluence.config.json` 에만 있다 (git 제외). HTML·로그·출력에는 찍지 않는다.

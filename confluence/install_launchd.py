@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """macOS launchd 에 sync.py 주기 실행을 등록/해제한다. (사용자 로그인 중에만 실행되는 LaunchAgent)
 
-  python3 automation/install_launchd.py              # 5분마다 실행 등록
-  python3 automation/install_launchd.py --minutes 10
-  python3 automation/install_launchd.py --uninstall
-  python3 automation/install_launchd.py --print      # 등록하지 않고 plist 만 출력
+  python3 confluence/install_launchd.py              # 5분마다 실행 등록
+  python3 confluence/install_launchd.py --minutes 10
+  python3 confluence/install_launchd.py --uninstall
+  python3 confluence/install_launchd.py --print      # 등록하지 않고 plist 만 출력
 
-로그: automation/.state/sync.log (주소·토큰은 기록되지 않음). 토큰은 plist 에 넣지 않고 confluence.config.json 에서 읽는다.
+로그: confluence/.state/sync.log (주소·토큰은 기록되지 않음). 토큰은 plist 에 넣지 않고 confluence.config.json 에서 읽는다.
 """
 import argparse
 import plistlib
@@ -30,9 +30,9 @@ def main():
         PLIST.unlink(missing_ok=True)
         print("해제했습니다")
         return
-    log = ROOT / "automation" / ".state" / "sync.log"
+    log = ROOT / "confluence" / ".state" / "sync.log"
     log.parent.mkdir(exist_ok=True)
-    d = {"Label": LABEL, "ProgramArguments": [sys.executable, str(ROOT / "automation" / "sync.py")],
+    d = {"Label": LABEL, "ProgramArguments": [sys.executable, str(ROOT / "confluence" / "sync.py")],
          "StartInterval": max(1, a.minutes) * 60, "RunAtLoad": True, "WorkingDirectory": str(ROOT),
          "StandardOutPath": str(log), "StandardErrorPath": str(log)}
     if a.show:
