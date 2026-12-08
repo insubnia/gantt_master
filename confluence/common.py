@@ -118,6 +118,24 @@ class HttpError(Exception):
     pass
 
 
+def _why(e):
+    """오류 응답에서 서버가 알려 준 이유(JSON message 또는 HTML 제목)를 짧게 뽑는다. 주소·토큰은 넣지 않는다."""
+    try:
+        t = e.read(4000).decode("utf-8", "replace")
+    except Exception:
+        return ""
+    m = None
+    try:
+        j = json.loads(t)
+        m = j.get("message") or j.get("reason") if isinstance(j, dict) else None
+    except ValueError:
+        r = re.search(r"<title>(.*?)</title>", t, re.I | re.S)
+        m = r.group(1) if r else t
+    m = " ".join(str(m or "").split())[:140]
+    host = urllib.parse.urlsplit(e.url).hostname if getattr(e, "url", None) else ""
+    return f" [{host}] {m}" if m else (f" [{host}]" if host else "")
+
+
 LAST = {}  # 마지막 응답의 상태·형식·최종 호스트 (오류 진단용)
 
 
@@ -127,14 +145,17 @@ def request(url, c, method="GET", headers=None, body=None, timeout=60):
     h.update(headers or {})
     req = urllib.request.Request(url, data=body, method=method, headers=h)
     hs = [urllib.request.HTTPSHandler(context=_ctx(c))]
-    if c.get("proxy"):  # 설정한 프록시 사용(없으면 환경변수·Windows 설정의 프록시를 자동으로 따름)
+    inner = bool(c.get("base")) and urllib.parse.urlsplit(url).hostname == urllib.parse.urlsplit(c["base"]).hostname
+    if c.get("proxy") and not inner:  # 설정한 프록시는 바깥(Apps Script)으로 나갈 때만 쓴다. 사내 Confluence 는 브라우저(PAC)처럼 직접 접속
         hs.append(urllib.request.ProxyHandler({"http": c["proxy"], "https": c["proxy"]}))
+    elif inner:
+        hs.append(urllib.request.ProxyHandler({}))
     try:
         with urllib.request.build_opener(*hs).open(req, timeout=timeout) as r:
             LAST.update(status=r.status, ctype=r.headers.get("Content-Type", ""), host=urllib.parse.urlsplit(r.url).hostname or "")  # 진단용(주소 전체·토큰 제외)
             return r.status, r.read()
     except urllib.error.HTTPError as e:
-        raise HttpError(f"HTTP {e.code} {e.reason}")
+        raise HttpError(f"HTTP {e.code} {e.reason}{_why(e)}")
     except urllib.error.URLError as e:
         raise HttpError(f"접속 실패: {e.reason}")
     except TimeoutError:
