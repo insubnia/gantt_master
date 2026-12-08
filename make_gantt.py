@@ -27,6 +27,9 @@
 결과물은 데이터가 내장된 단일 HTML 파일이라 브라우저로 열기만 하면 됩니다.
 
 변경 이력
+  0.46.4 템플릿 0.46.4 필요. 편집 모드 마일스톤 표시 정리, JSON 파일 열기
+         (템플릿: 보기↔편집 전환 때 다시 그림(보기는 Completed 위치로 이월해 그리고 편집은 Finish 위치라 어긋나 있었음). 편집 모드에서도 Completed Date 가 있으면 그 위치에 흐린 표시와 점선을 남김. 끌어서 옮기는 값은 항상 Finish)
+         (템플릿: 파일 선택 창에서 .json 선택 가능(Apps Script JSON 파일). JSON 은 읽기 전용으로만 연다 - 저장하면 CSV 로 덮어써지므로)
   0.46.3 템플릿 0.46.3 필요. 편집 끌기 기본을 일 단위로, Alt/⌥ 는 초일·중간일·말일 자석으로 반전. 빌드가 gantt_master_confluence.txt 도 만듦
          (.txt: 회사에서 .html 첨부가 막힐 때 우회용, .html 과 같은 내용이며 git 관리)
   0.46.2 템플릿 0.46.2 필요. 이름 정리: template/master-schedule-gantt.html → template/gantt_master.html, automation/ → confluence/ (기능 변화 없음)

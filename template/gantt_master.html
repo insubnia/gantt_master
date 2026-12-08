@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Gantt Master Pro</title>
-<meta name="template-version" content="0.46.3">
+<meta name="template-version" content="0.46.4">
 <meta name="google-client-id" content="">
 <meta name="theme-default" content="system">
 <style>
@@ -900,6 +900,7 @@ const msState=o=>{if(o.cd!=null)return o.cd<=o.d?"ok":"r";const n=o.d-todayDay()
 const stText=o=>{if(!o.stt)return"";if(o.cd!=null)return o.stt==="ok"?(o.d-o.cd?o.d-o.cd+"일 일찍 완료":"기한 당일 완료")+" · <b class=\"sk-ok\">기한 준수</b>":o.cd-o.d+"일 늦게 완료 · <b class=\"sk-r\">지연</b>";
   const n=o.d-todayDay();return n<0?`미완료 · ${-n}일 지남 · <b class="sk-r">지연</b>`:`미완료 · ${n?n+"일 남음":"오늘 마감"} · <b class="sk-o">기한 임박</b>`};
 const shifted=o=>o.late&&!EDIT; // 편집 모드에서는 값을 고치는 칸(Finish)과 위치가 같아야 하므로 이월 표시를 하지 않는다
+const edGhost=o=>EDIT&&o.ms&&!o.vl&&o.d!=null&&o.cd!=null&&o.cd!==o.d; // 편집 모드: 마일스톤은 Finish 위치에 그리고(끌어서 옮기는 값), Completed Date 위치에는 흐린 표시만 남긴다
 const dvd=o=>shifted(o)?o.cd:o.d; // 화면에 그리는 날짜
 const msDt=o=>shifted(o)?`${fmd(o.d)} → ${fmd(o.cd)} (+${o.cd-o.d}d)`:fmd(o.d); // 마일스톤 날짜 글자: 이월되면 "11/1 → 11/5 (+4d)"
 const BAND_TOL=3; // 띠 이름·기간 문구 배치: 마일스톤이 기간의 시작·종료일에서 이 일수 안이면 '끝점'으로 본다
@@ -959,7 +960,8 @@ function depPath(x1,y1,x2,y2,ppd,ra,rb,n=14){
 const DEP_W=1.75,DEP_OP=0.8,DEP_HOT=3,DEP_HIT=16,DEP_DASH="10 6"; // 의존성 선: 기본 굵기(px)·불투명도, 마우스 올림 때 굵기, 점선 패턴(선 길이 간격)
 const BARC=10; // 막대 색 가짓수(--b0 ~ --b9). 한 lane 안에서 순서대로 돌려 쓴다
 const vlLabelH=o=>14*o.text.split("\n").length+4; // 세로선 라벨 높이: 이름(줄 수×14) + 여유. 선이 걸친 첫 행 위쪽에 이 높이만큼 여백을 둔다
-function render(){
+let shiftMode=false; // 마지막으로 그렸을 때의 EDIT (이월 표시 여부가 달라지는 기준)
+function render(){shiftMode=EDIT;
   {const z=$("zoom");$("zm").disabled=+z.value<=+z.min;$("zp").disabled=+z.value>=+z.max}
   const L1=l1Sel(),ppd=PPD(+$("zoom").value),root=$("chart");
   // L1 필터(복수 선택, 비어 있으면 전체) + 날짜가 하나도 없는 행은 제외
@@ -985,7 +987,7 @@ function render(){
     else{sums[key]={i:l.i,sum:true,key,lv:g,cnt:1,its:[...l.its],p:[...p]};out.push(sums[key])}});
   // 접힌 행의 하위 레벨: 실제 값이 있던 레벨만 ELL(…)로, 원래 비어 있던 레벨은 빈 칸 그대로 (셀 병합·버튼 위치가 펼친 상태와 같아진다)
   out.forEach(r=>{if(r.sum)r.p=r.p.map((v,c)=>c<=r.lv?v:r.its.some(it=>it.p[c])?ELL:"")});
-  const all=[];sel.forEach(o=>[o.s,o.e,shifted(o)?o.cd:null].forEach(v=>v!=null&&all.push(v)));
+  const all=[];sel.forEach(o=>[o.s,o.e,shifted(o)||edGhost(o)?o.cd:null].forEach(v=>v!=null&&all.push(v)));
   // 시간축 경계: 맨 앞/뒤 마일스톤(이름·날짜 라벨 포함)이 잘리지 않도록 라벨이 차지하는 폭만큼 날짜 범위를 넓힌 뒤 월 단위로 맞춘다
   sel.forEach(o=>{if(!o.ms||o.d==null)return;const hw=Math.max(textW(o.text,o.fz,600)/2,textW(msDt(o),11,400)/2,msSize(o).s/2)+6,dd=Math.ceil(hw/ppd);all.push(dvd(o)-dd,dvd(o)+dd,o.d)});
   $("info").textContent="";
@@ -1071,7 +1073,7 @@ function render(){
       const hasPl=!o.ms&&o.s!=null&&o.e!=null;
       if(o.ms){const x=XC(dvd(o));
         const se=starE(o),ml=o.text.includes("\n")?`left:${x}px;top:${17-MS_LH*o.text.split("\n").length-se.u}px;text-align:center;font-size:${o.fz}px;`:`left:${x}px;top:${3-se.u}px;font-size:${o.fz}px;`; // 여러 줄: 맨 아랫줄이 도형 바로 위, lane 위쪽 여백(pad)이 그만큼 늘어난다
-        t.tm+=`<span class="mn${isRk(o)?" rk":""}" style="${ml}"${oidA(o)}>${nl(o.text)}</span>${shifted(o)?`<span class="msl" style="left:${XC(o.d)}px;width:${x-XC(o.d)}px"></span>${msEl(o,XC(o.d),"ghost","")}`:""}${msEl(o,x,"","")}<span class="dt${isRk(o)?" rk":""}" style="left:${x}px;top:${34+se.d}px"${oidA(o)}>${msDt(o)}</span>`}
+        t.tm+=`<span class="mn${isRk(o)?" rk":""}" style="${ml}"${oidA(o)}>${nl(o.text)}</span>${shifted(o)?`<span class="msl" style="left:${XC(o.d)}px;width:${x-XC(o.d)}px"></span>${msEl(o,XC(o.d),"ghost","")}`:edGhost(o)?`<span class="msl" style="left:${Math.min(x,XC(o.cd))}px;width:${Math.abs(XC(o.cd)-x)}px"></span>${msEl(o,XC(o.cd),"ghost","")}`:""}${msEl(o,x,"","")}<span class="dt${isRk(o)?" rk":""}" style="left:${x}px;top:${34+se.d}px"${oidA(o)}>${msDt(o)}</span>`}
       else if(hasPl&&trk[i].band?.has(o)){ // 마일스톤 줄의 띠: 14px 띠 안에 이름(=), 또는 6px 선 위에 이름(-). 기간 문구는 툴팁
         const st=cls(o.st),pc=st||"c"+(bi++%BARC),h=Math.round((o.bandSh||14)*o.fs),cr=rgbOf(o.color)||(st?null:lineFill(o)),fz=Math.min(o.fz,11);
         const fill=cr||rgbOf(getComputedStyle(root).getPropertyValue(st?"--"+st:"--b"+pc.slice(1)))||[47,111,115]; // 띠 실제 색 (글자 대비 계산용)
@@ -1895,7 +1897,7 @@ const csvText=()=>ROWS.map(r=>r.map(csvCell).join(",")).join(FM.eol)+FM.eol;
 async function readFile(){if(FH&&FH.gs){const t=await readGsheet(SRCURL),v=await gVals();FMOD=gHash(v);GS.base=parse(t).map(r=>r.slice());return t} // 구글 시트: 다시 불러오기
   const f=await FH.getFile(),buf=new Uint8Array(await f.arrayBuffer());protCheck(buf);
   if(isXlsx(buf)){const t=await xlsxToText(buf);FMOD=f.lastModified;return t}XL=null;
-  FM.bom=buf[0]===0xEF&&buf[1]===0xBB&&buf[2]===0xBF;const t=new TextDecoder("utf-8").decode(buf);FM.eol=t.includes("\r\n")?"\r\n":"\n";FMOD=f.lastModified;return t}
+  FM.bom=buf[0]===0xEF&&buf[1]===0xBB&&buf[2]===0xBF;let t=new TextDecoder("utf-8").decode(buf);FMOD=f.lastModified;if(/^\uFEFF?\s*[\[{]/.test(t))return jsonToText(t);FM.eol=t.includes("\r\n")?"\r\n":"\n";return t}
 function redraw(){const c=$("chart"),sx=c.scrollLeft,sy=c.scrollTop;
   M=model(ROWS);LOADED=csvText();NL=Math.max(1,...M.map(o=>o.p.reduce((d,v,j)=>v?j+1:d,0)));
   L1V=[...new Set(M.map(o=>o.l1).filter(Boolean))];[...L1S].forEach(v=>{if(!L1V.includes(v))L1S.delete(v)});
@@ -1951,7 +1953,8 @@ async function readUrl(u){const res=await fetch(u,{cache:"no-store"});if(!res.ok
 function connected(t,name,write,note){GS=null;write=write&&CAN_EDIT;$("src").value=t;load(t);xlBind(t);goToday(false);undoS=[];redoS=[];canWrite=write;dirty=false;updSave();
   $("dburl").value=name;$("dburl").title=name;$("modesw").classList.remove("off");
   $("modesw").querySelectorAll("button").forEach(b=>b.disabled=false);$("modesw").querySelector('[data-m="edit"]').disabled=!write;setMode("view");fst(`${note} · ${M.length}행`)}
-async function attach(h,write){FH=h;SRCURL="";const t=await readFile();connected(t,h.name,write,write?"연결됨":CAN_EDIT?"연결됨(읽기 전용: 쓰기 권한 없음, 편집 불가)":"연결됨(보기 전용)")}
+async function attach(h,write){if(/\.json$/i.test(h.name))write=false; // JSON 은 읽기만 한다 (저장하면 CSV 로 덮어써 파일이 망가진다)
+  FH=h;SRCURL="";const t=await readFile();connected(t,h.name,write,write?"연결됨":CAN_EDIT?"연결됨(읽기 전용: 쓰기 권한 없음, 편집 불가)":"연결됨(보기 전용)")}
 async function attachUrl(u){const t=await readUrl(u);FH=null;SRCURL=u;LASTURL=t;connected(t,u,false,"URL 연결됨(읽기 전용, 편집 불가)")}
 // ---- Notion DB (읽기 전용): 빌드 때 환경변수 NOTION_TOKEN 이 있어 토큰이 들어간 경우에만 쓸 수 있다 (내보내기 파일에는 토큰이 없음) ----
 const NTOK=($("ntok")&&$("ntok").textContent.trim())||"";
@@ -2281,9 +2284,9 @@ async function buildXlsx(){const X=XL;if(!X)throw new Error("xlsx 정보가 없�
   return zipBuild(X.list,repl)}
 // 브라우저가 파일 접근(File System Access)을 막는 환경(http 주소, Confluence 같은 iframe/샌드박스, Safari/Firefox)에서는
 // 일반 파일 선택 창(<input type=file>)으로 CSV 를 읽는다. 이 경우 읽기 전용(편집·저장 불가)이다.
-function pickFallback(why){return new Promise(res=>{const i=document.createElement("input");i.type="file";i.accept=".csv,.tsv,.txt,.xlsx,text/csv";
+function pickFallback(why){return new Promise(res=>{const i=document.createElement("input");i.type="file";i.accept=".csv,.tsv,.txt,.json,.xlsx,text/csv,application/json";
   i.onchange=async()=>{const f=i.files[0];if(!f){res();return}
-    try{const buf=new Uint8Array(await f.arrayBuffer());protCheck(buf);if(isXlsx(buf)){FH=null;SRCURL=f.name;LASTURL="";connected(await xlsxToText(buf),f.name,false,`Excel 불러옴(첫 시트, 읽기 전용, 편집 불가)`);hRecord("file",f.name,f.name);res();return}FM.bom=buf[0]===0xEF&&buf[1]===0xBB&&buf[2]===0xBF;const t=new TextDecoder("utf-8").decode(buf);FM.eol=t.includes("\r\n")?"\r\n":"\n";
+    try{const buf=new Uint8Array(await f.arrayBuffer());protCheck(buf);if(isXlsx(buf)){FH=null;SRCURL=f.name;LASTURL="";connected(await xlsxToText(buf),f.name,false,`Excel 불러옴(첫 시트, 읽기 전용, 편집 불가)`);hRecord("file",f.name,f.name);res();return}FM.bom=buf[0]===0xEF&&buf[1]===0xBB&&buf[2]===0xBF;let t=new TextDecoder("utf-8").decode(buf);if(/^\uFEFF?\s*[\[{]/.test(t))t=jsonToText(t);FM.eol=t.includes("\r\n")?"\r\n":"\n";
       FH=null;SRCURL=f.name;LASTURL="";connected(t,f.name,false,`파일 불러옴(읽기 전용, 편집 불가: ${why})`);hRecord("file",f.name,f.name)}
     catch(e){fst("파일을 열지 못했습니다: "+(e&&e.message||e))}res()};
   i.click()})}
@@ -2291,7 +2294,7 @@ const noFsWhy=()=>!window.isSecureContext?"http 주소는 보안 연결이 아�
 async function pickFile(){
   if(!await guard())return;
   if(!window.showOpenFilePicker){await pickFallback(noFsWhy());return}
-  try{const[h]=await showOpenFilePicker({types:[{description:"CSV · Excel",accept:{"text/csv":[".csv"],"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet":[".xlsx"]}}],startIn:"downloads"});
+  try{const[h]=await showOpenFilePicker({types:[{description:"CSV · JSON · Excel",accept:{"text/csv":[".csv"],"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet":[".xlsx"],"application/json":[".json"]}}],startIn:"downloads"});
     let w=false;if(CAN_EDIT)try{w=(await h.requestPermission({mode:"readwrite"}))==="granted"}catch(e){}
     await attach(h,w)}
   catch(e){if(e&&e.name==="AbortError")return;
@@ -2413,7 +2416,9 @@ window.__fst=fst;window.__attachFile=attach;window.__xlsx=xlsxToText;window.__ad
 function setMode(m){if(m==="edit"&&GS&&FH!==gsFile){gsEnter();return} // 구글 시트는 먼저 로그인
   EDIT=m==="edit"&&canWrite;$("chart").classList.toggle("edit",EDIT);if(typeof updRisk==="function"&&M.length)updRisk();
   $("modesw").querySelectorAll("button").forEach(b=>b.setAttribute("aria-checked",b.dataset.m===(EDIT?"edit":"view")));
-  hideCard();closeEd();OSEL.clear();CSEL=null;CPY=null;pgOff();selDraw();if(window.__vsDraw)window.__vsDraw();updUndo();if(typeof hideCur==="function")hideCur()}
+  hideCard();closeEd();OSEL.clear();CSEL=null;CPY=null;pgOff();
+  if(M.length&&shiftMode!==EDIT){const c=$("chart"),x=c.scrollLeft,y=c.scrollTop;render();c.scrollLeft=x;c.scrollTop=y} // 보기↔편집 전환: Completed Date 로 이월해 그린 마일스톤(보기)과 Finish 위치에 그린 마일스톤(편집)이 달라서 다시 그린다
+  selDraw();if(window.__vsDraw)window.__vsDraw();updUndo();if(typeof hideCur==="function")hideCur()}
 document.addEventListener("keydown",e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const t=e.target;
   if(t&&t.closest&&t.closest('input:not([type=checkbox]):not([type=range]),textarea,select,[contenteditable]'))return;
   const k=keyOf(e),b=k==="v"?$("modesw").querySelector('[data-m="view"]'):k==="e"?$("modesw").querySelector('[data-m="edit"]'):null;
@@ -2770,7 +2775,7 @@ if(HOSTED){const C=GANTT_CONF;let ok=false;
      if(isGsheet(v)){const m=v.match(/\/d\/([\w-]+)/);return"Google 시트 …"+(m?m[1].slice(-6):"")}
      return decodeURIComponent(x.pathname.split("/").filter(Boolean).pop()||x.hostname)}catch(e){return v}};
  const connected=(t,name,note)=>{$("src").value=t;load(t);goToday(false);$("dburl").value=name;$("dburl").title=name;fst(`${note} · ${M.length}행`)};
- const pick=()=>{const i=document.createElement("input");i.type="file";i.accept=".csv,.tsv,.txt,.xlsx,text/csv";
+ const pick=()=>{const i=document.createElement("input");i.type="file";i.accept=".csv,.tsv,.txt,.json,.xlsx,text/csv,application/json";
    i.onchange=async()=>{const f=i.files[0];if(!f)return;
      try{const buf=new Uint8Array(await f.arrayBuffer());protCheck(buf);let t;
        if(isXlsx(buf))t=(await xlsxParse(buf)).text;else{t=new TextDecoder("utf-8").decode(buf);if(/^\uFEFF?\s*[\[{]/.test(t))t=jsonToText(t)}

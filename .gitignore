@@ -12,4 +12,4 @@ confluence/confluence.config.json
 confluence/*.config.json
 !confluence/*.config.example.json
 confluence/.state/
-/schedule.json
+/schedule*.json
