@@ -4,7 +4,7 @@
   var meta = document.querySelector('meta[name="ajs-page-id"]'), pid = String((A.params && A.params.pageId) || (meta && meta.content));
   var VIEWER = 'gantt_master_confluence.html', DATA = 'schedule.json', REFRESH = 60;
   var fr = document.getElementById('gmFrame'), msg = document.getElementById('gmMsg'), html = null;
-  function att(name) { return base + '/download/attachments/' + pid + '/' + encodeURIComponent(name); }
+  function att(name) { if (/^https?:\/\//i.test(name)) return name; return base + '/download/attachments/' + pid + '/' + encodeURIComponent(name); }
   function get() {
     if (html) return Promise.resolve(html);
     return fetch(att(VIEWER) + '?t=' + Date.now(), { credentials: 'same-origin', cache: 'no-store' })
