@@ -216,7 +216,18 @@ def upload_attachment(c, name, data, ctype, comment):
     att = find_attachment(c, name)
     body, ct = _multipart(name, data, ctype, comment)
     url = f"{c['base']}/rest/api/content/{c['page_id']}/child/attachment" + (f"/{att}/data" if att else "")
-    request(url, c, method="POST", headers=_auth(c, {"Content-Type": ct}), body=body, timeout=120)
+    # Confluence 의 XSRF 검사: 'no-check' 로 안 통과하면 'nocheck' 로, 그래도 안 되면 브라우저가 아닌 User-Agent 로 다시 시도한다
+    tries = [("no-check", None), ("nocheck", None), ("no-check", "gantt-master-sync/1.0")]
+    for i, (tok, ua) in enumerate(tries):
+        h = _auth(c, {"Content-Type": ct, "X-Atlassian-Token": tok})
+        if ua:
+            h["User-Agent"] = ua
+        try:
+            request(url, c, method="POST", headers=h, body=body, timeout=120)
+            break
+        except HttpError as e:
+            if "XSRF" not in str(e) or i == len(tries) - 1:
+                raise
     return "갱신" if att else "새로 올림"
 
 
