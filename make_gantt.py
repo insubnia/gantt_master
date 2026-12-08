@@ -27,6 +27,8 @@
 결과물은 데이터가 내장된 단일 HTML 파일이라 브라우저로 열기만 하면 됩니다.
 
 변경 이력
+  0.46.3 템플릿 0.46.3 필요. 편집 끌기 기본을 일 단위로, Alt/⌥ 는 초일·중간일·말일 자석으로 반전. 빌드가 gantt_master_confluence.txt 도 만듦
+         (.txt: 회사에서 .html 첨부가 막힐 때 우회용, .html 과 같은 내용이며 git 관리)
   0.46.2 템플릿 0.46.2 필요. 이름 정리: template/master-schedule-gantt.html → template/gantt_master.html, automation/ → confluence/ (기능 변화 없음)
          (설정 confluence.config.json·.state 는 git 제외라 새 폴더로 직접 옮겨야 함. launchd 를 쓰고 있었다면 install_launchd.py 를 다시 실행)
   0.46.1 템플릿 0.46.1 필요. Focus 기간을 확대 단계와 상관없이 표시
@@ -297,6 +299,9 @@ def emit_confluence(template, pro_html, theme, hol):
         print(f"[경고] Confluence 용 뷰어를 만들지 못했습니다: {e}", file=sys.stderr)
         return
     print(f"완료: {out} (Confluence 뷰어: 편집·저장·DB 선택 코드 없음, 설정·주소 없음, {out.stat().st_size // 1024}KB)")
+    txt = out.with_suffix(".txt")  # 회사에서 .html 첨부가 막힐 때 우회용: 내용은 같고 확장자만 다르다
+    txt.write_bytes(out.read_bytes())
+    print(f"완료: {txt} (위와 같은 내용, 확장자만 .txt)")
 
 
 def main():

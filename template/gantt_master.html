@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Gantt Master Pro</title>
-<meta name="template-version" content="0.46.2">
+<meta name="template-version" content="0.46.3">
 <meta name="google-client-id" content="">
 <meta name="theme-default" content="system">
 <style>
@@ -516,7 +516,7 @@ document.addEventListener("keydown",e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.rep
 document.addEventListener("keyup",e=>{if(keyOf(e)==="f"&&FOCT){FOCT=false;applyFocus()}});window.addEventListener("blur",()=>{if(FOCT){FOCT=false;applyFocus()}});
 // 차트 단축키 목록. 새 단축키는 여기에 추가하면 ? 도움말에 자동으로 표시된다. [키 표시, 설명]
 const KEYS=[
-  ["끌기","[Edit] 기간 이동·조절 (Alt/⌥: 일 단위)"],
+  ["끌기","[Edit] 기간 이동·조절 (기본 일 단위, Alt/⌥: 초일·중간일·말일 자석)"],
   ["Alt/⌥ + 휠","Zoom (마우스 위치 기준)"],
   ["+ / -","Zoom (화면 중앙 기준)"],
   ["+ / - (칸 선택 후)","[View] 왼쪽 패널 칸 펼치기 / 접기 (Esc 해제)"],
@@ -2588,7 +2588,7 @@ $("chart").addEventListener("pointerdown",e=>{if(!EDIT||e.button!==0)return;cons
   e.preventDefault()});
 window.addEventListener("pointermove",e=>{if(!ed)return;const dx=e.clientX-ed.x0;if(!ed.on){if(Math.abs(dx)<4)return;ed.on=true;$("chart").classList.add(ed.kind==="move"||ed.o.ms?"mv":"rs");hideCard()}
   const o=ed.o,pp=view.ppd;let days=Math.round(dx/pp),s=o.s,en=o.e;
-  const fine=e.altKey; // Alt/Option: 일 단위 세부 이동, 기본은 초일/중간일/말일 자석
+  const fine=!e.altKey; // 기본: 일 단위 세부 이동. Alt/Option: 초일/중간일/말일 자석(coarse)
   if(!fine&&days){
     if(o.ms)days=ptD(ptN(o.d+days))-o.d;
     else if(ed.kind==="move"){if(onPt(o.s)&&onPt(o.e)){const k=ptN(o.s+days)-ptN(o.s);s=ptD(ptN(o.s)+k);en=ptD(ptN(o.e)+k);days=s-o.s}else days=ptD(ptN(o.s+days))-o.s}
