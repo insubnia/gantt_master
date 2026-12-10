@@ -4,6 +4,7 @@
 이 파일들은 git 에 올라가지 않는다. 토큰·주소는 화면(출력·로그)에 찍지 않는다.
 표준 라이브러리만 쓴다.
 """
+import html
 import json
 import os
 import re
@@ -52,6 +53,75 @@ def parse_page_url(url):
     return f"{u.scheme}://{u.netloc}", ctx.rstrip("/"), pid
 
 
+MAX_TARGETS = 3
+
+
+def _fname(v, k):
+    if not re.fullmatch(r"[\w][\w.\- ]{0,100}", v) or "/" in v:
+        raise ConfigError(f"'{k}' 에는 파일 이름만 쓸 수 있습니다")
+    return v
+
+
+def _str(d, k):
+    v = d.get(k, "")
+    return v.strip() if isinstance(v, str) else ""
+
+
+def _proxy_ok(v, where):
+    if v and not re.match(r"https?://[^\s/]+", v):
+        raise ConfigError(f"{where} 'proxy' 는 http://호스트:포트 형식이어야 합니다")
+
+
+def _targets(raw, s):
+    """올릴 Confluence 대상 목록(최대 MAX_TARGETS). 'confluence_targets' 배열이 있으면 그것을, 없으면 예전 형식(confluence_page_url·confluence_token 한 쌍)을 쓴다.
+    대상마다 page_url 과 token 이 한 쌍이다. 선택: name(표시 이름), page_id, context_path, proxy(그 도메인으로 나갈 때 쓸 프록시. 없으면 직접 접속), ca_bundle."""
+    items = raw.get("confluence_targets")
+    if items is None:
+        items = [{"page_url": s("confluence_page_url"), "token": s("confluence_token"),
+                  "page_id": s("page_id"), **({"context_path": s("context_path")} if "context_path" in raw else {})}]
+    if not isinstance(items, list) or not items:
+        raise ConfigError("'confluence_targets' 는 대상 객체의 배열이어야 합니다")
+    if len(items) > MAX_TARGETS:
+        raise ConfigError(f"'confluence_targets' 는 최대 {MAX_TARGETS}개까지 쓸 수 있습니다")
+    out, seen = [], set()
+    for n, it in enumerate(items, 1):
+        where = f"confluence_targets[{n}]" if raw.get("confluence_targets") is not None else "Confluence 설정"
+        if not isinstance(it, dict):
+            raise ConfigError(f"{where} 는 객체여야 합니다")
+        url, tok = _str(it, "page_url"), _str(it, "token")
+        for k, v in (("page_url", url), ("token", tok)):
+            if not v or EXAMPLE_MARK.search(v):
+                raise ConfigError(f"{where} 의 '{k}' 값이 비어 있거나 예시 그대로입니다")
+        origin, ctx, pid = parse_page_url(url)
+        pid = _str(it, "page_id") or pid
+        if not pid.isdigit():
+            raise ConfigError(f"{where}: 페이지 ID 를 주소에서 찾지 못했습니다. 숫자 'page_id' 를 넣어 주세요 (예: …/viewpage.action?pageId=<숫자> 주소를 쓰면 자동)")
+        if "context_path" in it:
+            ctx = _str(it, "context_path").rstrip("/")
+        px = _str(it, "proxy")
+        _proxy_ok(px, where)
+        key = (origin + ctx, pid)
+        if key in seen:
+            raise ConfigError(f"{where} 가 앞의 대상과 같은 페이지입니다")
+        seen.add(key)
+        t = {"label": _str(it, "name") or f"대상 {n}", "origin": origin, "ctx": ctx, "page_id": pid, "base": origin + ctx,
+             "conf_token": tok, "conf_proxy": px, "ca_bundle": _str(it, "ca_bundle")}
+        for k in ("data_name", "viewer_name"):  # 대상별 파일 이름(없으면 공통 값)
+            if _str(it, k):
+                t[k] = _fname(_str(it, k), f"{where} {k}")
+        out.append(t)
+    return out
+
+
+def target_cfg(c, t):
+    """공통 설정 c 와 대상 t 를 합쳐 요청 함수가 쓰는 설정 하나로 만든다. 대상의 ca_bundle 이 있으면 그것을 쓴다."""
+    d = {k: v for k, v in c.items() if k != "targets"}
+    d.update({k: v for k, v in t.items() if k != "ca_bundle"})
+    if t.get("ca_bundle"):
+        d["ca_bundle"] = t["ca_bundle"]
+    return d
+
+
 def load_config(need=("script", "confluence")):
     """설정을 읽고 검사한다. 비밀(토큰)은 반환 dict 안에만 있고 메시지에는 넣지 않는다."""
     p = config_path()
@@ -84,20 +154,9 @@ def load_config(need=("script", "confluence")):
             raise ConfigError("apps_script_url 은 https://script.google.com/macros/s/…/exec 형식이어야 합니다")
         c["script_url"], c["script_token"] = url, need_val("apps_script_token")
     if "confluence" in need:
-        origin, ctx, pid = parse_page_url(need_val("confluence_page_url"))
-        pid = s("page_id") or pid
-        if not pid.isdigit():
-            raise ConfigError("페이지 ID 를 주소에서 찾지 못했습니다. 설정에 숫자 'page_id' 를 넣어 주세요 (예: …/viewpage.action?pageId=<숫자> 주소를 쓰면 자동)")
-        if "context_path" in raw:
-            ctx = s("context_path").rstrip("/")
-        c.update(origin=origin, ctx=ctx, page_id=pid, base=origin + ctx)
-    if "confluence" in need:
-        c["conf_token"] = need_val("confluence_token")
+        c["targets"] = _targets(raw, s)
     for k, d in (("data_name", "schedule.json"), ("viewer_name", "gantt_master_confluence.html")):
-        v = s(k, d) or d
-        if not re.fullmatch(r"[\w][\w.\- ]{0,100}", v) or "/" in v:
-            raise ConfigError(f"'{k}' 에는 파일 이름만 쓸 수 있습니다")
-        c[k] = v
+        c[k] = _fname(s(k, d) or d, k)
     m = raw.get("min_rows", 1)
     c["min_rows"] = int(m) if isinstance(m, (int, float)) and m >= 0 else 1
     c["ca_bundle"] = s("ca_bundle")
@@ -146,10 +205,11 @@ def request(url, c, method="GET", headers=None, body=None, timeout=60):
     req = urllib.request.Request(url, data=body, method=method, headers=h)
     hs = [urllib.request.HTTPSHandler(context=_ctx(c))]
     inner = bool(c.get("base")) and urllib.parse.urlsplit(url).hostname == urllib.parse.urlsplit(c["base"]).hostname
-    if c.get("proxy") and not inner:  # 설정한 프록시는 바깥(Apps Script)으로 나갈 때만 쓴다. 사내 Confluence 는 브라우저(PAC)처럼 직접 접속
+    if inner:  # Confluence 로 가는 요청: 그 대상에 proxy 가 지정되어 있으면 그것을, 없으면 브라우저(PAC)처럼 직접 접속
+        px = c.get("conf_proxy")
+        hs.append(urllib.request.ProxyHandler({"http": px, "https": px} if px else {}))
+    elif c.get("proxy"):  # 공통 proxy 는 바깥(Apps Script)으로 나갈 때만 쓴다
         hs.append(urllib.request.ProxyHandler({"http": c["proxy"], "https": c["proxy"]}))
-    elif inner:
-        hs.append(urllib.request.ProxyHandler({}))
     try:
         with urllib.request.build_opener(*hs).open(req, timeout=timeout) as r:
             LAST.update(status=r.status, ctype=r.headers.get("Content-Type", ""), host=urllib.parse.urlsplit(r.url).hostname or "")  # 진단용(주소 전체·토큰 제외)
@@ -236,6 +296,17 @@ def proxy_note(c):
     px = c.get("proxy") or urllib.request.getproxies().get("https") or urllib.request.getproxies().get("http") or ""
     h = urllib.parse.urlsplit(px if "//" in px else "//" + px).hostname if px else ""
     return f"프록시 {h}" if h else "프록시 없음(직접 연결)"
+
+
+def embed_viewer(c):
+    """페이지의 HTML 매크로(confluence_embed.html 을 붙여 넣은 것)가 읽는 뷰어 파일 이름(VIEWER = '…')을 찾는다. 읽지 못하거나 없으면 None."""
+    try:
+        _, b = request(f"{c['base']}/rest/api/content/{c['page_id']}?expand=body.storage", c, headers=_auth(c))
+        body = (json.loads(b.decode("utf-8")).get("body") or {}).get("storage", {}).get("value", "")
+    except (HttpError, ValueError):
+        return None
+    m = re.search(r"VIEWER\s*=\s*(?:'([^']+)'|\"([^\"]+)\")", html.unescape(body))
+    return (m.group(1) or m.group(2)) if m else None
 
 
 def page_info(c):
