@@ -198,7 +198,7 @@ def _why(e):
 LAST = {}  # 마지막 응답의 상태·형식·최종 호스트 (오류 진단용)
 
 
-def request(url, c, method="GET", headers=None, body=None, timeout=60):
+def request(url, c, method="GET", headers=None, body=None, timeout=60, step=""):
     """요청 한 번. 실패 메시지에는 주소·토큰을 넣지 않는다."""
     h = {"User-Agent": c.get("user_agent") or BROWSER_UA}
     h.update(headers or {})
@@ -215,9 +215,9 @@ def request(url, c, method="GET", headers=None, body=None, timeout=60):
             LAST.update(status=r.status, ctype=r.headers.get("Content-Type", ""), host=urllib.parse.urlsplit(r.url).hostname or "")  # 진단용(주소 전체·토큰 제외)
             return r.status, r.read()
     except urllib.error.HTTPError as e:
-        raise HttpError(f"HTTP {e.code} {e.reason}{_why(e)}")
+        raise HttpError(f"{step + ': ' if step else ''}HTTP {e.code} {e.reason}{_why(e)}")
     except urllib.error.URLError as e:
-        raise HttpError(f"접속 실패: {e.reason}")
+        raise HttpError(f"{step + ': ' if step else ''}접속 실패: {e.reason}")
     except TimeoutError:
         raise HttpError("시간 초과")
 
@@ -255,7 +255,7 @@ def _auth(c, extra=None):
 
 def find_attachment(c, name):
     q = urllib.parse.urlencode({"filename": name})
-    _, b = request(f"{c['base']}/rest/api/content/{c['page_id']}/child/attachment?{q}", c, headers=_auth(c))
+    _, b = request(f"{c['base']}/rest/api/content/{c['page_id']}/child/attachment?{q}", c, headers=_auth(c), step="첨부 조회")
     res = json.loads(b.decode("utf-8")).get("results") or []
     return res[0]["id"] if res else None
 
@@ -279,11 +279,12 @@ def upload_attachment(c, name, data, ctype, comment):
     # Confluence 의 XSRF 검사: 'no-check' 로 안 통과하면 'nocheck' 로, 그래도 안 되면 브라우저가 아닌 User-Agent 로 다시 시도한다
     tries = [("no-check", None), ("nocheck", None), ("no-check", "gantt-master-sync/1.0")]
     for i, (tok, ua) in enumerate(tries):
-        h = _auth(c, {"Content-Type": ct, "X-Atlassian-Token": tok})
+        h = _auth(c, {"Content-Type": ct, "X-Atlassian-Token": tok, "Origin": c["origin"],  # 앞단 방화벽이 브라우저의 업로드처럼 보이는 요청만 통과시키는 경우를 위해
+                      "Referer": f"{c['base']}/pages/viewpage.action?pageId={c['page_id']}"})
         if ua:
             h["User-Agent"] = ua
         try:
-            request(url, c, method="POST", headers=h, body=body, timeout=120)
+            request(url, c, method="POST", headers=h, body=body, timeout=120, step="첨부 업로드")
             break
         except HttpError as e:
             if "XSRF" not in str(e) or i == len(tries) - 1:
@@ -301,7 +302,7 @@ def proxy_note(c):
 def embed_viewer(c):
     """페이지의 HTML 매크로(confluence_embed.html 을 붙여 넣은 것)가 읽는 뷰어 파일 이름(VIEWER = '…')을 찾는다. 읽지 못하거나 없으면 None."""
     try:
-        _, b = request(f"{c['base']}/rest/api/content/{c['page_id']}?expand=body.storage", c, headers=_auth(c))
+        _, b = request(f"{c['base']}/rest/api/content/{c['page_id']}?expand=body.storage", c, headers=_auth(c), step="본문 조회")
         body = (json.loads(b.decode("utf-8")).get("body") or {}).get("storage", {}).get("value", "")
     except (HttpError, ValueError):
         return None
@@ -311,5 +312,5 @@ def embed_viewer(c):
 
 def page_info(c):
     """연결 확인용: 페이지 제목(권한이 없으면 예외)."""
-    _, b = request(f"{c['base']}/rest/api/content/{c['page_id']}", c, headers=_auth(c))
+    _, b = request(f"{c['base']}/rest/api/content/{c['page_id']}", c, headers=_auth(c), step="페이지 조회")
     return json.loads(b.decode("utf-8")).get("title", "")
