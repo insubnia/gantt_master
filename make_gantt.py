@@ -39,7 +39,7 @@
   0.46.3 템플릿 0.46.3 필요. 편집 끌기 기본을 일 단위로, Alt/⌥ 는 초일·중간일·말일 자석으로 반전. 빌드가 gantt_master_confluence.txt 도 만듦
          (.txt: 회사에서 .html 첨부가 막힐 때 우회용, .html 과 같은 내용이며 git 관리)
   0.46.2 템플릿 0.46.2 필요. 이름 정리: template/master-schedule-gantt.html → template/gantt_master.html, automation/ → confluence/ (기능 변화 없음)
-         (설정 confluence.config.json·.state 는 git 제외라 새 폴더로 직접 옮겨야 함. launchd 를 쓰고 있었다면 install_launchd.py 를 다시 실행)
+         (설정 confluence.config.json·.state 는 git 제외라 새 폴더로 직접 옮겨야 함. launchd 를 쓰고 있었다면 install_schedule.py 를 다시 실행)
   0.46.1 템플릿 0.46.1 필요. Focus 기간을 확대 단계와 상관없이 표시
          (템플릿: F / Shift+F 의 Focus 기간(오늘 -2주~+1주)이 요일 줄이 없는 확대 단계에서도 보임. 괄호는 요일 줄이 있으면 그 위, 없으면 헤더 맨 아래. 범위가 보이는 날짜 밖이면 안내만 표시)
   0.46.0 템플릿 0.46.0 필요. Confluence 읽기 전용 뷰어(편집 코드 제거), 동적 내보내기에서 편집 코드 제거, 출력 이름 gantt_master_pro.html
@@ -55,7 +55,7 @@
          (템플릿: DB URL 로 JSON({rows:[{열:값}]}·객체 배열·배열의 배열)을 읽음, {error} 응답은 오류로 표시, Apps Script 주소는 'Apps Script …xxxxxx' 로 표시)
          (템플릿: 호스팅 페이지가 window.GANTT_CONF={src,refresh} 를 넣어 주면 열 때 그 주소를 자동으로 불러오고 refresh 초마다 바뀐 경우에만 갱신(접기·스크롤·필터 유지). 값이 없으면 기존 동작 그대로)
          (빌드: automation/confluence.config.json 이 있으면 out/gantt_master_confluence.html(Pro·편집 없는 읽기 전용 뷰어, 데이터 경로 /download/attachments/<페이지ID>/schedule.json 만 박음, 토큰·호스트 없음) 도 만듦)
-         (automation/: sync.py 가 Apps Script JSON 을 Confluence 페이지 첨부로 올림(바뀐 경우만, 오류·빈 데이터면 덮어쓰지 않음), install_launchd.py 주기 실행, confluence_embed.html HTML 매크로 코드. 설정·토큰은 git 제외)
+         (automation/: sync.py 가 Apps Script JSON 을 Confluence 페이지 첨부로 올림(바뀐 경우만, 오류·빈 데이터면 덮어쓰지 않음), install_schedule.py 주기 실행, confluence_embed.html HTML 매크로 코드. 설정·토큰은 git 제외)
   0.44.0 템플릿 0.44.0 필요. 대한민국 공휴일(Holiday 스위치·H 키), 툴바 재배치
          (빌드: 구글 캘린더 '대한민국의 휴일'(공개 ICS)에서 공휴일(대체공휴일 포함)을 받아 HTML 에 내장. 접속 실패·데이터 없음이면 공휴일 없이 빌드하고 Holiday 스위치도 만들지 않음. --no-holidays 로 건너뛸 수 있음)
          (템플릿: Holiday 스위치/H 키로 일 줄·본문에 공휴일을 일요일처럼 표시, 이름은 툴팁, draw.io 내보내기에도 반영. 툴바는 Dependencies·Holiday 위 / Risk·Zoom 아래, Zoom·Dependencies 글자 삭제, 슬라이더 축소)

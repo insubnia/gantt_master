@@ -1,0 +1,81 @@
+#!/usr/bin/env python3
+"""sync.py 주기 실행을 OS 스케줄러에 등록/해제한다. (macOS: launchd LaunchAgent, Windows: 작업 스케줄러)
+사용자 로그인 중에만 실행된다. 토큰은 등록 내용에 넣지 않고 confluence.config.json 에서 읽는다.
+
+  python3 confluence/install_schedule.py              # 5분마다 실행 등록
+  python3 confluence/install_schedule.py --minutes 10
+  python3 confluence/install_schedule.py --uninstall
+  python3 confluence/install_schedule.py --print      # 등록하지 않고 내용만 출력
+
+로그: confluence/.state/sync.log (주소·토큰은 기록되지 않음).
+Windows 는 python 이 PATH 에 없어도 지금 쓰는 python 의 전체 경로로 등록한다.
+"""
+import argparse
+import plistlib
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SYNC = ROOT / "confluence" / "sync.py"
+LOG = ROOT / "confluence" / ".state" / "sync.log"
+LABEL = "com.gantt-master.confluence-sync"
+PLIST = Path.home() / "Library" / "LaunchAgents" / f"{LABEL}.plist"
+WIN_TASK = "GanttMasterConfluenceSync"
+
+
+def mac(a):
+    if a.uninstall:
+        subprocess.run(["launchctl", "unload", str(PLIST)], check=False)
+        PLIST.unlink(missing_ok=True)
+        print("해제했습니다")
+        return
+    d = {"Label": LABEL, "ProgramArguments": [sys.executable, str(SYNC)],
+         "StartInterval": max(1, a.minutes) * 60, "RunAtLoad": True, "WorkingDirectory": str(ROOT),
+         "StandardOutPath": str(LOG), "StandardErrorPath": str(LOG)}
+    if a.show:
+        print(plistlib.dumps(d).decode())
+        return
+    LOG.parent.mkdir(exist_ok=True)
+    PLIST.parent.mkdir(parents=True, exist_ok=True)
+    PLIST.write_bytes(plistlib.dumps(d))
+    subprocess.run(["launchctl", "unload", str(PLIST)], check=False, stderr=subprocess.DEVNULL)
+    subprocess.run(["launchctl", "load", str(PLIST)], check=True)
+    print(f"등록했습니다: {a.minutes}분마다 실행 (로그: {LOG})")
+
+
+def win(a):
+    if a.uninstall:
+        r = subprocess.run(["schtasks", "/Delete", "/TN", WIN_TASK, "/F"], check=False)
+        print("해제했습니다" if r.returncode == 0 else "등록된 작업이 없거나 해제하지 못했습니다")
+        return
+    # 로그 파일로 출력을 돌리기 위해 cmd 를 거친다 (cmd /c 뒤 전체를 따옴표로 한 번 더 감싼다)
+    inner = f'"{sys.executable}" "{SYNC}" >> "{LOG}" 2>&1'
+    tr = f'cmd /c "cd /d "{ROOT}" && {inner}"'
+    cmd = ["schtasks", "/Create", "/TN", WIN_TASK, "/TR", tr, "/SC", "MINUTE", "/MO", str(max(1, a.minutes)), "/F"]
+    if a.show:
+        print(" ".join(f'"{c}"' if " " in c else c for c in cmd))
+        return
+    LOG.parent.mkdir(exist_ok=True)
+    subprocess.run(cmd, check=True)
+    subprocess.run(["schtasks", "/Run", "/TN", WIN_TASK], check=False, stdout=subprocess.DEVNULL)
+    print(f"등록했습니다: {a.minutes}분마다 실행 (로그: {LOG})")
+    print("실행 때 콘솔 창이 잠깐 보일 수 있습니다. 확인/해제: 작업 스케줄러 또는 --uninstall")
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--minutes", type=int, default=5)
+    ap.add_argument("--uninstall", action="store_true")
+    ap.add_argument("--print", action="store_true", dest="show")
+    a = ap.parse_args()
+    if sys.platform == "darwin":
+        mac(a)
+    elif sys.platform.startswith("win"):
+        win(a)
+    else:
+        sys.exit("macOS 와 Windows 만 지원합니다 (Linux 는 cron 에 `python3 confluence/sync.py` 를 등록하세요)")
+
+
+if __name__ == "__main__":
+    main()
