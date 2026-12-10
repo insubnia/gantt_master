@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Gantt Master</title>
-<meta name="template-version" content="0.46.6">
+<meta name="template-version" content="0.46.7">
 <meta name="google-client-id" content="">
 <meta name="theme-default" content="system">
 <meta name="gantt-edit" content="off">
@@ -505,6 +505,7 @@ document.addEventListener("keyup",e=>{if(keyOf(e)==="f"&&FOCT){FOCT=false;applyF
 // 차트 단축키 목록. 새 단축키는 여기에 추가하면 ? 도움말에 자동으로 표시된다. [키 표시, 설명]
 const KEYS=[
   ["끌기","[Edit] 기간 이동·조절 (기본 일 단위, Alt/⌥: 초일·중간일·말일 자석)"],
+  ["← →","[Edit] 고른 객체를 하루씩 이동 (Alt/⌥: 초일·중간일·말일 자석)"],
   ["Alt/⌥ + 휠","Zoom (마우스 위치 기준)"],
   ["+ / -","Zoom (화면 중앙 기준)"],
   ["+ / - (칸 선택 후)","[View] 왼쪽 패널 칸 펼치기 / 접기 (Esc 해제)"],

@@ -6,7 +6,7 @@ from pathlib import Path
 
 from .holidays import to_json as holidays_json
 
-TEMPLATE_VERSION = "0.46.6"  # 정확히 이 버전의 템플릿이 필요
+TEMPLATE_VERSION = "0.46.7"  # 정확히 이 버전의 템플릿이 필요
 MARKER = '<script id="data" type="text/plain"></script>'
 HOL_MARKER = '<script id="holidays" type="application/json"></script>'
 THEMES = ("system", "light", "dark")

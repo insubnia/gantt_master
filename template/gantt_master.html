@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Gantt Master Pro</title>
-<meta name="template-version" content="0.46.6">
+<meta name="template-version" content="0.46.7">
 <meta name="google-client-id" content="">
 <meta name="theme-default" content="system">
 <link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAB9klEQVR4nMSXu0prQRSG/zWZEBDO4aQ4QjyFcPpzsBRsBVGfQBRv+AI+gJUPYGshiLdarLTwASwsRLAVGxUvYFAJBrOznLVhZBuT7JmJ2f5NLjNrfV9mD2FGI5GHdfyq5PQiCINgDICoF18R5lvT88T0POqJaivFOZTtENk319u50YhpjUB96GIYfJUjXihNRfvvAlebeoSJDpBhFNXHRILKOyg+1/WZ+eUlZBhZCS7U/ulKlJ8hQqZwiTxq9ZKf1gyz4QLz4/9S/Pp0uoyQCFvHOz4QbgWCJUgEgH54phHewUr0a8+CT/Dk9yESXgKt4MlxXwlngTR4cp6PhJOAKzw531UiVcAXnqxzkdDdgCfr0yS0D7xevUPlfAf8+ti0hvI/0fN3Eqrw+0OfdhLaFS65PxxF7eEU7VI530bv+PGnfq0k/P4HopevmZMmYE0bV6E4tIHq9SG4Xm1WBlIFFErDTfu1egR0uZVntEinmzANLtFpxVakG/BUAdskRMIF7iRgm/lIuMKdBWxTFwkfuJeAbd5OwhfuLWAhzSRC4BJlTmY38EwjLBQubG1OhifmbDYCzzQKBMWwdXxlgr9AR2Abw1ZK11aZuYyMI0xhq9IELpTieWQcYp6N2fKhbyralbuaXJfQ5QhDWH9mor1YJDn4HdfzNwAAAP//DpwwtgAAAAZJREFUAwAS7/8VEDV6fgAAAABJRU5ErkJggg==">
@@ -528,6 +528,7 @@ document.addEventListener("keyup",e=>{if(keyOf(e)==="f"&&FOCT){FOCT=false;applyF
 // 차트 단축키 목록. 새 단축키는 여기에 추가하면 ? 도움말에 자동으로 표시된다. [키 표시, 설명]
 const KEYS=[
   ["끌기","[Edit] 기간 이동·조절 (기본 일 단위, Alt/⌥: 초일·중간일·말일 자석)"],
+  ["← →","[Edit] 고른 객체를 하루씩 이동 (Alt/⌥: 초일·중간일·말일 자석)"],
   ["Alt/⌥ + 휠","Zoom (마우스 위치 기준)"],
   ["+ / -","Zoom (화면 중앙 기준)"],
   ["+ / - (칸 선택 후)","[View] 왼쪽 패널 칸 펼치기 / 접기 (Esc 해제)"],
@@ -2626,6 +2627,19 @@ function endEd(cancel){if(!ed)return;const q=ed;ed=null;tipEl.hidden=true;$("cha
   if(!q.on)return;dragged=true;setTimeout(()=>{dragged=false},0);
   if(!cancel&&q.days)commit(q.multi.length>1?q.multi.flatMap(x=>x.ms?datesCh(x,x.d+q.days,x.d+q.days):datesCh(x,x.s+q.days,x.e+q.days)):datesCh(q.o,q.s,q.e))}
 window.addEventListener("pointerup",()=>endEd(false));window.addEventListener("pointercancel",()=>endEd(true));
+// 편집 모드: 고른 객체가 있으면 ←/→ 로 하루씩 이동한다. Alt/Option 을 누르면 초일·중간일·말일 자석(끌기와 같은 규칙). 여러 개면 함께 같은 일수만큼 움직인다.
+document.addEventListener("keydown",e=>{
+  if(!EDIT||ed||e.ctrlKey||e.metaKey||e.shiftKey||(e.key!=="ArrowLeft"&&e.key!=="ArrowRight")||!OSEL.size)return;
+  const t=e.target;if(t&&t.closest&&t.closest('input,textarea,select,[contenteditable]'))return;
+  const list=[...OSEL].map(i=>M[i]).filter(x=>x&&!x.vl&&(x.ms?x.d!=null:x.s!=null&&x.e!=null));if(!list.length)return;
+  e.preventDefault();e.stopImmediatePropagation();
+  const dir=e.key==="ArrowLeft"?-1:1,o=list[0];let days=dir;
+  if(e.altKey){ // 자석: 기준 객체가 다음(이전) 지점으로 가는 일수를 모두에게 적용
+    const nx=d=>{let i=ptN(d);if(dir>0){while(ptD(i)<=d)i++}else{while(ptD(i)>=d)i--}return ptD(i)};
+    if(o.ms)days=nx(o.d)-o.d;
+    else if(onPt(o.s)&&onPt(o.e))days=ptD(ptN(o.s)+dir)-o.s;
+    else days=nx(o.s)-o.s}
+  commit(list.flatMap(x=>x.ms?datesCh(x,x.d+days,x.d+days):datesCh(x,x.s+days,x.e+days)))},true);
 // ---- 의존성 연결 ----
 // 연결: 막대·마일스톤에 마우스를 올리면 오른쪽에 점(#dport)이 뜨고, 그것을 다른 항목으로 끌어 놓는다. 선행의 종료 → 놓은 항목의 '시작'(Predecessors). 선행·후행 항목에 ID 가 없으면 자동으로 매기고, 열이 없으면 만든다. 순환 연결은 막는다.
 // 삭제: Edit 모드에서 화살표 선을 클릭해 고르고(주황색으로 표시) Delete 키로 지운다. 일반 객체와 같은 방식이며 Undo(Ctrl/⌘+Z)로 되돌릴 수 있다.

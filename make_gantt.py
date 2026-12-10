@@ -27,6 +27,8 @@
 결과물은 데이터가 내장된 단일 HTML 파일이라 브라우저로 열기만 하면 됩니다.
 
 변경 이력
+  0.46.7 템플릿 0.46.7 필요. 편집 모드에서 고른 객체를 ←/→ 로 하루씩 이동(Alt/⌥: 초일·중간일·말일 자석)
+         (confluence/: install_launchd.py 를 install_schedule.py 로 바꾸고 Windows 작업 스케줄러 지원 추가)
   0.46.6 템플릿 0.46.6 필요. 탭·즐겨찾기 아이콘(favicon) 추가
          (템플릿: 노란 마일스톤(다이아) 아이콘을 SVG 와 PNG(32px)·apple-touch-icon(180px)으로 head 에 데이터 주소로 넣음. 파일 크기 약 +3KB)
          (confluence: 오류에 단계 이름(페이지 조회·첨부 조회·첨부 업로드·본문 조회)을 붙이고, 업로드 요청에 Origin·Referer 를 넣어 앞단 방화벽을 통과시킴)
