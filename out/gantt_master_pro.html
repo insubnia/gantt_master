@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Gantt Master Pro</title>
-<meta name="template-version" content="0.46.4">
+<meta name="template-version" content="0.46.5">
 <meta name="google-client-id" content="">
 <meta name="theme-default" content="system">
 <style>
@@ -491,10 +491,18 @@ const EXF='Arial,"Apple SD Gothic Neo","Malgun Gothic",sans-serif',EXM=1.05;
 const textWx=(s,px,wt=700)=>{_mcv.font=`${wt} ${px}px ${EXF}`;return EXM*Math.max(...String(s).split("\n").map(l=>_mcv.measureText(l).width))};
 function fitFzX(text,fz,avail){if(!text||avail<=0)return fz;const w=textWx(text,fz);if(w<=avail)return fz;return Math.max(FZ_MIN,Math.floor(fz*avail/w*10)/10)}
 function ellipX(l,px,avail){if(textWx(l,px)<=avail)return l;let t=l;while(t.length>1&&textWx(t+ELL,px)>avail)t=t.slice(0,-1);return t.length>1?t+ELL:t} // FZ_MIN 으로도 안 들어가면 화면처럼 … 로 자른다
+// 열 너비 초기값: 하위 레벨이 없어 오른쪽 칸과 합쳐지는 셀(layoutLeft 의 가로 병합)은 합쳐진 폭을 쓸 수 있으므로,
+// 각 레벨의 기본 폭은 '합쳐지지 않는 셀'의 가장 긴 글자로만 정하고, 합쳐지는 셀이 모자랄 때만 그 셀이 걸친 마지막 열을 부족한 만큼 넓힌다.
+// 최소 FIT_MIN, 최대 240px. 데이터를 새로 읽을 때마다 계산하고, 사용자가 끌어서 바꾼 너비·더블클릭 초기화(CW0)와는 별개다.
+const FIT_MIN=56;
 function fitWidths(){const cv=document.createElement("canvas").getContext("2d");
-  for(let c=0;c<MAXL;c++){cv.font=`${c==0?700:c==1?600:400} 14px ${FONT}`;let w=0;
-    M.forEach(o=>{if(o.p[c])o.p[c].split("\n").forEach(l=>{w=Math.max(w,cv.measureText(l).width)})});
-    CW0[c]=w?Math.min(240,Math.max(50,Math.ceil(w)+36)):70}
+  const nl=Math.max(1,...M.map(o=>o.p.reduce((d,v,j)=>v?j+1:d,0))),tw=(c,t)=>{cv.font=`${c==0?700:c==1?600:400} 14px ${FONT}`;return Math.max(...String(t).split("\n").map(l=>cv.measureText(l).width))+36}; // +36: 셀 패딩 16 + 접기 버튼 자리 20
+  const grp=new Map();M.forEach(o=>{for(let c=0;c<Math.min(nl,MAXL);c++){if(!o.p[c])break;const k=o.p.slice(0,c+1).join("\u0001");(grp.get(k)||grp.set(k,{c,t:o.p[c],rows:[]}).get(k)).rows.push(o)}});
+  const base=Array(MAXL).fill(0),wide=[];
+  grp.forEach(g=>{let ext=0;while(g.c+ext<nl-1&&g.rows.every(r=>!r.p[g.c+ext+1]))ext++;
+    const w=tw(g.c,g.t);if(ext===0)base[g.c]=Math.max(base[g.c],w);else wide.push({c:g.c,e:g.c+ext,w})});
+  for(let c=0;c<MAXL;c++)CW0[c]=c>=nl&&!base[c]?70:Math.min(240,Math.max(FIT_MIN,Math.ceil(base[c])));
+  wide.sort((a,b)=>a.e-b.e).forEach(q=>{const have=CW0.slice(q.c,q.e+1).reduce((x,y)=>x+y,0),lack=Math.ceil(q.w)-have;if(lack>0)CW0[q.e]=Math.min(240,CW0[q.e]+lack)});
   CW=[...CW0]}
 // Risk 강조: 주황/빨강 마일스톤 둘레에 맥동하는 원을 그리고 나머지는 흐리게 한다. 버튼은 고정(켜짐 유지), R 키는 누르는 동안만. 보기 모드에서만 쓴다.
 let RISK=false,RISKT=false;
@@ -2554,6 +2562,12 @@ function renameCell(cellEl){const lv=+cellEl.dataset.lv,r=view.out[+cellEl.datas
   inp.addEventListener("keydown",e=>{e.stopPropagation();if(e.key==="Enter"){e.preventDefault();fin(true)}else if(e.key==="Escape"){e.preventDefault();fin(false)}});
   inp.addEventListener("blur",()=>fin(true));
   ["pointerdown","dblclick","click"].forEach(t=>inp.addEventListener(t,e=>e.stopPropagation()))}
+// 두 번 클릭: 보기 모드에서는 칸의 그룹을 접기/펼치기 (편집 모드에서는 이름 바꾸기). 이름 없는 귀속 칸·접힘 표시(…) 칸은 가까운 상위 그룹을 대상으로 한다
+$("chart").addEventListener("dblclick",e=>{if(EDIT)return;const c=e.target.closest&&e.target.closest(".c[data-lv]");if(!c||e.target.closest("button,.rz"))return;
+  const r=view&&view.out[+c.dataset.r];if(!r)return;let k=null;
+  for(let l=+c.dataset.lv;l>=0&&!k;l--)if(r.p[l]&&r.p[l]!==ELL)k=gk(l,r.p);
+  if(!k)return;const sel=getSelection&&getSelection();if(sel)sel.removeAllRanges();
+  VSEL.clear();collapsed.has(k)?collapsed.delete(k):collapsed.add(k);render()});
 $("chart").addEventListener("dblclick",e=>{if(!EDIT)return;const c=e.target.closest&&e.target.closest(".c[data-lv]");if(!c||e.target.closest("button"))return;renameCell(c)});
 // 객체 클릭: 선택 (Shift/Ctrl/⌘ 는 추가·해제). 빈 곳 끌기: 영역 선택. 아래 끌기 처리보다 먼저 등록되어 선택이 먼저 바뀐다
 let band=null;
