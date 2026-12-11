@@ -16,16 +16,18 @@ import sys
 import time
 from pathlib import Path
 
+# pythonw.exe(Windows 에서 콘솔 창 없이 실행)는 표준 출력이 없으므로 로그 파일로 돌린다. import 단계의 오류도 남도록 가장 먼저 한다
+if sys.stdout is None or sys.stderr is None:
+    _d = Path(__file__).resolve().parent / ".state"
+    _d.mkdir(exist_ok=True)
+    _lf = open(_d / "sync.log", "a", encoding="utf-8", buffering=1)
+    sys.stdout = sys.stdout or _lf
+    sys.stderr = sys.stderr or _lf
+    print(f"[{time.strftime('%Y-%m-%d %H:%M:%S')}] (pythonw) 시작", file=_lf, flush=True)
+
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from confluence import common as C  # noqa: E402
-
-# pythonw.exe(Windows 에서 콘솔 창 없이 실행)는 표준 출력이 없으므로 로그 파일로 돌린다
-if sys.stdout is None or sys.stderr is None:
-    C.STATE_DIR.mkdir(exist_ok=True)
-    _lf = open(C.STATE_DIR / "sync.log", "a", encoding="utf-8", buffering=1)
-    sys.stdout = sys.stdout or _lf
-    sys.stderr = sys.stderr or _lf
 
 VIEWER_FILE = ROOT / "out" / "gantt_master_confluence.html"
 STATE = C.STATE_DIR / "state.json"
