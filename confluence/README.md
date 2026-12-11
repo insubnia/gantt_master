@@ -11,7 +11,7 @@
 3. `python3 confluence/sync.py --check` 로 접속 확인 (대상마다 한 줄씩 나온다)
 4. `python3 confluence/sync.py` → `schedule.json` 과 뷰어를 **모든 대상** 페이지의 첨부로 올림. 한 대상이 실패해도 나머지는 계속하고 종료 코드는 1. 특정 대상만: `--only 2`
 5. Confluence 페이지에 HTML 매크로를 넣고 `confluence_embed.html` 내용을 붙여 넣는다
-6. 주기 실행(macOS launchd · Windows 작업 스케줄러 자동 선택): `python3 confluence/install_schedule.py --minutes 5` (해제: `--uninstall`)
+6. 주기 실행(macOS launchd · Windows 작업 스케줄러 · Linux crontab 자동 선택): `python3 confluence/install_schedule.py --minutes 5` (해제: `--uninstall`)
 
 ## 안전
 - 토큰·주소는 `confluence.config.json` 에만 있다 (git 제외). HTML·로그·출력에는 찍지 않는다.

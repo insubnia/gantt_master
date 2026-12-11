@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""sync.py 주기 실행을 OS 스케줄러에 등록/해제한다. (macOS: launchd LaunchAgent, Windows: 작업 스케줄러)
-사용자 로그인 중에만 실행된다. 토큰은 등록 내용에 넣지 않고 confluence.config.json 에서 읽는다.
+"""sync.py 주기 실행을 OS 스케줄러에 등록/해제한다. (macOS: launchd LaunchAgent, Windows: 작업 스케줄러, Linux: crontab)
+macOS·Windows 는 사용자 로그인 중에만, Linux(cron)는 로그인 없이도 켜져 있는 동안 실행된다. 토큰은 등록 내용에 넣지 않고 confluence.config.json 에서 읽는다.
 
   python3 confluence/install_schedule.py              # 5분마다 실행 등록
   python3 confluence/install_schedule.py --minutes 10
@@ -12,6 +12,7 @@ Windows 는 python 이 PATH 에 없어도 지금 쓰는 python 의 전체 경로
 """
 import argparse
 import plistlib
+import shlex
 import subprocess
 import sys
 from pathlib import Path
@@ -22,6 +23,7 @@ LOG = ROOT / "confluence" / ".state" / "sync.log"
 LABEL = "com.gantt-master.confluence-sync"
 PLIST = Path.home() / "Library" / "LaunchAgents" / f"{LABEL}.plist"
 WIN_TASK = "GanttMasterConfluenceSync"
+CRON_TAG = "# gantt-master-confluence-sync"
 
 
 def mac(a):
@@ -63,6 +65,31 @@ def win(a):
     print("실행 때 콘솔 창이 잠깐 보일 수 있습니다. 확인/해제: 작업 스케줄러 또는 --uninstall")
 
 
+def linux(a):
+    r = subprocess.run(["crontab", "-l"], capture_output=True, text=True)
+    old = r.stdout.splitlines() if r.returncode == 0 else []  # 등록된 crontab 이 없으면 비어 있다
+    keep = [ln for ln in old if CRON_TAG not in ln]
+    if a.uninstall:
+        _crontab(keep)
+        print("해제했습니다")
+        return
+    m = max(1, a.minutes)
+    when = f"*/{m} * * * *" if m < 60 else f"0 */{max(1, m // 60)} * * *"
+    line = (f"{when} cd {shlex.quote(str(ROOT))} && {shlex.quote(sys.executable)} {shlex.quote(str(SYNC))} "
+            f">> {shlex.quote(str(LOG))} 2>&1 {CRON_TAG}")
+    if a.show:
+        print(line)
+        return
+    LOG.parent.mkdir(exist_ok=True)
+    _crontab(keep + [line])
+    print(f"등록했습니다: {a.minutes}분마다 실행 (로그: {LOG}) — 확인: crontab -l")
+
+
+def _crontab(lines):
+    text = "\n".join(lines) + ("\n" if lines else "")
+    subprocess.run(["crontab", "-"], input=text, text=True, check=True)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--minutes", type=int, default=5)
@@ -73,8 +100,10 @@ def main():
         mac(a)
     elif sys.platform.startswith("win"):
         win(a)
+    elif sys.platform.startswith("linux"):
+        linux(a)
     else:
-        sys.exit("macOS 와 Windows 만 지원합니다 (Linux 는 cron 에 `python3 confluence/sync.py` 를 등록하세요)")
+        sys.exit("macOS, Windows, Linux 만 지원합니다")
 
 
 if __name__ == "__main__":
