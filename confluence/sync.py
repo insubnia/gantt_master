@@ -20,6 +20,13 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from confluence import common as C  # noqa: E402
 
+# pythonw.exe(Windows 에서 콘솔 창 없이 실행)는 표준 출력이 없으므로 로그 파일로 돌린다
+if sys.stdout is None or sys.stderr is None:
+    C.STATE_DIR.mkdir(exist_ok=True)
+    _lf = open(C.STATE_DIR / "sync.log", "a", encoding="utf-8", buffering=1)
+    sys.stdout = sys.stdout or _lf
+    sys.stderr = sys.stderr or _lf
+
 VIEWER_FILE = ROOT / "out" / "gantt_master_confluence.html"
 STATE = C.STATE_DIR / "state.json"
 

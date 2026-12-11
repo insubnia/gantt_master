@@ -6,6 +6,7 @@ macOS·Windows 는 사용자 로그인 중에만, Linux(cron)는 로그인 없�
   python3 confluence/install_schedule.py --minutes 10
   python3 confluence/install_schedule.py --uninstall
   python3 confluence/install_schedule.py --print      # 등록하지 않고 내용만 출력
+  python3 confluence/install_schedule.py --console    # Windows: pythonw 를 쓰지 않고 cmd 로 등록
 
 로그: confluence/.state/sync.log (주소·토큰은 기록되지 않음).
 Windows 는 python 이 PATH 에 없어도 지금 쓰는 python 의 전체 경로로 등록한다.
@@ -51,9 +52,12 @@ def win(a):
         r = subprocess.run(["schtasks", "/Delete", "/TN", WIN_TASK, "/F"], check=False)
         print("해제했습니다" if r.returncode == 0 else "등록된 작업이 없거나 해제하지 못했습니다")
         return
-    # 로그 파일로 출력을 돌리기 위해 cmd 를 거친다 (cmd /c 뒤 전체를 따옴표로 한 번 더 감싼다)
-    inner = f'"{sys.executable}" "{SYNC}" >> "{LOG}" 2>&1'
-    tr = f'cmd /c "cd /d "{ROOT}" && {inner}"'
+    # pythonw.exe 는 콘솔 창을 만들지 않는다(출력은 sync.py 가 로그 파일로 돌린다). 없으면 cmd 를 거친다(창이 잠깐 보임)
+    pyw = Path(sys.executable).with_name("pythonw.exe")
+    if pyw.is_file() and not a.console:
+        tr = f'"{pyw}" "{SYNC}"'
+    else:
+        tr = f'cmd /c "cd /d "{ROOT}" && "{sys.executable}" "{SYNC}" >> "{LOG}" 2>&1"'
     cmd = ["schtasks", "/Create", "/TN", WIN_TASK, "/TR", tr, "/SC", "MINUTE", "/MO", str(max(1, a.minutes)), "/F"]
     if a.show:
         print(" ".join(f'"{c}"' if " " in c else c for c in cmd))
@@ -62,7 +66,7 @@ def win(a):
     subprocess.run(cmd, check=True)
     subprocess.run(["schtasks", "/Run", "/TN", WIN_TASK], check=False, stdout=subprocess.DEVNULL)
     print(f"등록했습니다: {a.minutes}분마다 실행 (로그: {LOG})")
-    print("실행 때 콘솔 창이 잠깐 보일 수 있습니다. 확인/해제: 작업 스케줄러 또는 --uninstall")
+    print("확인/해제: 작업 스케줄러 또는 --uninstall" + ("" if pyw.is_file() and not a.console else " (pythonw.exe 를 못 찾아 콘솔 창이 잠깐 보일 수 있습니다)"))
 
 
 def linux(a):
@@ -95,6 +99,7 @@ def main():
     ap.add_argument("--minutes", type=int, default=5)
     ap.add_argument("--uninstall", action="store_true")
     ap.add_argument("--print", action="store_true", dest="show")
+    ap.add_argument("--console", action="store_true", help="Windows: pythonw 대신 cmd 로 실행(콘솔 창이 잠깐 보임)")
     a = ap.parse_args()
     if sys.platform == "darwin":
         mac(a)
