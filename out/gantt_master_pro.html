@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Gantt Master Pro</title>
-<meta name="template-version" content="0.46.7">
+<meta name="template-version" content="0.46.8">
 <meta name="google-client-id" content="">
 <meta name="theme-default" content="system">
 <link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAB9klEQVR4nMSXu0prQRSG/zWZEBDO4aQ4QjyFcPpzsBRsBVGfQBRv+AI+gJUPYGshiLdarLTwASwsRLAVGxUvYFAJBrOznLVhZBuT7JmJ2f5NLjNrfV9mD2FGI5GHdfyq5PQiCINgDICoF18R5lvT88T0POqJaivFOZTtENk319u50YhpjUB96GIYfJUjXihNRfvvAlebeoSJDpBhFNXHRILKOyg+1/WZ+eUlZBhZCS7U/ulKlJ8hQqZwiTxq9ZKf1gyz4QLz4/9S/Pp0uoyQCFvHOz4QbgWCJUgEgH54phHewUr0a8+CT/Dk9yESXgKt4MlxXwlngTR4cp6PhJOAKzw531UiVcAXnqxzkdDdgCfr0yS0D7xevUPlfAf8+ti0hvI/0fN3Eqrw+0OfdhLaFS65PxxF7eEU7VI530bv+PGnfq0k/P4HopevmZMmYE0bV6E4tIHq9SG4Xm1WBlIFFErDTfu1egR0uZVntEinmzANLtFpxVakG/BUAdskRMIF7iRgm/lIuMKdBWxTFwkfuJeAbd5OwhfuLWAhzSRC4BJlTmY38EwjLBQubG1OhifmbDYCzzQKBMWwdXxlgr9AR2Abw1ZK11aZuYyMI0xhq9IELpTieWQcYp6N2fKhbyralbuaXJfQ5QhDWH9mor1YJDn4HdfzNwAAAP//DpwwtgAAAAZJREFUAwAS7/8VEDV6fgAAAABJRU5ErkJggg==">
@@ -531,6 +531,7 @@ const KEYS=[
   ["← →","[Edit] 고른 객체를 하루씩 이동 (Alt/⌥: 초일·중간일·말일 자석)"],
   ["Alt/⌥ + 휠","Zoom (마우스 위치 기준)"],
   ["+ / -","Zoom (화면 중앙 기준)"],
+  ["칸 더블클릭","[View] 왼쪽 패널 그룹 접기 / 펼치기 (Edit 모드에서는 이름 바꾸기)"],
   ["+ / - (칸 선택 후)","[View] 왼쪽 패널 칸 펼치기 / 접기 (Esc 해제)"],
   ["T","오늘로 이동"],
   ["W","주간 단위 Zoom (오늘 중심)"],
@@ -1293,6 +1294,12 @@ window.addEventListener("blur",closeCtx);window.addEventListener("resize",closeC
     vsDraw()});
   window.addEventListener("pointercancel",()=>{dn=null;band.hidden=true});
   document.addEventListener("keydown",e=>{if(e.key==="Escape"&&VSEL.size&&!(typeof EDIT!=="undefined"&&EDIT)){VSEL.clear();vsDraw()}})})();
+// 보기 모드: 왼쪽 패널 칸을 더블클릭하면 그 그룹을 접거나 편다 (뷰어에도 있어야 하므로 PRO 구간 밖에 둔다)
+$("chart").addEventListener("dblclick",e=>{if(EDIT)return;const c=e.target.closest&&e.target.closest(".c[data-lv]");if(!c||e.target.closest("button,.rz"))return;
+  const r=view&&view.out[+c.dataset.r];if(!r)return;let k=null;
+  for(let l=+c.dataset.lv;l>=0&&!k;l--)if(r.p[l]&&r.p[l]!==ELL)k=gk(l,r.p);
+  if(!k)return;const sel=getSelection&&getSelection();if(sel)sel.removeAllRanges();
+  VSEL.clear();collapsed.has(k)?collapsed.delete(k):collapsed.add(k);render()});
 $("zoom").addEventListener("input",render);
 // L1~L3 열 너비: 헤더 경계 드래그로 조절, 더블클릭으로 초기화
 let rz=null;
@@ -1309,7 +1316,7 @@ $("chart").addEventListener("dblclick",e=>{const h=e.target.closest&&e.target.cl
 const CREDIT={name:"Insub Song",team:"AD SE1 Team",company:"Hyundai Motor Company",email:"insub@hyundai.com",year:2026};
 const creditHtml=()=>{if(!CREDIT.name)return"";const v=document.querySelector('meta[name="template-version"]');
   return`<div class="cr"><b>Gantt Master${v?" v"+esc(v.content):""}</b><br>© ${CREDIT.year} ${[CREDIT.name,CREDIT.team,CREDIT.company].filter(Boolean).map(esc).join(" · ")}${CREDIT.email?`<br><a href="mailto:${esc(CREDIT.email)}">${esc(CREDIT.email)}</a>`:""}</div>`};
-$("help").innerHTML=`<h3>단축키</h3><table>${KEYS.filter(([k])=>CAN_EDIT||k!=="Space").map(([k,d])=>`<tr><td><kbd>${esc(k)}</kbd></td><td>${esc(d).replace(/\[(View|Edit)\]/g,"<b>[$1]</b>")}</td></tr>`).join("")}</table>${creditHtml()}`;
+$("help").innerHTML=`<h3>단축키</h3><table>${KEYS.filter(([k,d])=>CAN_EDIT||!(k==="Space"||k==="V / E"||/^\[Edit\]/.test(d))).map(([k,d])=>`<tr><td><kbd>${esc(k)}</kbd></td><td>${esc(d).replace(/\[(View|Edit)\]/g,"<b>[$1]</b>")}</td></tr>`).join("")}</table>${creditHtml()}`;
 const toggleHelp=on=>{$("help").hidden=on==null?!$("help").hidden:!on};
 $("helpbtn").onclick=()=>toggleHelp();
 document.addEventListener("pointerdown",e=>{if(!$("help").hidden&&!$("help").contains(e.target)&&!$("helpbtn").contains(e.target))toggleHelp(false)}); // 도움말 밖을 누르면 닫기
@@ -2567,11 +2574,6 @@ function renameCell(cellEl){const lv=+cellEl.dataset.lv,r=view.out[+cellEl.datas
   inp.addEventListener("blur",()=>fin(true));
   ["pointerdown","dblclick","click"].forEach(t=>inp.addEventListener(t,e=>e.stopPropagation()))}
 // 두 번 클릭: 보기 모드에서는 칸의 그룹을 접기/펼치기 (편집 모드에서는 이름 바꾸기). 이름 없는 귀속 칸·접힘 표시(…) 칸은 가까운 상위 그룹을 대상으로 한다
-$("chart").addEventListener("dblclick",e=>{if(EDIT)return;const c=e.target.closest&&e.target.closest(".c[data-lv]");if(!c||e.target.closest("button,.rz"))return;
-  const r=view&&view.out[+c.dataset.r];if(!r)return;let k=null;
-  for(let l=+c.dataset.lv;l>=0&&!k;l--)if(r.p[l]&&r.p[l]!==ELL)k=gk(l,r.p);
-  if(!k)return;const sel=getSelection&&getSelection();if(sel)sel.removeAllRanges();
-  VSEL.clear();collapsed.has(k)?collapsed.delete(k):collapsed.add(k);render()});
 $("chart").addEventListener("dblclick",e=>{if(!EDIT)return;const c=e.target.closest&&e.target.closest(".c[data-lv]");if(!c||e.target.closest("button"))return;renameCell(c)});
 // 객체 클릭: 선택 (Shift/Ctrl/⌘ 는 추가·해제). 빈 곳 끌기: 영역 선택. 아래 끌기 처리보다 먼저 등록되어 선택이 먼저 바뀐다
 let band=null;
