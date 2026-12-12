@@ -4,8 +4,8 @@
 
 ## 설정 (한 번)
 1. `confluence.config.example.json` 을 복사해 `.example` 을 지운다 → `confluence.config.json`, 값을 채운다 (`chmod 600` 권장).
-   - `apps_script_url`, `apps_script_token`: Apps Script 웹 앱 주소와 스크립트 속성 `TOKEN` 값
-   - `confluence_targets`: 올릴 Confluence 페이지 목록(**최대 3개**). 항목마다 `page_url`(페이지 주소)과 `token`(개인 액세스 토큰)이 **한 쌍**이라 도메인이 달라 토큰이 달라도 된다. 선택 항목: `name`(로그에 표시할 이름), `proxy`(그 도메인으로 나갈 때만 쓸 프록시, 없으면 직접 접속), `viewer_name`·`data_name`(그 대상만 다른 파일 이름), `page_id`·`context_path`·`ca_bundle`. 한 곳만 쓰면 항목 하나만 둔다
+   - `apps_script_url`, `apps_script_token`: Apps Script 웹 앱 주소와 스크립트 속성의 토큰 값(공통 값. 대상마다 다르게 하려면 아래 대상 항목 안에 같은 이름으로 쓴다)
+   - `confluence_targets`: 올릴 Confluence 페이지 목록(개수 제한 없음). 항목마다 `page_url`(페이지 주소)과 `token`(개인 액세스 토큰)이 **한 쌍**이라 도메인이 달라 토큰이 달라도 된다. 선택 항목: `apps_script_url`·`apps_script_token`(그 대상에게 올릴 데이터의 출처, 없으면 위 공통 값. 토큰만 다르게 해도 되며 **같은 주소·토큰이면 데이터는 한 번만 받는다**), `name`(로그에 표시할 이름), `proxy`(그 도메인으로 나갈 때만 쓸 프록시, 없으면 직접 접속), `viewer_name`·`data_name`(그 대상만 다른 파일 이름), `page_id`·`context_path`·`ca_bundle`. 한 곳만 쓰면 항목 하나만 둔다
    - 예전 형식(`confluence_page_url`, `confluence_token` 한 쌍)도 그대로 읽힌다(대상 1개)
 2. `python3 make_gantt.py` → `out/gantt_master_pro.html`(Pro)과 `out/gantt_master_confluence.html`(뷰어, 설정·주소 없음, git 제외) 생성. 뷰어는 편집·저장·DB 선택·파일 접근·Notion·구글 시트 코드를 숨긴 것이 아니라 **빼고** 만든다(약 200KB)
 3. `python3 confluence/sync.py --check` 로 접속 확인 (대상마다 한 줄씩 나온다)

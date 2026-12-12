@@ -53,7 +53,6 @@ def parse_page_url(url):
     return f"{u.scheme}://{u.netloc}", ctx.rstrip("/"), pid
 
 
-MAX_TARGETS = 3
 
 
 def _fname(v, k):
@@ -73,16 +72,14 @@ def _proxy_ok(v, where):
 
 
 def _targets(raw, s):
-    """올릴 Confluence 대상 목록(최대 MAX_TARGETS). 'confluence_targets' 배열이 있으면 그것을, 없으면 예전 형식(confluence_page_url·confluence_token 한 쌍)을 쓴다.
-    대상마다 page_url 과 token 이 한 쌍이다. 선택: name(표시 이름), page_id, context_path, proxy(그 도메인으로 나갈 때 쓸 프록시. 없으면 직접 접속), ca_bundle."""
+    """올릴 Confluence 대상 목록. 'confluence_targets' 배열이 있으면 그것을, 없으면 예전 형식(confluence_page_url·confluence_token 한 쌍)을 쓴다.
+    대상마다 page_url 과 token 이 한 쌍이다. 선택: name(표시 이름), apps_script_url·apps_script_token(그 대상이 받을 데이터의 출처. 없으면 공통 값), page_id, context_path, proxy(그 도메인으로 나갈 때 쓸 프록시. 없으면 직접 접속), ca_bundle."""
     items = raw.get("confluence_targets")
     if items is None:
         items = [{"page_url": s("confluence_page_url"), "token": s("confluence_token"),
                   "page_id": s("page_id"), **({"context_path": s("context_path")} if "context_path" in raw else {})}]
     if not isinstance(items, list) or not items:
         raise ConfigError("'confluence_targets' 는 대상 객체의 배열이어야 합니다")
-    if len(items) > MAX_TARGETS:
-        raise ConfigError(f"'confluence_targets' 는 최대 {MAX_TARGETS}개까지 쓸 수 있습니다")
     out, seen = [], set()
     for n, it in enumerate(items, 1):
         where = f"confluence_targets[{n}]" if raw.get("confluence_targets") is not None else "Confluence 설정"
@@ -100,17 +97,33 @@ def _targets(raw, s):
             ctx = _str(it, "context_path").rstrip("/")
         px = _str(it, "proxy")
         _proxy_ok(px, where)
+        su, st = _str(it, "apps_script_url"), _str(it, "apps_script_token")
+        for k, v in (("apps_script_url", su), ("apps_script_token", st)):
+            if v and EXAMPLE_MARK.search(v):
+                raise ConfigError(f"{where} 의 '{k}' 값이 예시 그대로입니다")
+        if su:
+            _script_url_ok(su)
         key = (origin + ctx, pid)
         if key in seen:
             raise ConfigError(f"{where} 가 앞의 대상과 같은 페이지입니다")
         seen.add(key)
         t = {"label": _str(it, "name") or f"대상 {n}", "origin": origin, "ctx": ctx, "page_id": pid, "base": origin + ctx,
              "conf_token": tok, "conf_proxy": px, "ca_bundle": _str(it, "ca_bundle")}
+        if su:
+            t["script_url"] = su
+        if st:
+            t["script_token"] = st
         for k in ("data_name", "viewer_name"):  # 대상별 파일 이름(없으면 공통 값)
             if _str(it, k):
                 t[k] = _fname(_str(it, k), f"{where} {k}")
         out.append(t)
     return out
+
+
+def _script_url_ok(url):
+    h = urllib.parse.urlsplit(url)
+    if h.scheme != "https" or h.hostname not in ("script.google.com", "script.googleusercontent.com"):
+        raise ConfigError("apps_script_url 은 https://script.google.com/macros/s/…/exec 형식이어야 합니다")
 
 
 def target_cfg(c, t):
@@ -140,21 +153,20 @@ def load_config(need=("script", "confluence")):
         v = raw.get(k, d)
         return v.strip() if isinstance(v, str) else d
 
-    def need_val(k):
-        v = s(k)
-        if not v or EXAMPLE_MARK.search(v):
-            raise ConfigError(f"설정 '{k}' 값이 비어 있거나 예시 그대로입니다")
-        return v
-
     c = {}
-    if "script" in need:
-        url = need_val("apps_script_url")
-        h = urllib.parse.urlsplit(url)
-        if h.scheme != "https" or h.hostname not in ("script.google.com", "script.googleusercontent.com"):
-            raise ConfigError("apps_script_url 은 https://script.google.com/macros/s/…/exec 형식이어야 합니다")
-        c["script_url"], c["script_token"] = url, need_val("apps_script_token")
+    for k in ("apps_script_url", "apps_script_token"):  # 공통 값(대상에 따로 없을 때 쓴다). 예시(<...>) 그대로면 없는 것으로 본다
+        v = s(k)
+        if v and not EXAMPLE_MARK.search(v):
+            c["script_url" if k.endswith("url") else "script_token"] = v
+    if c.get("script_url"):
+        _script_url_ok(c["script_url"])
     if "confluence" in need:
         c["targets"] = _targets(raw, s)
+    if "script" in need:  # 모든 대상(또는 대상이 없으면 공통)이 주소·토큰을 가져야 한다
+        for t in c.get("targets") or [{"label": "설정"}]:
+            for k, name in (("script_url", "apps_script_url"), ("script_token", "apps_script_token")):
+                if not t.get(k) and not c.get(k):
+                    raise ConfigError(f"[{t['label']}] '{name}' 이 없습니다 (공통 값이나 대상 항목 안에 넣어 주세요)")
     for k, d in (("data_name", "schedule.json"), ("viewer_name", "gantt_master_confluence.html")):
         c[k] = _fname(s(k, d) or d, k)
     m = raw.get("min_rows", 1)

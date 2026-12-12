@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Apps Script(구글 시트 DB) -> Confluence 페이지 첨부 동기화(대상 최대 3개, 대상마다 주소·토큰 한 쌍). 주기 실행용(launchd/cron).
+"""Apps Script(구글 시트 DB) -> Confluence 페이지 첨부 동기화(대상마다 Confluence 주소·토큰 한 쌍, 데이터 출처(Apps Script 주소·토큰)도 대상별로 지정 가능). 주기 실행용(launchd/cron).
 
   python3 confluence/sync.py            # 데이터가 바뀌었으면 schedule.json 을, 뷰어(out/gantt_master_confluence.html)가 바뀌었으면 뷰어를 올린다
   python3 confluence/sync.py --check    # 설정·접속만 확인(아무것도 올리지 않음)
   python3 confluence/sync.py --dry-run  # 무엇을 올릴지만 보여 준다
   python3 confluence/sync.py --force    # 바뀌지 않았어도 다시 올린다
-  python3 confluence/sync.py --only 2   # 2번째 대상만 (대상은 설정의 confluence_targets, 최대 3개)
+  python3 confluence/sync.py --only 2   # 2번째 대상만 (대상은 설정의 confluence_targets)
 
 안전장치: Apps Script 가 오류·빈 데이터를 돌려주면 Confluence 의 기존 파일을 덮어쓰지 않는다. 출력에는 주소·토큰을 찍지 않는다.
 """
@@ -59,7 +59,7 @@ def tkey(t):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="구글 시트(Apps Script) -> Confluence 첨부 동기화 (대상 최대 3개)")
+    ap = argparse.ArgumentParser(description="구글 시트(Apps Script) -> Confluence 첨부 동기화 (대상 여러 개)")
     ap.add_argument("--check", action="store_true", help="설정·접속 확인만")
     ap.add_argument("--dry-run", action="store_true", help="올리지 않고 계획만 출력")
     ap.add_argument("--force", action="store_true", help="바뀌지 않았어도 다시 올림")
@@ -74,23 +74,35 @@ def main():
             targets = [targets[a.only - 1]]
         if a.check:
             log("연결 방식: " + C.proxy_note(c) + f" · Confluence 대상 {len(targets)}개")
-        body, rows = C.fetch_script(c)
-        if len(rows) < c["min_rows"] and not a.force:
-            raise C.HttpError(f"행이 {len(rows)}개뿐이라 올리지 않습니다 (min_rows={c['min_rows']}; --force 로 무시)")
-        if a.check:
-            log(f"Apps Script 정상: {len(rows)}행")
             log("뷰어 파일: " + ("있음" if VIEWER_FILE.is_file() else "없음 (python3 make_gantt.py 로 빌드하면 생김)"))
-        # 'updated'(요청 시각)는 매번 달라지므로 비교에서 뺀다: 행 내용이 같으면 올리지 않는다
-        dsha = sha(json.dumps(rows, sort_keys=True, ensure_ascii=False).encode("utf-8"))
         vb = VIEWER_FILE.read_bytes() if VIEWER_FILE.is_file() else None
         if vb is None and not a.check:
             log("[안내] 뷰어 파일이 없어 올리지 않습니다 (python3 make_gantt.py 로 빌드 필요)")
+        srcs = {}  # (주소, 토큰) 이 같은 대상끼리는 데이터를 한 번만 받는다. 값은 (본문, 행 수, 해시) 또는 예외
+
+        def source(d):
+            key = (d["script_url"], d["script_token"])
+            if key not in srcs:
+                try:
+                    body, rows = C.fetch_script(d)
+                    if len(rows) < c["min_rows"] and not a.force:
+                        raise C.HttpError(f"행이 {len(rows)}개뿐이라 올리지 않습니다 (min_rows={c['min_rows']}; --force 로 무시)")
+                    # 'updated'(요청 시각)는 매번 달라지므로 비교에서 뺀다: 행 내용이 같으면 올리지 않는다
+                    srcs[key] = (body, len(rows), sha(json.dumps(rows, sort_keys=True, ensure_ascii=False).encode("utf-8")))
+                except (C.ConfigError, C.HttpError) as e:
+                    srcs[key] = e
+            if isinstance(srcs[key], Exception):
+                raise srcs[key]
+            return srcs[key]
+
         st, bad = load_state(), 0
         for t in targets:
             d = C.target_cfg(c, t)
             lab = t["label"]
             try:
+                body, nrows, dsha = source(d)
                 if a.check:
+                    log(f"[{lab}] Apps Script 정상: {nrows}행")
                     emb = C.embed_viewer(d)
                     log(f"[{lab}] Confluence 정상: 페이지 '{C.page_info(d)}' (ID {d['page_id']}), 첨부 파일 이름 {d['data_name']} · {d['viewer_name']}"
                         + (f" · 페이지 임베드 코드의 뷰어 이름 {emb}" + ("" if emb == d["viewer_name"] else " (다름: 뷰어 생략)") if emb else " · 임베드 코드 못 찾음(뷰어 올림)"))
@@ -98,14 +110,14 @@ def main():
                 ts = st.setdefault("targets", {}).setdefault(tkey(t), {})
                 todo = []
                 if a.force or ts.get("data") != dsha:
-                    todo.append(("data", d["data_name"], body, "application/json", dsha, f"{len(rows)}행"))
+                    todo.append(("data", d["data_name"], body, "application/json", dsha, f"{nrows}행"))
                 emb = C.embed_viewer(d) if vb is not None else None
                 if emb and emb != d["viewer_name"]:  # 이 페이지의 임베드 코드가 다른 이름의 뷰어를 읽으므로 뷰어는 건드리지 않고 데이터만 올린다
                     log(f"[{lab}] 뷰어 생략: 페이지의 임베드 코드는 '{emb}' 를 읽는데 설정 이름은 '{d['viewer_name']}' 입니다 (데이터만 올립니다)")
                 elif vb is not None and (a.force or ts.get("viewer") != sha(vb)):
                     todo.append(("viewer", d["viewer_name"], vb, "text/html", sha(vb), f"{len(vb) // 1024}KB"))
                 if not todo:
-                    log(f"[{lab}] 변경 없음 ({len(rows)}행)")
+                    log(f"[{lab}] 변경 없음 ({nrows}행)")
                     continue
                 for key, name, data, ctype, h, info in todo:
                     if a.dry_run:
