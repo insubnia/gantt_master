@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Gantt Master Pro</title>
-<meta name="template-version" content="0.46.8">
+<meta name="template-version" content="0.46.9">
 <meta name="google-client-id" content="">
 <meta name="theme-default" content="system">
 <link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAB9klEQVR4nMSXu0prQRSG/zWZEBDO4aQ4QjyFcPpzsBRsBVGfQBRv+AI+gJUPYGshiLdarLTwASwsRLAVGxUvYFAJBrOznLVhZBuT7JmJ2f5NLjNrfV9mD2FGI5GHdfyq5PQiCINgDICoF18R5lvT88T0POqJaivFOZTtENk319u50YhpjUB96GIYfJUjXihNRfvvAlebeoSJDpBhFNXHRILKOyg+1/WZ+eUlZBhZCS7U/ulKlJ8hQqZwiTxq9ZKf1gyz4QLz4/9S/Pp0uoyQCFvHOz4QbgWCJUgEgH54phHewUr0a8+CT/Dk9yESXgKt4MlxXwlngTR4cp6PhJOAKzw531UiVcAXnqxzkdDdgCfr0yS0D7xevUPlfAf8+ti0hvI/0fN3Eqrw+0OfdhLaFS65PxxF7eEU7VI530bv+PGnfq0k/P4HopevmZMmYE0bV6E4tIHq9SG4Xm1WBlIFFErDTfu1egR0uZVntEinmzANLtFpxVakG/BUAdskRMIF7iRgm/lIuMKdBWxTFwkfuJeAbd5OwhfuLWAhzSRC4BJlTmY38EwjLBQubG1OhifmbDYCzzQKBMWwdXxlgr9AR2Abw1ZK11aZuYyMI0xhq9IELpTieWQcYp6N2fKhbyralbuaXJfQ5QhDWH9mor1YJDn4HdfzNwAAAP//DpwwtgAAAAZJREFUAwAS7/8VEDV6fgAAAABJRU5ErkJggg==">
@@ -234,6 +234,10 @@ svg.dep path.halo.dind{stroke:var(--g);stroke-opacity:calc(.45*var(--lv))}
 .chip{display:inline-flex;align-items:center;gap:4px;padding:1px 4px 1px 7px;border:1px solid var(--line);border-radius:4px;background:var(--grp);color:var(--fg);font-size:13px;line-height:20px;white-space:nowrap}
 .chip button{all:unset;cursor:pointer;color:var(--mut);font-size:14px;line-height:1;padding:0 3px;border-radius:3px}
 .chip button:hover{color:var(--late);background:var(--bg)}
+#tbox{min-width:160px;max-width:260px}
+#chart.txt-on .tdim{opacity:.16}
+#chart .pl.thit{box-shadow:0 0 0 2px var(--dep-glow),0 0 8px 1px var(--dep-glow)}
+#chart .ms.thit{filter:drop-shadow(0 0 1.5px var(--dep-glow)) drop-shadow(0 0 4px var(--dep-glow))} /* Text 필터에 일치한 막대·마일스톤: 의존성 강조와 같은 형광 테두리 */
 .msel-dd{position:absolute;z-index:20;top:calc(100% + 4px);left:0;min-width:100%;max-height:240px;overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:4px 0;box-shadow:0 6px 20px rgba(0,0,0,.18);color:var(--fg)}
 .msel-dd div{padding:5px 10px;white-space:nowrap;cursor:pointer}
 .msel-dd div:hover,.msel-dd div.on{background:var(--plan);color:var(--bg)}
@@ -443,6 +447,12 @@ svg.dep path.halo.dind{stroke:var(--g);stroke-opacity:calc(.45*var(--lv))}
     <div class="msel" id="l1box"><span id="l1chips"></span><input id="l1in" placeholder="Click or start typing..." autocomplete="off" aria-label="L1 필터 값 선택"><div class="msel-dd" id="l1" hidden></div></div>
     <button class="rst" id="l1rst" title="필터 초기화" aria-label="필터 초기화"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8a5 5 0 1 0 1.5-3.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4 1v4h4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
   </div>
+  <div class="flt" id="tflt">
+    <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 10l4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <span class="flt-l">Text =</span>
+    <div class="msel" id="tbox"><input id="tin" placeholder="Type to highlight..." autocomplete="off" aria-label="텍스트 필터 (일치하지 않는 항목은 흐리게)" title="이름·설명·L1~L5 에 들어 있는 글자 (공백으로 나누면 모두 포함). 일치하지 않는 항목은 흐리게 (/ : 입력 칸으로, Esc: 지움)"></div>
+    <button class="rst" id="trst" title="텍스트 필터 지우기" aria-label="텍스트 필터 지우기"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8a5 5 0 1 0 1.5-3.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4 1v4h4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+  </div>
   <span class="mut" id="info"></span>
   <div class="rt">
     
@@ -510,6 +520,17 @@ function fitWidths(){const cv=document.createElement("canvas").getContext("2d");
 // Risk 강조: 주황/빨강 마일스톤 둘레에 맥동하는 원을 그리고 나머지는 흐리게 한다. 버튼은 고정(켜짐 유지), R 키는 누르는 동안만. 보기 모드에서만 쓴다.
 let RISK=false,RISKT=false;
 function riskCnt(){const L1=l1Sel(),r={r:0,o:0};M.forEach(o=>{if(isRk(o)&&(!L1.size||L1.has(o.l1)))r[o.stt]++});return r}
+// Text 필터: 이름·설명·L1~L5 에 입력한 글자(공백으로 나눈 낱말을 모두)가 들어 있지 않은 항목은 흐리게 한다 (숨기지 않음). 뷰어에도 있어야 하므로 PRO 구간 밖
+function applyTxt(){const ch=$("chart"),inp=$("tin");if(!ch||!inp)return;
+  const terms=inp.value.trim().toLowerCase().split(/\s+/).filter(Boolean),on=terms.length>0,hit=new Set(),ids=new Set();
+  if(on)M.forEach(o=>{const t=[o.text,o.name,o.desc,...o.p].join("\n").toLowerCase();if(terms.every(w=>t.includes(w))){hit.add(o.i);if(o.id)ids.add(o.id)}});
+  ch.classList.toggle("txt-on",on);
+  ch.querySelectorAll("#right [data-i],#right [data-t]").forEach(el=>{const h=hit.has(+(el.dataset.i??el.dataset.t));el.classList.toggle("tdim",on&&!h);el.classList.toggle("thit",on&&h&&el.matches(".pl,.ms"))});
+  ch.querySelectorAll("#right svg.dep path[data-a]").forEach(el=>el.classList.toggle("tdim",on&&!(ids.has(el.dataset.a)&&ids.has(el.dataset.b))))} // 의존성 선: 양쪽이 모두 일치할 때만 또렷하게
+$("tin").addEventListener("input",applyTxt);
+document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&!e.altKey&&!e.shiftKey&&(e.key==="f"||e.key==="F"||e.code==="KeyF")){e.preventDefault();$("tin").focus();$("tin").select()}}); // Ctrl/Cmd+F: 브라우저 찾기 대신 Text 필터로
+$("tin").addEventListener("keydown",e=>{if(e.key==="Escape"){e.target.value="";applyTxt();e.target.blur()}});
+$("trst").onclick=()=>{$("tin").value="";applyTxt()};
 function applyRisk(){const on=(RISK||RISKT)&&!EDIT;$("chart").classList.toggle("hl-risk",on);$("rkbtn").setAttribute("aria-pressed",RISK&&!EDIT?"true":"false")}
 function updRisk(){const b=$("rkbtn");if(!b)return;const c=riskCnt(),n=c.r+c.o;
   [["r",c.r],["o",c.o]].forEach(([k,v])=>{const e=b.querySelector(".rkc."+k);e.hidden=!v;e.textContent=v});
@@ -543,6 +564,7 @@ const KEYS=[
   ["V / E","View / Edit 모드 전환"],
   ["Ctrl/⌘ + C / V","[Edit] 복사 / 붙여넣기"],
   ["Delete","[Edit] 삭제"],
+  ["/ · Ctrl/⌘ + F","Text 필터 입력 칸으로 (Esc: 지움)"],
   ["Space","즐겨찾기·최근 DB 목록"],
   ["?","도움말"],
 ];
@@ -834,7 +856,7 @@ function vlineSpans(out,vls){return vls.map(o=>{let k=-1;o.p.forEach((v,j)=>{if(
 const PPD_MIN=1,PPD_MAX=40,PPD=lvl=>{const z=$("zoom"),lo=+z.min,hi=+z.max;return Math.round(PPD_MIN*Math.pow(PPD_MAX/PPD_MIN,(lvl-lo)/(hi-lo))*100)/100}; // 단계 수(슬라이더 min~max)는 그대로, 하루당 px 를 PPD_MIN~PPD_MAX 사이 등비로 나눈다 (단계마다 약 ×1.4)
 // 하루당 DY_PPD px 이상으로 확대하면 월 아래에 ISO 주(W23) 줄과 그 아래 날짜(일) 줄이 더해진다. 토요일은 파랑, 일요일은 빨강 음영.
 // 월 칸이 충분히 넓으면(가장 짧은 달 기준) 월 번호 뒤에 영문 약자를 붙인다: 1 (Jan), 2 (Feb) …
-const FC_BEFORE=14,FC_AFTER=7,DY_PPD=20,HW=18,MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const FC_BEFORE=14,FC_AFTER=7,DY_PPD=14,HW=18,MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const monLong=ppd=>28*ppd>=Math.max(...MON.map((n,i)=>textW(`${i+1} (${n})`,12,400)))+10;
 const moTxt=(m,long)=>long?`${m+1} (${MON[m]})`:String(m+1);
 const dowOf=d=>(d+3)%7; // 0=월 … 6=일 (1970-01-01 은 목요일)
@@ -1094,7 +1116,7 @@ function render(){shiftMode=EDIT;
         t.tl+=`<div class="pl bn ${pc}"${oidA(o)} style="left:${XC(o.s)}px;width:${bw}px;height:${h}px;top:${26-h/2}px${cr?`;background:${hexOf(cr)}`:""}"></div>`;
         if(lb)t.tl+=stk("bl",esc(o.text.split("\n")[0]),h>=14?19:26-h/2-15,14,XC(o.s),XC(o.e),lb.cx,textW(o.text.split("\n")[0],fz,600),true,`line-height:14px;font-size:${fz}px;color:${h>=14?fgFor(fill):"var(--fg)"}`,oidA(o));
         const bd=sl.du; // 기존 기간 규칙(굵은 기간 + (시작 ~ 종료)) 그대로, 마일스톤 날짜 라벨 줄에 표시. 이름과 같은 중심 x 에 가운데 정렬
-        if(bd)t.tb+=stk("dr",spanDr(o.s,o.e),34,14,XC(o.s),XC(o.e),bd.cx,drW(o.s,o.e),true)}
+        if(bd)t.tb+=stk("dr",spanDr(o.s,o.e),34,14,XC(o.s),XC(o.e),bd.cx,drW(o.s,o.e),true,"",` data-t="${o.i}"`)}
       else if(hasPl){
         const st=cls(o.st),pc=st||(o.line?"":"c"+(bi++%BARC));
         const lf=o.line&&!st?lineFill(o):null; // 이름 없는 선(Shape -/= + Name 비움): Status 색이 없으면 L1 Color
@@ -1103,7 +1125,7 @@ function render(){shiftMode=EDIT;
         const bfz=o.line?o.fz:Math.max(FZ_MIN,Math.min(fitFz(o.text,o.fz,bw-14),nls>1?lh-1:99)); // 14 = 좌우 패딩 12 + 테두리 2. 여러 줄이면 줄 높이에 맞춤
         const bar=`<div class="pl ${pc}${o.line?" ln":""}"${oidA(o)} style="left:${XC(o.s)}px;width:${bw}px;height:${bh}px;top:${bt}px;line-height:${lh}px;font-size:${bfz}px${cc}"${o.line?` title="${tip}"`:""}>${o.line?"":`<span class="pt" style="left:${LW+7}px">${nl(o.text)}</span>`}</div>`;
         if(o.line)t.tl+=bar;
-        else t.tb+=bar+stk("dr",spanDr(o.s,o.e),bt+bh+2,14,XC(o.s),XC(o.e),trk[i].lab?.get(o)??XC(o.s),drW(o.s,o.e),false)}
+        else t.tb+=bar+stk("dr",spanDr(o.s,o.e),bt+bh+2,14,XC(o.s),XC(o.e),trk[i].lab?.get(o)??XC(o.s),drW(o.s,o.e),false,"",` data-t="${o.i}"`)}
       else t.tb+=`<span class="dr" style="left:8px">${esc(o.text)} (일정 없음)</span>`;
     });
     rows+=`<div class="row${rowCls(i)}" style="height:${rh}px">${T.map((t,k)=>`<div class="tk" style="top:${trk[i].pad+k*RH}px">${t.tl}${t.tb}${t.tm}</div>`).join("")}</div>`});
@@ -1128,6 +1150,7 @@ function render(){shiftMode=EDIT;
   const dsvg=nDep?`<svg class="dep" style="top:${HH}px" width="${W}" height="${TH}"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--dep)"/></marker></defs>${dv}</svg>`:"";
   root.innerHTML=`<div id="inner"><div id="left" style="width:${LW}px"><div class="hd" style="height:${HH}px">${hdr}</div><div class="cs" style="height:${TH}px">${lc}</div>${rzs}</div><div id="right" style="width:${W}px"><div class="hd" style="height:${HH}px">${yr}${mo}${wk}${dy}${fcb}${tdp}</div>${weDiv}${rows}${svg}${vlab}${dsvg}<div class="cur" id="cur" hidden></div><div class="sel" id="sel" hidden><b></b></div></div></div>`;
   applyFocus();
+  applyTxt();
   updRisk();
   $("depsw").hidden=!nDep; // 의존 관계가 없으면 스위치도 숨김
   drawSel();if(window.__selDraw)window.__selDraw();if(window.__vsDraw)window.__vsDraw();stickVl();
@@ -1349,6 +1372,7 @@ document.addEventListener("keydown",e=>{if(e.ctrlKey||e.metaKey||e.altKey)return
   if(ARW){if(t&&t.closest&&t.closest("input[type=range]"))return; // 슬라이더는 자기 방향키 동작을 유지
     $("chart").scrollBy(ARW[0]*PAN_X,ARW[1]*PAN_Y);e.preventDefault();return}
   const k=keyOf(e);
+  if(e.key==="/"){$("tin").focus();e.preventDefault();return}
   if(k==="t"){goToday();e.preventDefault()}
   else if(k==="w"){if(view){const z=$("zoom");if(+z.value!==11){z.value=11;render()}goToday(false)}e.preventDefault()} // 오늘 + 확대 단계 11
   else if(k==="+"||k==="="){if(!EDIT&&VSEL.size)vsApply(false);else zoomStep(1);e.preventDefault()}

@@ -2,4 +2,4 @@
 
 흐름:  sources.resolve(spec) -> Source.fetch() -> Table -> checks -> build.build(Table, template, out)
 """
-__version__ = "0.46.8"
+__version__ = "0.46.9"
