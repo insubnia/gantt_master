@@ -10,7 +10,7 @@ from dataclasses import dataclass, field
 # 템플릿이 인식하는 열 이름(정규화 전). 소스가 이 이름을 그대로 쓰면 변환 없이 그려진다.
 KNOWN_COLUMNS = (
     "ID", "L1", "L2", "L3", "L4", "L5", "Name", "Start Date", "Finish Date", "Completed Date", "Shape", "Description",
-    "Status", "Figure Scale", "Color", "L1 Color", "Predecessors",
+    "Owner", "Links", "Status", "Figure Scale", "Color", "L1 Color", "Predecessors",
     "순서", "Seq",  # Notion DB 행 정렬용 (소스에서 소비, 템플릿은 사용 안 함)
 )
 REQUIRED_COLUMNS = ("L1", "Start Date", "Finish Date")

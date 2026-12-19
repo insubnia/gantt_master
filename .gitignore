@@ -13,3 +13,6 @@ confluence/*.config.json
 !confluence/*.config.example.json
 confluence/.state/
 /schedule*.json
+
+# 테스트용 데이터
+JX2_WBS.json

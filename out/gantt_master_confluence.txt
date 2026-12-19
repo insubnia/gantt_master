@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Gantt Master</title>
-<meta name="template-version" content="0.46.9">
+<meta name="template-version" content="0.46.10">
 <meta name="google-client-id" content="">
 <meta name="theme-default" content="system">
 <meta name="gantt-edit" content="off">
@@ -200,6 +200,7 @@ svg.dep path.halo.dind{stroke:var(--g);stroke-opacity:calc(.45*var(--lv))}
 .sel b{position:sticky;top:4px;display:block;width:max-content;max-width:none;margin:4px 0 0 4px;padding:2px 8px;border-radius:4px;background:var(--fg);color:var(--bg);font:600 12px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:nowrap}
 #right.dg,#right.dg *{user-select:none;-webkit-user-select:none;cursor:ew-resize!important}
 .cur{position:absolute;top:0;bottom:0;width:0;border-left:1px dashed var(--mut);z-index:3;pointer-events:none}
+#card.lk{pointer-events:auto}#card a{color:var(--dep);text-decoration:underline;word-break:break-all}
 #card{position:fixed;z-index:21;max-width:360px;min-width:200px;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);box-shadow:0 6px 22px rgb(0 0 0/.25);font-size:12px;line-height:1.5;pointer-events:none}
 #card .ct{font-size:13px;font-weight:700;padding-left:8px;border-left:4px solid var(--plan);word-break:break-word}
 #card .cp{color:var(--mut);margin:2px 0 6px 12px}
@@ -660,7 +661,7 @@ function model(rows){
   const g=(r,n)=>{const i=H.indexOf(n);return i<0?"":(r[i]||"").replace(/\r|\u2028/g,"\n").trim()}; // 셀 안 줄바꿈은 그대로 둔다
   return rows.slice(1).map((r,i)=>{
     const p=Array.from({length:MAXL},(_,j)=>g(r,"l"+(j+1)));
-    const o={i,id:g(r,"id"),p,l1:p[0],name:g(r,"name"),desc:g(r,"description"),
+    const o={i,id:g(r,"id"),p,l1:p[0],name:g(r,"name"),desc:g(r,"description"),owner:g(r,"owner"),links:g(r,"links"),
       rs:g(r,"startdate"),re:g(r,"enddate"),s:pd(g(r,"startdate")),e:pd(g(r,"enddate")),rcd:g(r,"completeddate"),cd:pd(g(r,"completeddate")),
       st:g(r,"status"),figRaw:g(r,"figurescale"),fz:12,fs:Math.min(2,Math.max(.5,parseFloat(g(r,"figurescale"))||1)),
       sd:g(r,"predecessors")}; // Predecessors: 선행 행의 ID 목록 (선행 종료 -> 이 항목 시작)
@@ -1389,7 +1390,7 @@ $("chart").addEventListener("pointerdown",e=>{
   const r=$("chart").getBoundingClientRect();if(e.clientX-r.left<view.LW||e.clientX-r.left>$("chart").clientWidth||e.clientY-r.top>$("chart").clientHeight)return; // 왼쪽 패널·스크롤바 제외
   drag={x:e.clientX,y:e.clientY,d0:dayAt(e),on:false}});
 window.addEventListener("pointermove",e=>{if(!drag)return;
-  if(!drag.on){if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<4)return;drag.on=true;$("right").classList.add("dg");hideCur();hideCard();getSelection&&getSelection().removeAllRanges()}
+  if(!drag.on){if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<4)return;drag.on=true;$("right").classList.add("dg");hideCur();hideCard(true);getSelection&&getSelection().removeAllRanges()}
   const d=dayAt(e);sel={s:Math.min(drag.d0,d),e:Math.max(drag.d0,d)};drawSel()});
 function endDrag(cancel){if(!drag)return;const was=drag.on;drag=null;const rt=$("right");rt&&rt.classList.remove("dg");
   if(!was){if(!cancel&&sel){sel=null;drawSel()}} // 그냥 클릭하면 선택 해제
@@ -1399,6 +1400,11 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&(sel||drag)){if(dra
 
 // ---- 기간 막대/띠에 마우스를 올리면 그 항목의 데이터를 카드로 보여준다 (이름, 경로, 기간, 상태, 설명, 선행/후행) ----
 const isoD=d=>new Date(d*D).toISOString().slice(0,10),nlb=x=>esc(x).replace(/\n/g,"<br>");
+// Links 열: 쉼표(또는 줄바꿈)로 여러 링크. http(s) 주소만 링크로 만들고(javascript: 등은 글자로만), 줄여 보여 주되 전체 주소는 툴팁
+const linkList=v=>String(v||"").split(/[,\n]+/).map(x=>x.trim()).filter(Boolean).map(x=>{
+  if(!/^https?:\/\/[^\s<>"]+$/i.test(x))return{url:"",label:x};
+  let u;try{u=new URL(x)}catch(e){return{url:"",label:x}}
+  const t=u.hostname.replace(/^www\./,"")+(u.pathname.length>1?u.pathname:"");return{url:u.href,label:t.length>42?t.slice(0,41)+"…":t}});
 function cardHtml(o,color){
   const byId={};M.forEach(x=>{if(x.id)byId[x.id]=x});
   const ids=v=>(v||"").split(/[,\s;]+/).filter(Boolean),dd=[];
@@ -1412,8 +1418,16 @@ function cardHtml(o,color){
   if(pre.length)dd.push(["선행",pre.map(one).join("<br>")]);
   if(suc.length)dd.push(["후행",suc.map(one).join("<br>")]);
   if(o.desc)dd.push(["설명",nlb(o.desc)]);
+  if(o.owner)dd.push(["담당",nlb(o.owner)]);
+  const lk=linkList(o.links);if(lk.length)dd.push(["링크",lk.map(l=>l.url?`<a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer" title="${esc(l.url)}">${esc(l.label)}</a>`:esc(l.label)).join("<br>")]);
   return `<div class="ct" style="border-left-color:${color}">${nlb(o.text)}</div>`+(path?`<div class="cp">${esc(path)}</div>`:"")+`<dl>${dd.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl>`}
-function hideCard(){$("card").hidden=true}
+// 링크가 있는 카드는 마우스를 옮겨 눌러 볼 수 있도록: 같은 항목 위에서는 따라다니지 않고, 막대를 벗어나도 잠깐(0.3초) 남아 있다가 카드 위에 올라가면 유지된다
+let cardT=0,cardHov=false,cardI=-1;
+function hideCard(now){clearTimeout(cardT);const c=$("card");if(c.hidden)return;
+  if(!now&&c.classList.contains("lk")){cardT=setTimeout(()=>{if(!cardHov)hideCard(true)},300);return}
+  c.hidden=true;c.classList.remove("lk");cardHov=false;cardI=-1}
+$("card").addEventListener("mouseenter",()=>{cardHov=true;clearTimeout(cardT)});
+$("card").addEventListener("mouseleave",()=>{cardHov=false;hideCard(true)});
 // 의존성 선 카드: 기본 툴팁·날짜 말풍선(#tip)과 겹치지 않도록 하나의 카드로 보인다 (선행 → 후행, 간격, 두 날짜)
 const depGap=(a,b)=>b===a?"0 (같은 날)":b>a?`+${dur(a,b-1)} (${b-a}일)`:`−${dur(b,a-1)} (${a-b}일 겹침)`;
 const oneLn=t=>esc(String(t||"").replace(/\s*\n\s*/g," ")); // 이름 안 줄바꿈(Shift+Enter)은 공백으로 이어 한 줄로 보인다
@@ -1429,17 +1443,20 @@ $("chart").addEventListener("mousemove",e=>{
   const dp=!rz&&!drag&&view&&e.target.closest&&e.target.closest("svg.dep path.hit");if(dp&&depCard(e,dp))return;
   const el=!rz&&!drag&&!EDIT&&e.target.closest&&e.target.closest(".pl[data-i]:not(.ln),.bl[data-i],.ms[data-i],.mn[data-i],.dt[data-i],.vl[data-i]"),o=el&&M[+el.dataset.i];
   if(!o){hideCard();return}
+  clearTimeout(cardT);
   const c=$("card"),sib=sel=>el.parentElement.querySelector(`${sel}[data-i="${el.dataset.i}"]`);
   let color;
   if(o.ms){ // 마일스톤·세로선: 도형(또는 세로선 색) 색을 카드 왼쪽 띠에 쓴다
     if(o.vl)color=getComputedStyle(document.documentElement).getPropertyValue("--hl").trim();
     else{const m=el.classList.contains("ms")?el:sib(".ms"),pg=m&&m.querySelector("polygon");color=m?(pg?getComputedStyle(pg).fill:getComputedStyle(m).backgroundColor):"var(--ms)"}}
   else{const bar=el.classList.contains("bl")?sib(".pl")||el:el;color=getComputedStyle(bar).backgroundColor}
+  if(cardI===o.i&&!c.hidden&&c.classList.contains("lk")){$("tip").hidden=true;return} // 링크 카드는 같은 항목 위에서 제자리에 둔다
   c.innerHTML=cardHtml(o,color);c.hidden=false;$("tip").hidden=true; // 날짜 말풍선은 카드로 대체
+  const lkc=linkList(o.links).some(l=>l.url);c.classList.toggle("lk",lkc);cardI=o.i;
   const w=c.offsetWidth,h=c.offsetHeight;
   c.style.left=Math.max(8,Math.min(e.clientX+16,innerWidth-w-8))+"px";
   c.style.top=(e.clientY+18+h>innerHeight-8?Math.max(8,e.clientY-h-14):e.clientY+18)+"px"});
-["mouseleave","wheel","scroll"].forEach(t=>$("chart").addEventListener(t,hideCard));
+["mouseleave"].forEach(t=>$("chart").addEventListener(t,()=>hideCard()));["wheel","scroll"].forEach(t=>$("chart").addEventListener(t,()=>hideCard(true)));
 
 // ---- draw.io 내보내기: 화면에 그려진 상태(필터·접힘·확대·열 너비)를 같은 좌표로 mxGraphModel XML로 만든다 ----
 const shapeSt=k=>k=="ci"?"ellipse;":k=="sq"?"rounded=0;":k=="up"?"triangle;direction=north;":k=="dn"?"triangle;direction=south;":k=="st"?"shape=mxgraph.basic.star;":"rhombus;";
