@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Gantt Master</title>
-<meta name="template-version" content="0.47.0">
+<meta name="template-version" content="0.47.1">
 <meta name="google-client-id" content="">
 <meta name="theme-default" content="system">
 <meta name="gantt-edit" content="off">
@@ -579,7 +579,8 @@ const KEYS=[
   ["Space","즐겨찾기·최근 DB 목록"],
   ["?","도움말"],
 ];
-// 데이터를 읽을 때 이름이 실제로 있는 Level AUTO_COLLAPSE_FROM(기본 4) 이상의 그룹(L4, L5)은 접힌 상태로 시작한다. 단, 하위가 모두 이름 있는 L3 는 L3 만 접고 그 바로 아래 L4 는 펼쳐 둔다.
+// 데이터를 읽을 때 이름이 실제로 있는 Level AUTO_COLLAPSE_FROM(기본 4) 그룹(L4)만 접힌 상태로 시작한다. L5 는 접지 않는다(L4 를 펼치면 L5 항목이 바로 보인다).
+// 단, 하위가 모두 이름 있는 L3 는 L4 대신 L3 만 접는다. 접힌 그룹을 펼치면 그 아래는 모두 펼쳐진 상태로 보인다.
 // L4 가 비어 있는 행(예: JX2 (CO1) 의 PROTO·M/Car 마일스톤 lane)은 L3 에 속한 것이므로 접지 않는다. L4 를 명시한 행(예: V&V)만 요약 행으로 접힌다.
 // 데이터가 L3까지면 아무것도 접히지 않고, L4/L5가 이름과 함께 추가되면 자동으로 적용된다.
 const AUTO_COLLAPSE_FROM=4;
@@ -589,9 +590,7 @@ function autoCollapse(){
   const c=AUTO_COLLAPSE_FROM-2,sub=new Map(),top=new Set();
   M.forEach(o=>{if(!o.p[c])return;const k=gk(c,o.p),g=sub.get(k)||{all:true};if(!o.p[c+1])g.all=false;sub.set(k,g)});
   sub.forEach((g,k)=>{if(g.all){collapsed.add(k);top.add(k)}});
-  M.forEach(o=>{for(let l=AUTO_COLLAPSE_FROM-1;l<MAXL;l++){if(!o.p[l])continue;
-    if(l===AUTO_COLLAPSE_FROM-1&&top.has(gk(c,o.p)))continue; // 접힌 L3 의 바로 아래 L4 는 펼친 채로 둔다
-    collapsed.add(gk(l,o.p))}})}
+  M.forEach(o=>{const l=AUTO_COLLAPSE_FROM-1;if(o.p[l]&&!top.has(gk(c,o.p)))collapsed.add(gk(l,o.p))})} // L4 만 접는다. 접힌 L3 의 아래(L4·L5)와 접힌 L4 의 아래(L5)는 모두 펼쳐 둔다
 const todayDay=()=>{const d=new Date();return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/D)}; // 오늘(이 컴퓨터의 로컬 날짜) 일 번호
 let ROWS=[]; // 파싱한 표(첫 줄 = 열 이름). 편집은 이 표의 칸을 고친 뒤 다시 그린다
 const CAN_EDIT=!document.querySelector('meta[name="gantt-edit"][content="off"]'); // 내보낸 동적 HTML 에서는 false: 편집·저장 기능 없음
@@ -648,7 +647,7 @@ const SAMPLE=(()=>{const t0=todayDay(),d=n=>n==null?"":new Date((t0+n)*D).toISOS
   row(H,"UX","","","Wireframe",-59,-10,"",{id:"H02",pre:"H01",status:"완료"});
   row(H,"UX","","","Visual Design",-9,60,"",{id:"H03",pre:"H02"});
   row(H,"Graphics","Engine","","Render Core",10,120,"",{id:"H04",pre:"H02"});
-  row(H,"Graphics","Engine","Shader","Shader Pack",30,90,"",{id:"H05",pre:"H02",desc:"L4 이름이 있으면 접힌 상태로 시작합니다 (+ 로 펼치기)"});
+  row(H,"Graphics","Engine","Shader","Shader Pack",30,90,"",{id:"H05",pre:"H02",desc:"L4 이름이 있으면 접힌 상태로 시작합니다 (+ 로 펼치기). 펼치면 그 아래 L5 는 접히지 않고 바로 보입니다"});
   row(H,"Graphics","Engine","Shader","Post FX",91,140,"",{id:"H06",pre:"H05"});
   row(H,"Graphics","Assets","","Icons & Fonts",20,85,"",{id:"H07"});
   row(H,"Integration","","","HMI Integration",121,190,"",{id:"H08",pre:"H04, H07"});
