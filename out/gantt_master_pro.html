@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Gantt Master Pro</title>
-<meta name="template-version" content="0.47.1">
+<meta name="template-version" content="0.48.0">
 <meta name="google-client-id" content="">
 <meta name="theme-default" content="system">
 <link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAB9klEQVR4nMSXu0prQRSG/zWZEBDO4aQ4QjyFcPpzsBRsBVGfQBRv+AI+gJUPYGshiLdarLTwASwsRLAVGxUvYFAJBrOznLVhZBuT7JmJ2f5NLjNrfV9mD2FGI5GHdfyq5PQiCINgDICoF18R5lvT88T0POqJaivFOZTtENk319u50YhpjUB96GIYfJUjXihNRfvvAlebeoSJDpBhFNXHRILKOyg+1/WZ+eUlZBhZCS7U/ulKlJ8hQqZwiTxq9ZKf1gyz4QLz4/9S/Pp0uoyQCFvHOz4QbgWCJUgEgH54phHewUr0a8+CT/Dk9yESXgKt4MlxXwlngTR4cp6PhJOAKzw531UiVcAXnqxzkdDdgCfr0yS0D7xevUPlfAf8+ti0hvI/0fN3Eqrw+0OfdhLaFS65PxxF7eEU7VI530bv+PGnfq0k/P4HopevmZMmYE0bV6E4tIHq9SG4Xm1WBlIFFErDTfu1egR0uZVntEinmzANLtFpxVakG/BUAdskRMIF7iRgm/lIuMKdBWxTFwkfuJeAbd5OwhfuLWAhzSRC4BJlTmY38EwjLBQubG1OhifmbDYCzzQKBMWwdXxlgr9AR2Abw1ZK11aZuYyMI0xhq9IELpTieWQcYp6N2fKhbyralbuaXJfQ5QhDWH9mor1YJDn4HdfzNwAAAP//DpwwtgAAAAZJREFUAwAS7/8VEDV6fgAAAABJRU5ErkJggg==">
@@ -207,6 +207,8 @@ svg.dep path.halo.dind{stroke:var(--g);stroke-opacity:calc(.45*var(--lv))}
 .pl.pprog::before{content:"";position:absolute;inset:0;border-radius:inherit;background:repeating-linear-gradient(135deg,rgb(255 255 255/.32) 0 3px,transparent 3px 7px);pointer-events:none} /* 진행 중(Completed Date 가 - 또는 ~): 막대 전체에 사선 무늬 */
 .pl.pdone::before{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--bg);opacity:.38;pointer-events:none} /* 완료한 기간 막대: 막대 색만 배경색 쪽으로 연하게 해 한 발 물러나 보이게 한다 (글자는 그대로) */
 .pdn{position:absolute;width:14px;height:14px;border-radius:50%;background:var(--s-ok);color:#fff;font:700 10px/14px system-ui,sans-serif;text-align:center;box-shadow:0 0 0 1.5px var(--bg);z-index:3;cursor:default}.pdn.r{background:var(--s-r)}.pdn.p{background:var(--dep)}.pdn.p::after{content:"";position:absolute;left:5px;top:3.5px;border-left:6px solid #fff;border-top:3.5px solid transparent;border-bottom:3.5px solid transparent} /* 진행 중 배지: 파란 원 + ▶ (글자 대신 CSS 도형이라 글꼴·이모지 영향 없음) */
+.pdn.x{background:var(--s-r)}.pdn.x::before,.pdn.x::after{content:"";position:absolute;left:3px;top:6px;width:8px;height:2px;background:#fff;border-radius:1px;transform:rotate(45deg)}.pdn.x::after{transform:rotate(-45deg)} /* 미착수 배지: 빨간 원 + 흰 X */
+.pl.pnst::before{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--bg);opacity:.5;pointer-events:none}.pl.pnst{outline:1.5px dashed var(--s-r);outline-offset:-1.5px} /* 미착수(Completed Date -, 시작일 경과): 연한 막대 + 빨간 점선 테두리 */
 .pdn.p.k-o{background:var(--s-o)}.pdn.p.k-r{background:var(--s-r)} /* 진행 중 기간의 기한 임박(주황)·지연(빨강) */
 .rkt{margin-left:3px;font-size:10px}.rkt.k-o{color:var(--s-o)}.rkt.k-r{color:var(--s-r)}
 #chart.hl-risk .pl.rb-r{box-shadow:0 0 0 2px var(--s-r),0 0 10px 2px var(--s-r)}#chart.hl-risk .pl.rb-o{box-shadow:0 0 0 2px var(--s-o),0 0 10px 2px var(--s-o)} /* Risk 강조 중: 막대 둘레에 상태색 테두리 + 글로우 */
@@ -555,7 +557,7 @@ $("rkbtn").addEventListener("click",()=>{RISK=!RISK;applyRisk()});
 const RK_KEY="gantt-risk-win",RK_DEF={a:7,b:null}; // Risk 기준: a = 기한 임박(앞으로 a일 이내), b = 지연 조회 범위(지난 b일 이내만 Risk 에 포함, null = 전체). 이 브라우저(localStorage)에만 저장
 let RKW={...RK_DEF};try{const v=JSON.parse(localStorage.getItem(RK_KEY)||"null");if(v&&Number.isInteger(v.a)&&v.a>=0&&v.a<=365)RKW.a=v.a;if(v&&Number.isInteger(v.b)&&v.b>=0&&v.b<=3650)RKW.b=v.b}catch(e){}
 // Risk 기준 설정: 버튼 우클릭 -> 팝오버 (임박 기준 N일, 지연 조회 범위 N일/전체). 바꾸면 바로 다시 판정하고 그린다
-function rkApply(){M.forEach(o=>{o.stt=o.ms&&!o.vl&&o.d!=null?msState(o):null;o.rst=o.prog?rstOf(o):null});try{localStorage.setItem(RK_KEY,JSON.stringify(RKW))}catch(e){}render()}
+function rkApply(){M.forEach(o=>{o.stt=o.ms&&!o.vl&&o.d!=null?msState(o):null;o.rst=o.nst?"r":o.prog?rstOf(o):null});try{localStorage.setItem(RK_KEY,JSON.stringify(RKW))}catch(e){}render()}
 function rkUi(){const d=RKW.a!==RK_DEF.a||RKW.b!==RK_DEF.b;$("rkbtn").classList.toggle("cust",d)}
 function rkPop(show){const pp=$("rkpop");if(!show){pp.hidden=true;return}
   const r=$("rkbtn").getBoundingClientRect();$("rka").value=RKW.a;$("rkb").value=RKW.b==null?"":RKW.b;$("rkb").disabled=RKW.b==null;$("rkall").checked=RKW.b==null;
@@ -627,7 +629,7 @@ const SAMPLE=(()=>{const t0=todayDay(),d=n=>n==null?"":new Date((t0+n)*D).toISOS
   const A="Program Alpha",B="Platform SW",C="Validation";
   // 기간 막대: 완료(초록)/진행/지연(빨강), 설명, 의존성, 서로 겹치는 막대(트랙 분리)
   row(A,"Design","","","Concept",-150,-85,"",{id:"A01",cdone:-92,l1c:"#002c5f",desc:"Completed Date 가 종료일보다 이르면 초록 ✓ 와 완료일 세로 표식이 붙고 막대는 연해집니다"});
-  row(A,"Design","","","Detailed Design",-84,20,"",{id:"A02",pre:"A01",cds:"~",owner:"Alex Kim",links:"https://example.com/design-spec, https://example.com/design-review",desc:"Completed Date 가 ~ (또는 -) 이면 진행 중: 사선 무늬와 파란 ▶ 배지. 마우스를 올리면 담당·링크가 보이고, 더블클릭하면 첫 링크가 새 탭으로 열립니다"});
+  row(A,"Design","","","Detailed Design",-84,20,"",{id:"A02",pre:"A01",cds:"~",owner:"Alex Kim",links:"https://example.com/design-spec, https://example.com/design-review",desc:"Completed Date 가 ~ 이면 정상 진행 중: 사선 무늬와 파란 ▶ 배지. 마우스를 올리면 담당·링크가 보이고, 더블클릭하면 첫 링크가 새 탭으로 열립니다"});
   row(A,"Development","Platform","","Core Module A",36,110,"",{id:"B01",pre:"A03",status:"지연"});
   row(A,"Development","Platform","","Core Module B",40,140,"",{id:"B02",pre:"A03",color:"#e07b00",desc:"Color 열에 색을 적으면 이 막대만 그 색으로 칠합니다"});
   row(A,"Development","Platform","","Integration",141,200,"",{id:"B03",pre:"B01, B02"});
@@ -647,7 +649,7 @@ const SAMPLE=(()=>{const t0=todayDay(),d=n=>n==null?"":new Date((t0+n)*D).toISOS
   row(A,"Milestones","","","Release",null,260,"*",{desc:"별은 강조용이라 더 크게 그려집니다"});
   row(A,"Milestones","","","Code Freeze",null,230,"|",{desc:"Shape 가 | 이면 그룹 전체에 걸친 세로선입니다"});
   row(B,"Kernel","","","Boot",-60,-10,"",{id:"D01",cdone:-10,l1c:"#00796b",owner:"Jamie Lee",desc:"종료일 당일에 완료하면 초록 ✓ (표식 없음)"});
-  row(B,"Kernel","","","Scheduler",-9,70,"",{id:"D02",pre:"D01",cds:"-",owner:"Jamie Lee",desc:"위의 Text 필터에 Jamie 를 입력하면 일치하지 않는 항목이 흐려집니다 (/ 또는 Ctrl/⌘+F 로 입력 칸 이동)"});
+  row(B,"Kernel","","","Scheduler",-9,70,"",{id:"D02",pre:"D01",cds:"~",owner:"Jamie Lee",desc:"위의 Text 필터에 Jamie 를 입력하면 일치하지 않는 항목이 흐려집니다 (/ 또는 Ctrl/⌘+F 로 입력 칸 이동)"});
   row(B,"Kernel","","","Memory",20,110,"",{id:"D03",pre:"D01"});
   row(B,"Kernel","","","Power",71,150,"",{id:"D04",pre:"D02"});
   row(B,"Drivers","","","Firmware Update",-70,-20,"",{cdone:-5,owner:"Sam Park",links:"https://example.com/fw-notes",desc:"종료일보다 늦게 완료하면 빨강 ✓ 와 완료일 세로 표식 (지연)"});
@@ -676,6 +678,7 @@ const SAMPLE=(()=>{const t0=todayDay(),d=n=>n==null?"":new Date((t0+n)*D).toISOS
   row(H,"Integration","","","HMI Integration",121,190,"",{id:"H08",pre:"H04, H07"});
   row(H,"Integration","","","Usability Test",191,230,"",{id:"H09",pre:"H08"});
   row(H,"UX","","","Accessibility Review",-20,-3,"",{cds:"~",owner:"Alex Kim",desc:"진행 중(~)인데 종료일이 지나면 ▶ 배지가 빨강이 되고 기간 옆에 D+3 처럼 지난 일수가 붙습니다. 위의 Risk 를 켜면 막대에 빨간 테두리가 생깁니다"});
+  row(H,"UX","","","Voice Prompt Tuning",-12,18,"",{cds:"-",owner:"Alex Kim",desc:"Completed Date 가 - 이고 시작일이 지났으면 미착수: 연한 점선 막대와 빨간 X 배지, 기간 옆에 Not Started D+12 처럼 시작일에서 지난 일수가 붙습니다 (Risk 대상). 시작일 전의 - 는 그냥 예정입니다"});
   row(B,"Drivers","","","Touch Panel",-10,4,"",{cds:"~",owner:"Sam Park",desc:"진행 중(~)이고 종료일이 7일 안이면 주황 ▶ 배지와 D-4 처럼 남은 일수가 붙습니다 (Risk 대상)"});
   row(H,"Integration","","","Rollout (Pilot fleet)",231,245,"",{desc:"같은 이름 계열(Rollout)에 괄호로 세부 작업을 구분한 막대는 한 줄에 이어서 놓입니다. 괄호 글자가 여러 막대에 되풀이될 때만 KR/NA 같은 구분 태그로 보고 줄을 나눕니다"});
   row(H,"Integration","","","Rollout (Dealer demo)",246,260);
@@ -734,8 +737,10 @@ function model(rows){
     o.late=o.ms&&o.d!=null&&o.cd!=null&&o.cd>o.d; // 기한을 넘겨 완료한 마일스톤: 보기 모드에서는 Completed Date 위치에 그리고 원래 기한 자리에 흐린 표시를 남긴다
     o.stt=o.ms&&!o.vl&&o.d!=null?msState(o):null; // 세로선(Shape |)은 도형이 없어 신호등 대상이 아니다 // 마일스톤 기한 상태 (Finish 와 Completed Date·오늘 비교, 해당 없으면 null = 기본색)
     o.pst=!o.ms&&!o.vl&&o.s!=null&&o.e!=null&&o.cd!=null?(o.cd<=o.e?"ok":"r"):null; // 기간(막대)의 완료 상태: Completed Date 가 있을 때만. Risk 는 완료된 기간은 보지 않는다(이미 ✓ 배지가 있음)
-    o.prog=!o.ms&&!o.vl&&o.s!=null&&o.e!=null&&/^[-~～–—]$/.test(o.rcd.trim()); // 기간의 Completed Date 가 - 또는 ~ 이면 진행 중
-    o.rst=o.prog?rstOf(o):null; // 진행 중(~) 기간의 기한 상태: 종료일이 지났으면 r(지연), 7일 이내면 o(임박). 마일스톤 기한 상태(stt)와 같은 기준 — Risk 강조 대상
+    const pm=!o.ms&&!o.vl&&o.s!=null&&o.e!=null?o.rcd.trim():"";
+    o.prog=/^[~～]$/.test(pm); // 기간의 Completed Date 가 ~ 이면 착수해서 정상 진행 중
+    o.nst=/^[-–—]$/.test(pm)&&o.s<todayDay(); // - 이면 미착수: 시작일이 지났는데 착수하지 않은 항목 (시작일 전의 - 는 그냥 예정이라 표시하지 않는다)
+    o.rst=o.nst?"r":o.prog?rstOf(o):null; // 진행 중(~) 기간의 기한 상태: 종료일이 지났으면 r(지연), 7일 이내면 o(임박). 마일스톤 기한 상태(stt)와 같은 기준 — Risk 강조 대상
     o.text=o.name||[...p].reverse().find(Boolean)||"";
     o.color=g(r,"color")||g(r,"색상")||g(r,"색");
     o.l1c=g(r,"l1color")||g(r,"l1색상"); // L1 그룹 색 (색 이름 또는 hex). 같은 L1 의 아무 행에나 한 번 적으면 된다
@@ -983,7 +988,7 @@ const MS_LH=14; // 마일스톤 이름 한 줄 높이(px). 이름의 맨 아랫�
 const DUE_O=()=>RKW.a;
 const msState=o=>{if(o.cd!=null)return o.cd<=o.d?"ok":"r";const n=o.d-todayDay();return n<0?"r":n<=DUE_O()?"o":null};
 const rstOf=o=>{const n=o.e-todayDay();return n<0?"r":n<=DUE_O()?"o":null};
-const rstTxt=o=>{const n=o.e-todayDay();return n<0?"D+"+-n:n?"D-"+n:"D-Day"}; // 기간 라벨 뒤에 붙는 짧은 문구
+const rstTxt=o=>{if(o.nst)return"Not Started D+"+(todayDay()-o.s);const n=o.e-todayDay();return n<0?"D+"+-n:n?"D-"+n:"D-Day"}; // 기간 라벨 뒤에 붙는 짧은 문구
 const stText=o=>{if(!o.stt)return"";if(o.cd!=null)return o.stt==="ok"?(o.d-o.cd?o.d-o.cd+"일 일찍 완료":"기한 당일 완료")+" · <b class=\"sk-ok\">기한 준수</b>":o.cd-o.d+"일 늦게 완료 · <b class=\"sk-r\">지연</b>";
   const n=o.d-todayDay();return n<0?`미완료 · ${-n}일 지남 · <b class="sk-r">지연</b>`:`미완료 · ${n?n+"일 남음":"오늘 마감"} · <b class="sk-o">기한 임박</b>`};
 const shifted=o=>o.late&&!EDIT; // 편집 모드에서는 값을 고치는 칸(Finish)과 위치가 같아야 하므로 이월 표시를 하지 않는다
@@ -1146,7 +1151,7 @@ function render(){shiftMode=EDIT;
       fcb=`<svg class="fcb" style="left:${x0}px;top:${ft}px;width:${w}px" viewBox="0 0 ${w} 9"><path d="M1 8Q1 4 ${1+r} 4H${w-1-r}Q${w-1} 4 ${w-1} 8"/></svg>`}}
   const weDiv=`<div class="we" style="top:${HH}px;width:${W}px;height:${TH}px">${mb}${we}</div>`;
   let rows=TP?`<div style="height:${TP}px"></div>`:"";const flat=[];
-  const pdMk=(o,top,h)=>{if(o.prog)return `<span class="pdn p${o.rst?" k-"+o.rst:""}" data-t="${o.i}" style="left:${XC(o.e)-7}px;top:${top+h/2-7}px"></span>`;if(!o.pst)return"";const c=o.pst==="r"?" r":"";
+  const pdMk=(o,top,h)=>{if(o.nst)return `<span class="pdn x" data-t="${o.i}" style="left:${XC(o.e)-7}px;top:${top+h/2-7}px"></span>`;if(o.prog)return `<span class="pdn p${o.rst?" k-"+o.rst:""}" data-t="${o.i}" style="left:${XC(o.e)-7}px;top:${top+h/2-7}px"></span>`;if(!o.pst)return"";const c=o.pst==="r"?" r":"";
     return `<span class="pdn${c}" data-t="${o.i}" style="left:${XC(o.e)-7}px;top:${top+h/2-7}px">✓</span>`+(o.cd!==o.e?`<i class="pcd${c}" data-t="${o.i}" style="left:${XC(o.cd)-1}px;top:${top-3}px;height:${h+6}px"></i>`:"")}; // 기간 완료: 끝에 ✓, 완료일이 종료일과 다르면 그 날짜에 세로 표식
   const tipOf=o=>esc([o.id,o.text,o.desc,o.st].filter(Boolean).join(" | "));
   out.forEach((row,i)=>{
@@ -1154,7 +1159,7 @@ function render(){shiftMode=EDIT;
     if(row.sum){let a0=null,b0=null;
       row.its.forEach(o=>[o.ms?o.d:o.s,o.ms?o.d:o.e].forEach(v=>{if(v!=null){a0=a0==null?v:Math.min(a0,v);b0=b0==null?v:Math.max(b0,v)}}));
       if(a0!=null){tl+=`<div class="sm" style="left:${XC(a0)}px;width:${Math.max(2,(b0-a0)*ppd)}px"></div><span class="dr" style="left:${XC(b0)+6}px">${row.cnt}개 행 · ${spanDr(a0,b0)}</span>`}
-      row.its.forEach(o=>{if(o.ms)tm+=msEl(o,XC(dvd(o)),"sm2","");else if(o.rst)tm+=`<span class="rkr st-${o.rst}" style="left:${XC(o.e)}px;top:14px"></span><div class="ms sm2 rk st-${o.rst}" style="left:${XC(o.e)-4}px" title="진행 중 · 종료 ${fmd(o.e)} (${rstTxt(o)})"></div>`});
+      row.its.forEach(o=>{if(o.ms)tm+=msEl(o,XC(dvd(o)),"sm2","");else if(o.rst)tm+=`<span class="rkr st-${o.rst}" style="left:${XC(o.e)}px;top:14px"></span><div class="ms sm2 rk st-${o.rst}" style="left:${XC(o.e)-4}px" title="${o.nst?"미착수":"진행 중"} · ${o.nst?"시작 "+fmd(o.s):"종료 "+fmd(o.e)} (${rstTxt(o)})"></div>`});
       rows+=`<div class="row${rowCls(i)} sumr" style="height:${rh}px">${trk[i].pad?`<div class="tk" style="top:${trk[i].pad}px">${tl}${tm}</div>`:tl+tm}</div>`;return}
     const T=Array.from({length:trk[i].n},()=>({tl:"",tb:"",tm:""}));
     row.its.forEach(o=>{const k=trk[i].tk.get(o)??trk[i].c,t=T[k];flat.push({o,i,tk:k});const tip=tipOf(o);
@@ -1167,7 +1172,7 @@ function render(){shiftMode=EDIT;
         const st=cls(o.st),pc=st||"c"+(bi++%BARC),h=Math.round((o.bandSh||14)*o.fs),cr=rgbOf(o.color)||(st?null:lineFill(o)),fz=Math.min(o.fz,11);
         const fill=cr||rgbOf(getComputedStyle(root).getPropertyValue(st?"--"+st:"--b"+pc.slice(1)))||[47,111,115]; // 띠 실제 색 (글자 대비 계산용)
         const bw=Math.max(2,(o.e-o.s)*ppd),sl=bandSlots(o,row.its,XC,fz),lb=sl.nm,btip=`${tip} | ${span(o.s,o.e)}`;
-        t.tl+=`<div class="pl bn ${pc}${o.rst?" rk rb-"+o.rst:""}${o.pst?" pdone":""}${o.prog?" pprog":""}"${oidA(o)} style="left:${XC(o.s)}px;width:${bw}px;height:${h}px;top:${26-h/2}px${cr?`;background:${hexOf(cr)}`:""}"></div>`+pdMk(o,26-h/2,h);
+        t.tl+=`<div class="pl bn ${pc}${o.rst?" rk rb-"+o.rst:""}${o.pst?" pdone":""}${o.prog?" pprog":""}${o.nst?" pnst":""}"${oidA(o)} style="left:${XC(o.s)}px;width:${bw}px;height:${h}px;top:${26-h/2}px${cr?`;background:${hexOf(cr)}`:""}"></div>`+pdMk(o,26-h/2,h);
         if(lb)t.tl+=stk("bl",esc(o.text.split("\n")[0]),h>=14?19:26-h/2-15,14,XC(o.s),XC(o.e),lb.cx,textW(o.text.split("\n")[0],fz,600),true,`line-height:14px;font-size:${fz}px;color:${h>=14?fgFor(fill):"var(--fg)"}`,oidA(o));
         const bd=sl.du; // 기존 기간 규칙(굵은 기간 + (시작 ~ 종료)) 그대로, 마일스톤 날짜 라벨 줄에 표시. 이름과 같은 중심 x 에 가운데 정렬
         if(bd)t.tb+=stk(o.rst?"dr rk":"dr",drOf(o),34,14,XC(o.s),XC(o.e),bd.cx,drWo(o),true,"",` data-t="${o.i}"`)}
@@ -1177,7 +1182,7 @@ function render(){shiftMode=EDIT;
         const cc=lf?`;background:${hexOf(lf)}`:!o.line&&o.color&&/^(#[0-9a-f]{3,8}|[a-z]{3,20})$/i.test(o.color)?`;background:${o.color};color:${txt(o.color)}`:"";
         const bw=Math.max(2,(o.e-o.s)*ppd),nls=o.text.split("\n").length,lh=o.line?bh:Math.floor((bh-2)/nls);
         const bfz=o.line?o.fz:Math.max(FZ_MIN,Math.min(fitFz(o.text,o.fz,bw-14),nls>1?lh-1:99)); // 14 = 좌우 패딩 12 + 테두리 2. 여러 줄이면 줄 높이에 맞춤
-        const bar=`<div class="pl ${pc}${o.line?" ln":""}${o.rst?" rk rb-"+o.rst:""}${o.pst?" pdone":""}${o.prog?" pprog":""}"${oidA(o)} style="left:${XC(o.s)}px;width:${bw}px;height:${bh}px;top:${bt}px;line-height:${lh}px;font-size:${bfz}px${cc}"${o.line?` title="${tip}"`:""}>${o.line?"":`<span class="pt" style="left:${LW+7}px">${nl(o.text)}</span>`}</div>`;
+        const bar=`<div class="pl ${pc}${o.line?" ln":""}${o.rst?" rk rb-"+o.rst:""}${o.pst?" pdone":""}${o.prog?" pprog":""}${o.nst?" pnst":""}"${oidA(o)} style="left:${XC(o.s)}px;width:${bw}px;height:${bh}px;top:${bt}px;line-height:${lh}px;font-size:${bfz}px${cc}"${o.line?` title="${tip}"`:""}>${o.line?"":`<span class="pt" style="left:${LW+7}px">${nl(o.text)}</span>`}</div>`;
         if(o.line)t.tl+=bar+pdMk(o,bt,bh);
         else t.tb+=bar+pdMk(o,bt,bh)+stk(o.rst?"dr rk":"dr",drOf(o),bt+bh+2,14,XC(o.s),XC(o.e),trk[i].lab?.get(o)??XC(o.s),drWo(o),false,"",` data-t="${o.i}"`)}
       else t.tb+=`<span class="dr" style="left:8px">${esc(o.text)} (일정 없음)</span>`;
@@ -1490,7 +1495,8 @@ function cardHtml(o,color){
   if(o.ms&&o.stt)dd.push(["상태",(o.cd!=null?isoD(o.cd)+" · ":"")+stText(o)]);
   else if(o.s!=null&&o.e!=null)dd.push(["기간",`${isoD(o.s)} ~ ${isoD(o.e)}<br><b>${dur(o.s,o.e)}</b> · ${o.e-o.s+1}일`]);
   if(o.st)dd.push(["상태",nlb(o.st)]);
-  if(o.prog)dd.push(["완료","<b>진행 중</b>"+(o.rst?(()=>{const n=o.e-todayDay();return n<0?` · ${-n}일 지남 · <b class="sk-r">지연</b>`:` · ${n?n+"일 남음":"오늘 마감"} · <b class="sk-o">기한 임박</b>`})():"")]);
+  if(o.nst)dd.push(["완료",`<b class="sk-r">미착수</b> · 시작일에서 ${todayDay()-o.s}일 지남`+(o.e<todayDay()?` · 종료일도 ${todayDay()-o.e}일 지남`:"")]);
+  else if(o.prog)dd.push(["완료","<b>진행 중</b>"+(o.rst?(()=>{const n=o.e-todayDay();return n<0?` · ${-n}일 지남 · <b class="sk-r">지연</b>`:` · ${n?n+"일 남음":"오늘 마감"} · <b class="sk-o">기한 임박</b>`})():"")]);
   if(o.pst)dd.push(["완료",`${isoD(o.cd)} (${WD[new Date(o.cd*D).getUTCDay()]}) · `+(o.pst==="ok"?(o.e-o.cd?o.e-o.cd+"일 일찍 완료":"기한 당일 완료")+' · <b class="sk-ok">기한 준수</b>':o.cd-o.e+'일 늦게 완료 · <b class="sk-r">지연</b>')]);
   const pre=ids(o.sd).map(i=>byId[i]).filter(Boolean),suc=M.filter(x=>x.id&&ids(x.sd).includes(o.id));
   if(pre.length)dd.push(["선행",pre.map(one).join("<br>")]);
