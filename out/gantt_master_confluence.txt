@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Gantt Master</title>
-<meta name="template-version" content="0.48.0">
+<meta name="template-version" content="0.48.1">
 <meta name="google-client-id" content="">
 <meta name="theme-default" content="system">
 <meta name="gantt-edit" content="off">
@@ -210,7 +210,7 @@ svg.dep path.halo.dind{stroke:var(--g);stroke-opacity:calc(.45*var(--lv))}
 .pl.pdone::before{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--bg);opacity:.38;pointer-events:none} /* 완료한 기간 막대: 막대 색만 배경색 쪽으로 연하게 해 한 발 물러나 보이게 한다 (글자는 그대로) */
 .pdn{position:absolute;width:14px;height:14px;border-radius:50%;background:var(--s-ok);color:#fff;font:700 10px/14px system-ui,sans-serif;text-align:center;box-shadow:0 0 0 1.5px var(--bg);z-index:3;cursor:default}.pdn.r{background:var(--s-r)}.pdn.p{background:var(--dep)}.pdn.p::after{content:"";position:absolute;left:5px;top:3.5px;border-left:6px solid #fff;border-top:3.5px solid transparent;border-bottom:3.5px solid transparent} /* 진행 중 배지: 파란 원 + ▶ (글자 대신 CSS 도형이라 글꼴·이모지 영향 없음) */
 .pdn.x{background:var(--s-r)}.pdn.x::before,.pdn.x::after{content:"";position:absolute;left:3px;top:6px;width:8px;height:2px;background:#fff;border-radius:1px;transform:rotate(45deg)}.pdn.x::after{transform:rotate(-45deg)} /* 미착수 배지: 빨간 원 + 흰 X */
-.pl.pnst::before{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--bg);opacity:.5;pointer-events:none}.pl.pnst{outline:1.5px dashed var(--s-r);outline-offset:-1.5px} /* 미착수(Completed Date -, 시작일 경과): 연한 막대 + 빨간 점선 테두리 */
+.pl.pnst{outline:1.5px dashed var(--s-r);outline-offset:-1.5px}.pl.pnst::before{content:"";position:absolute;left:0;top:0;bottom:0;width:min(100%,var(--nw,100%));background:repeating-linear-gradient(45deg,color-mix(in srgb,var(--s-r) 70%,transparent) 0 3px,transparent 3px 7px);pointer-events:none} /* 미착수(Completed Date -, 시작일 경과): 막대 색은 그대로(연하게 하는 건 완료 전용), 시작일~오늘 구간에만 빨간 45° 사선 + 빨간 점선 테두리 */
 .pdn.p.k-o{background:var(--s-o)}.pdn.p.k-r{background:var(--s-r)} /* 진행 중 기간의 기한 임박(주황)·지연(빨강) */
 .rkt{margin-left:3px;font-size:10px}.rkt.k-o{color:var(--s-o)}.rkt.k-r{color:var(--s-r)}
 #chart.hl-risk .pl.rb-r{box-shadow:0 0 0 2px var(--s-r),0 0 10px 2px var(--s-r)}#chart.hl-risk .pl.rb-o{box-shadow:0 0 0 2px var(--s-o),0 0 10px 2px var(--s-o)} /* Risk 강조 중: 막대 둘레에 상태색 테두리 + 글로우 */
@@ -655,7 +655,8 @@ const SAMPLE=(()=>{const t0=todayDay(),d=n=>n==null?"":new Date((t0+n)*D).toISOS
   row(H,"Integration","","","HMI Integration",121,190,"",{id:"H08",pre:"H04, H07"});
   row(H,"Integration","","","Usability Test",191,230,"",{id:"H09",pre:"H08"});
   row(H,"UX","","","Accessibility Review",-20,-3,"",{cds:"~",owner:"Alex Kim",desc:"진행 중(~)인데 종료일이 지나면 ▶ 배지가 빨강이 되고 기간 옆에 D+3 처럼 지난 일수가 붙습니다. 위의 Risk 를 켜면 막대에 빨간 테두리가 생깁니다"});
-  row(H,"UX","","","Voice Prompt Tuning",-12,18,"",{cds:"-",owner:"Alex Kim",desc:"Completed Date 가 - 이고 시작일이 지났으면 미착수: 연한 점선 막대와 빨간 X 배지, 기간 옆에 Not Started D+12 처럼 시작일에서 지난 일수가 붙습니다 (Risk 대상). 시작일 전의 - 는 그냥 예정입니다"});
+  row(H,"UX","","","Voice Prompt Tuning",-12,18,"",{cds:"-",owner:"Alex Kim",desc:"Completed Date 가 - 이고 시작일이 지났으면 미착수: 시작일~오늘 구간에 빨간 사선, 점선 테두리, 빨간 X 배지, 기간 옆에 Not Started D+12 처럼 시작일에서 지난 일수가 붙습니다 (Risk 대상). 시작일 전의 - 는 그냥 예정입니다"});
+  row(B,"Drivers","","","OTA Client",-30,-6,"",{cds:"-",owner:"Sam Park",desc:"미착수(-)인데 종료일도 지난 경우: 막대 전체에 빨간 사선, 기간 옆에 Not Started D+30"});
   row(B,"Drivers","","","Touch Panel",-10,4,"",{cds:"~",owner:"Sam Park",desc:"진행 중(~)이고 종료일이 7일 안이면 주황 ▶ 배지와 D-4 처럼 남은 일수가 붙습니다 (Risk 대상)"});
   row(H,"Integration","","","Rollout (Pilot fleet)",231,245,"",{desc:"같은 이름 계열(Rollout)에 괄호로 세부 작업을 구분한 막대는 한 줄에 이어서 놓입니다. 괄호 글자가 여러 막대에 되풀이될 때만 KR/NA 같은 구분 태그로 보고 줄을 나눕니다"});
   row(H,"Integration","","","Rollout (Dealer demo)",246,260);
@@ -1128,7 +1129,7 @@ function render(){shiftMode=EDIT;
       fcb=`<svg class="fcb" style="left:${x0}px;top:${ft}px;width:${w}px" viewBox="0 0 ${w} 9"><path d="M1 8Q1 4 ${1+r} 4H${w-1-r}Q${w-1} 4 ${w-1} 8"/></svg>`}}
   const weDiv=`<div class="we" style="top:${HH}px;width:${W}px;height:${TH}px">${mb}${we}</div>`;
   let rows=TP?`<div style="height:${TP}px"></div>`:"";const flat=[];
-  const pdMk=(o,top,h)=>{if(o.nst)return `<span class="pdn x" data-t="${o.i}" style="left:${XC(o.e)-7}px;top:${top+h/2-7}px"></span>`;if(o.prog)return `<span class="pdn p${o.rst?" k-"+o.rst:""}" data-t="${o.i}" style="left:${XC(o.e)-7}px;top:${top+h/2-7}px"></span>`;if(!o.pst)return"";const c=o.pst==="r"?" r":"";
+  const pdMk=(o,top,h)=>{if(o.nst){return `<span class="pdn x" data-t="${o.i}" style="left:${XC(o.e)-7}px;top:${top+h/2-7}px"></span>`}if(o.prog)return `<span class="pdn p${o.rst?" k-"+o.rst:""}" data-t="${o.i}" style="left:${XC(o.e)-7}px;top:${top+h/2-7}px"></span>`;if(!o.pst)return"";const c=o.pst==="r"?" r":"";
     return `<span class="pdn${c}" data-t="${o.i}" style="left:${XC(o.e)-7}px;top:${top+h/2-7}px">✓</span>`+(o.cd!==o.e?`<i class="pcd${c}" data-t="${o.i}" style="left:${XC(o.cd)-1}px;top:${top-3}px;height:${h+6}px"></i>`:"")}; // 기간 완료: 끝에 ✓, 완료일이 종료일과 다르면 그 날짜에 세로 표식
   const tipOf=o=>esc([o.id,o.text,o.desc,o.st].filter(Boolean).join(" | "));
   out.forEach((row,i)=>{
@@ -1149,7 +1150,7 @@ function render(){shiftMode=EDIT;
         const st=cls(o.st),pc=st||"c"+(bi++%BARC),h=Math.round((o.bandSh||14)*o.fs),cr=rgbOf(o.color)||(st?null:lineFill(o)),fz=Math.min(o.fz,11);
         const fill=cr||rgbOf(getComputedStyle(root).getPropertyValue(st?"--"+st:"--b"+pc.slice(1)))||[47,111,115]; // 띠 실제 색 (글자 대비 계산용)
         const bw=Math.max(2,(o.e-o.s)*ppd),sl=bandSlots(o,row.its,XC,fz),lb=sl.nm,btip=`${tip} | ${span(o.s,o.e)}`;
-        t.tl+=`<div class="pl bn ${pc}${o.rst?" rk rb-"+o.rst:""}${o.pst?" pdone":""}${o.prog?" pprog":""}${o.nst?" pnst":""}"${oidA(o)} style="left:${XC(o.s)}px;width:${bw}px;height:${h}px;top:${26-h/2}px${cr?`;background:${hexOf(cr)}`:""}"></div>`+pdMk(o,26-h/2,h);
+        t.tl+=`<div class="pl bn ${pc}${o.rst?" rk rb-"+o.rst:""}${o.pst?" pdone":""}${o.prog?" pprog":""}${o.nst?" pnst":""}"${oidA(o)} style="left:${XC(o.s)}px;width:${bw}px;height:${h}px;top:${26-h/2}px${o.nst?`;--nw:${XC(todayDay())-XC(o.s)}px`:""}${cr?`;background:${hexOf(cr)}`:""}"></div>`+pdMk(o,26-h/2,h);
         if(lb)t.tl+=stk("bl",esc(o.text.split("\n")[0]),h>=14?19:26-h/2-15,14,XC(o.s),XC(o.e),lb.cx,textW(o.text.split("\n")[0],fz,600),true,`line-height:14px;font-size:${fz}px;color:${h>=14?fgFor(fill):"var(--fg)"}`,oidA(o));
         const bd=sl.du; // 기존 기간 규칙(굵은 기간 + (시작 ~ 종료)) 그대로, 마일스톤 날짜 라벨 줄에 표시. 이름과 같은 중심 x 에 가운데 정렬
         if(bd)t.tb+=stk(o.rst?"dr rk":"dr",drOf(o),34,14,XC(o.s),XC(o.e),bd.cx,drWo(o),true,"",` data-t="${o.i}"`)}
@@ -1159,7 +1160,7 @@ function render(){shiftMode=EDIT;
         const cc=lf?`;background:${hexOf(lf)}`:!o.line&&o.color&&/^(#[0-9a-f]{3,8}|[a-z]{3,20})$/i.test(o.color)?`;background:${o.color};color:${txt(o.color)}`:"";
         const bw=Math.max(2,(o.e-o.s)*ppd),nls=o.text.split("\n").length,lh=o.line?bh:Math.floor((bh-2)/nls);
         const bfz=o.line?o.fz:Math.max(FZ_MIN,Math.min(fitFz(o.text,o.fz,bw-14),nls>1?lh-1:99)); // 14 = 좌우 패딩 12 + 테두리 2. 여러 줄이면 줄 높이에 맞춤
-        const bar=`<div class="pl ${pc}${o.line?" ln":""}${o.rst?" rk rb-"+o.rst:""}${o.pst?" pdone":""}${o.prog?" pprog":""}${o.nst?" pnst":""}"${oidA(o)} style="left:${XC(o.s)}px;width:${bw}px;height:${bh}px;top:${bt}px;line-height:${lh}px;font-size:${bfz}px${cc}"${o.line?` title="${tip}"`:""}>${o.line?"":`<span class="pt" style="left:${LW+7}px">${nl(o.text)}</span>`}</div>`;
+        const bar=`<div class="pl ${pc}${o.line?" ln":""}${o.rst?" rk rb-"+o.rst:""}${o.pst?" pdone":""}${o.prog?" pprog":""}${o.nst?" pnst":""}"${oidA(o)} style="left:${XC(o.s)}px;width:${bw}px;height:${bh}px;top:${bt}px;${o.nst?`--nw:${XC(todayDay())-XC(o.s)}px;`:""}line-height:${lh}px;font-size:${bfz}px${cc}"${o.line?` title="${tip}"`:""}>${o.line?"":`<span class="pt" style="left:${LW+7}px">${nl(o.text)}</span>`}</div>`;
         if(o.line)t.tl+=bar+pdMk(o,bt,bh);
         else t.tb+=bar+pdMk(o,bt,bh)+stk(o.rst?"dr rk":"dr",drOf(o),bt+bh+2,14,XC(o.s),XC(o.e),trk[i].lab?.get(o)??XC(o.s),drWo(o),false,"",` data-t="${o.i}"`)}
       else t.tb+=`<span class="dr" style="left:8px">${esc(o.text)} (일정 없음)</span>`;
