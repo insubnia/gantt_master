@@ -9,13 +9,13 @@
 - `make_gantt.py` — 진입점. 상단 docstring 의 "변경 이력"이 릴리스 노트
 - `gantt/` — `build.py`(템플릿에 데이터 내장, `TEMPLATE_VERSION`), `table.py`(`KNOWN_COLUMNS`), `sources/`, `checks.py`, `holidays.py`
 - `confluence/` — 읽기 전용 Viewer 를 Confluence 로 올리는 자동화 (`sync.py`, `install_schedule.py`, 대상별 Apps Script 주소·토큰)
-- `out/` — 추적하는 산출물 3개: `gantt_master_pro.html`, `gantt_master_confluence.html`, `gantt_master_confluence.txt` (뒤 둘은 내용 동일)
+- `out/` — 추적하는 산출물 2개: `gantt_master_pro.html`, `gantt_master_confluence.html`. (`gantt_master_confluence.txt` 는 쓰지 않기로 해 만들지 않는다. Notion 시험용 `gantt_master_pro_test.html` 생성 기능도 제거했다)
 
 Viewer 는 빌드 때 `PRO` 영역을 제거하므로, **보기(View) 모드 기능은 PRO 영역 밖에** 있어야 Viewer 에도 들어간다 (`CAN_EDIT=false`).
 
 ## 빌드·테스트
-- 빌드: `/opt/homebrew/bin/python3.13 make_gantt.py` (3개 산출물 생성). 네트워크가 필요한 빌드(Google Sheet 등)는 반드시 homebrew python 3.13 을 쓴다 — pyenv 기본 파이썬은 `ssl` 모듈이 깨져 있을 수 있다.
-- **`template/`·`gantt/`·`make_gantt.py` 를 고치는 모든 요청은 끝날 때 반드시 `out/` 3개 파일을 다시 빌드한다** (커밋 여부와 무관). 빌드 후 변경 코드가 `out/` 에 들어갔는지(grep)와 수정 시각을 확인하고 보고에 적는다.
+- 빌드: `/opt/homebrew/bin/python3.13 make_gantt.py` (산출물 생성). 네트워크가 필요한 빌드(Google Sheet 등)는 반드시 homebrew python 3.13 을 쓴다 — pyenv 기본 파이썬은 `ssl` 모듈이 깨져 있을 수 있다.
+- **`template/`·`gantt/`·`make_gantt.py` 를 고치는 모든 요청은 끝날 때 반드시 `out/` 산출물(2개)을 다시 빌드한다** (커밋 여부와 무관). 빌드 후 변경 코드가 `out/` 에 들어갔는지(grep)와 수정 시각을 확인하고 보고에 적는다.
 - 데이터 지정 예: `python3.13 make_gantt.py "<시트 URL 또는 파일>" -o <임시경로>/db.html`
 - 검증: 헤드리스 Chrome(`/Applications/Google Chrome.app/...`, `--headless --screenshot --virtual-time-budget`)으로 스크린샷·DOM 확인. 임시 파일은 세션 scratchpad 에 둔다 (저장소에 만들지 않는다).
 - 사용자가 "ㄱㄱ"라고 하면 확인 없이 "업데이트된 DB 로 빌드·테스트 후 한국어로 보고"하라는 뜻. 코드 수정·커밋은 요청이 있을 때만. 테스트 DB 주소는 사용자에게 받거나 대화 맥락을 따른다 (저장소에 적지 않는다).
@@ -47,6 +47,8 @@ Viewer 는 빌드 때 `PRO` 영역을 제거하므로, **보기(View) 모드 기
 - Status 필드는 더 이상 쓰지 않기로 했다. 코드에 남은 잔재(막대 색, 카드 "상태", 샘플)는 제거 대상이지만 요청이 있을 때 정리한다.
 - 기본 접힘: 접히는 것은 한 단계뿐이고, 접힌 그룹을 펼치면 그 아래는 전부 펼쳐진 상태다. 하위 L4 가 모두 이름 있으면 L3 만 접고(L4·L5 펼침), 그렇지 않으면 이름 있는 L4 만 접는다(L5 펼침). 하위에 L4 이름이 빈 행이 있으면 L3 는 접지 않는다.
 - 줄(트랙) 배치: 끝 괄호는 문맥으로 해석한다. 같은 lane 에서 되풀이되면 구분 태그(KR/NA), 한 번뿐이면 같은 계열의 세부 작업 설명. 같은 계열은 한 줄에 이어 붙이는 것이 원칙.
+- 편집 자석(Option/Alt + 끌기·←/→, 객체 메뉴 Shift·Extend): 일수보다 개월 단위(0.5M). 지점은 1일·15일·말일. 가까운 지점에 붙인 뒤 **출발 계열**을 따라 반달씩: 1일 계열 1→15→다음 달 1, 말일 계열 말일→다음 달 15→말일. 15일은 자석으로 옮겨 온 날짜면 기억한 출발 계열(`FAM`, 화면 열려 있는 동안), 아니면 1일 계열. 같은 날짜는 같은 규칙이라 종료=다음 시작 이음새 유지. 16일 기준은 두지 않는다. 끌기·화살표·메뉴, 단일·복수 같은 규칙(`mStep/ptMv`), 미리보기 = 결과. 끝 조절은 1일·15일·말일 자석.
+- 편집 객체 우클릭 메뉴(이 순서): Magnet(가까운 1일·15일·말일) → Shift ±N M(정렬 후 출발 계열 따라 이동, 0.5 단위) → Extend ±N M(막대만, 종료일 정렬 후 연장; 시작일 이하가 되면 건너뜀).
 - 구글 시트 gviz(브라우저 DB URL)는 날짜 열의 비날짜 텍스트(`~`,`-`)를 null 로 준다 → 해당 열을 "일반 텍스트" 서식으로 두라고 안내. CSV/빌드 경로와 Apps Script 경로는 영향 없음.
 
 ## 구현 시 자주 쓰는 패턴

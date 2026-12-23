@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Gantt Master</title>
-<meta name="template-version" content="0.48.1">
+<meta name="template-version" content="0.49.0">
 <meta name="google-client-id" content="">
 <meta name="theme-default" content="system">
 <meta name="gantt-edit" content="off">
@@ -348,6 +348,19 @@ svg.dep path.halo.dind{stroke:var(--g);stroke-opacity:calc(.45*var(--lv))}
 #ctxm .ic{flex:none;color:var(--mut)}
 #ctxm button:hover:not(:disabled) .ic,#ctxm button:focus-visible .ic{color:var(--fg)}
 #ctxm .k{margin-left:auto;color:var(--mut);font-size:11px}
+#ctxm .cxr{display:flex;align-items:center;gap:8px;padding:6px 8px 6px 9px;border-radius:6px;white-space:nowrap}#ctxm .cxr.off{opacity:.4}
+#ctxm .cxr>span:not(.mu){min-width:52px}
+#ctxm .stp{margin-left:auto;display:inline-flex;align-items:stretch;height:26px;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--bg)}
+#ctxm .stp:focus-within{border-color:var(--plan);box-shadow:0 0 0 2px color-mix(in srgb,var(--plan) 22%,transparent)}
+#ctxm .stp input{width:46px;box-sizing:border-box;padding:0 6px;border:0;outline:0;font:inherit;font-size:12.5px;font-variant-numeric:tabular-nums;text-align:right;color:var(--fg);background:transparent}
+#ctxm .stp .sv{display:flex;flex-direction:column;border-left:1px solid var(--line)}
+#ctxm .stp .sv button{all:unset;box-sizing:border-box;display:flex;align-items:center;justify-content:center;width:20px;flex:1;color:var(--mut);cursor:pointer}
+#ctxm .stp .sv button+button{border-top:1px solid var(--line)}
+#ctxm .stp .sv button:hover:not(:disabled){background:color-mix(in srgb,var(--plan) 16%,var(--bg));color:var(--fg)}
+#ctxm .cxr .mu{margin:0 4px 0 -2px;color:var(--mut);font-size:12px;font-weight:600}
+#ctxm .cxr .go{all:unset;box-sizing:border-box;height:26px;padding:0 11px;display:inline-flex;align-items:center;border:1px solid color-mix(in srgb,var(--plan) 55%,var(--line));border-radius:6px;font-size:11.5px;font-weight:600;color:var(--plan);cursor:pointer}
+#ctxm .cxr .go:hover:not(:disabled),#ctxm .cxr .go:focus-visible{background:var(--plan);color:var(--bg)}
+#ctxm .cxr :disabled{cursor:default} /* 객체 메뉴(편집): Shift/Extend 숫자 입력 줄 — [입력칸 ▲▼] M [적용]. 숫자는 고정폭 숫자, ▲▼ 는 0.5 씩 소수 첫째 자리까지 */
 #vband{position:fixed;z-index:21;pointer-events:none;border:1px solid #e8a317;background:rgb(232 163 23/.14)}
 #chart:not(.edit) .c[data-lv]{cursor:pointer;user-select:none}
 #rband{position:fixed;z-index:21;pointer-events:none;border:1px solid #1d7a46;background:rgb(29 122 70/.14)}
@@ -559,8 +572,9 @@ document.addEventListener("keydown",e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.rep
 document.addEventListener("keyup",e=>{if(keyOf(e)==="f"&&FOCT){FOCT=false;applyFocus()}});window.addEventListener("blur",()=>{if(FOCT){FOCT=false;applyFocus()}});
 // 차트 단축키 목록. 새 단축키는 여기에 추가하면 ? 도움말에 자동으로 표시된다. [키 표시, 설명]
 const KEYS=[
-  ["끌기","[Edit] 기간 이동·조절 (기본 일 단위, Alt/⌥: 초일·중간일·말일 자석)"],
-  ["← →","[Edit] 고른 객체를 하루씩 이동 (Alt/⌥: 초일·중간일·말일 자석)"],
+  ["끌기","[Edit] 기간 이동·조절 (기본 일 단위, Alt/⌥: 이동은 0.5M 단위(1일·15일·말일, 1일 계열 1→15→1 / 말일 계열 말일→15→말일), 끝 조절은 1일·15일·말일 자석)"],
+  ["우클릭","[Edit] 고른 객체: Magnet(1일·15일·말일 정렬) · Shift ±N M(정렬 후 이동) · Extend ±N M(막대 종료일 연장)"],
+  ["← →","[Edit] 고른 객체를 하루씩 이동 (Alt/⌥: 0.5M씩, 1일·15일·말일)"],
   ["Alt/⌥ + 휠","Zoom (마우스 위치 기준)"],
   ["+ / -","Zoom (화면 중앙 기준)"],
   ["칸 더블클릭","[View] 왼쪽 패널 그룹 접기 / 펼치기 (Edit 모드에서는 이름 바꾸기)"],
@@ -739,6 +753,23 @@ const dur=(s,e)=>{const d=e-s+1,mm=mpos(e+1)-mpos(s),r=Math.round(mm*2)/2,f=x=>(
 const ptD=i=>{const mi=Math.floor(i/3),k=i-mi*3,y=Math.floor(mi/12),m=mi-y*12;return (k===0?Date.UTC(y,m,1):k===1?Date.UTC(y,m,15):Date.UTC(y,m+1,0))/D};
 const ptN=d=>{const t=new Date(d*D),b=(t.getUTCFullYear()*12+t.getUTCMonth())*3;let best=b,bd=1e9;for(let i=b-1;i<=b+3;i++){const x=Math.abs(ptD(i)-d);if(x<bd){bd=x;best=i}}return best};
 const onPt=d=>ptD(ptN(d))===d;
+// 자석 이동(Option/Alt + 끌기·←/→, 객체 메뉴 Shift·Extend): 일수가 아니라 개월 단위(0.5M)로 옮긴다. 지점 = 매달 1일·15일·말일.
+//  먼저 가장 가까운 지점에 붙이고(Magnet), 날짜의 '출발 계열'을 따라 반달씩 옮긴다:
+//   1일 계열: 1 → 15 → 다음 달 1 → …   (1/1 → 1/15 → 2/1 → 2/15)
+//   말일 계열: 말일 → 다음 달 15 → 말일 → … (1/31 → 2/15 → 2/28 → 3/15)
+//  1일이면 1일 계열, 말일이면 말일 계열. 15일은 이 기능으로 옮겨 온 날짜면 출발 계열을 기억해 따르고(FAM), 그 밖에는 1일 계열.
+//  같은 날짜는 같은 규칙으로 움직이므로 종료일=다음 시작일(5/15~5/15) 이음새가 유지된다. 일 단위 조정은 일반 끌기
+const hgD=i=>{const mi=Math.floor(i/2),y=Math.floor(mi/12),m=mi-y*12;return Date.UTC(y,m,i-mi*2?15:1)/D}; // 1일 계열: 번호 = 월*2 + (1일 0, 15일 1)
+const hbD=i=>{const mi=Math.floor(i/2),y=Math.floor(mi/12),m=mi-y*12;return (i-mi*2?Date.UTC(y,m+1,0):Date.UTC(y,m,15))/D}; // 말일 계열: 번호 = 월*2 + (15일 0, 말일 1)
+const FAM=new WeakMap(); // 표의 행(배열) → {s:{d,f}, e:{d,f}}: 자석으로 옮긴 날짜와 그 출발 계열('a' 1일 / 'b' 말일). 다른 편집으로 날짜가 바뀌면 d 가 달라져 무시된다
+const famOf=(x,key,d)=>{const t=new Date(d*D),dy=t.getUTCDate();if(dy===1)return"a";if(dy===new Date(Date.UTC(t.getUTCFullYear(),t.getUTCMonth()+1,0)).getUTCDate())return"b";
+  const r=(FAM.get(ROWS[x.i+1])||{})[key];return r&&r.d===d?r.f:"a"}; // 15일: 기억한 출발 계열, 없으면 1일 계열
+const mStep=(x,key,d,k)=>{const p=ptD(ptN(d)),f=famOf(x,key,p),t=new Date(p*D),mi=(t.getUTCFullYear()*12+t.getUTCMonth())*2,dy=t.getUTCDate();
+  return f==="a"?{d:hgD(mi+(dy===1?0:1)+k),f}:{d:hbD(mi+(dy===15?0:1)+k),f}}; // 지점에 붙인 뒤 계열을 따라 k 반달
+const ptMv=(x,k,days)=>{if(k==null)return x.ms?{s:x.d+days,e:x.d+days}:{s:x.s+days,e:x.e+days}; // k=null: 일 단위(days)
+  if(x.ms){const r=mStep(x,"s",x.d,k);return{s:r.d,e:r.d,fs:r.f,fe:r.f}}const a=mStep(x,"s",x.s,k),b=mStep(x,"e",x.e,k);return{s:a.d,e:Math.max(a.d,b.d),fs:a.f,fe:b.f}};
+const famSave=(x,r)=>{const row=ROWS[x.i+1];if(row)FAM.set(row,{s:{d:r.s,f:r.fs},e:{d:r.e,f:r.fe}})}; // 반영할 때 출발 계열을 기억
+const mvCh=(x,r)=>{famSave(x,r);return datesCh(x,r.s,r.e)};
 const span=(s,e)=>`<b>${dur(s,e)}</b> (${fmd(s)} ~ ${fmd(e)})`;
 const spanDr=(s,e)=>`<b>${dur(s,e)}</b><span class="rg">(${fmd(s)}~${fmd(e)})</span>`; // 막대 아래 라벨: 기간은 그대로, 괄호 날짜만 11px→10px, 공백 없이 붙임
 const drW=(s,e)=>textW(dur(s,e),11,700)+textW(`(${fmd(s)}~${fmd(e)})`,10,400);
@@ -1294,7 +1325,7 @@ const CI={
   "하위 모두 펼치기":"m7 15 5 5 5-5M7 9l5-5 5 5","하위 모두 접기":"m7 20 5-5 5 5M7 4l5 5 5-5",
   "같은 레벨 모두 펼치기":"M12 22v-6M12 8V2M4 12H2M10 12H8M16 12h-2M22 12h-2m-7 7-3 3-3-3m6-14-3-3-3 3",
   "같은 레벨 모두 접기":"M12 22v-6M12 8V2M4 12H2M10 12H8M16 12h-2M22 12h-2m-7 7-3-3-3 3m6-14-3 3-3-3",
-  "전체 펼치기":"M3 5h8M3 12h8M3 19h8m4-11 3-3 3 3m-6 8 3 3 3-3","전체 접기":"M3 5h8M3 12h8M3 19h8m4-14 3 3 3-3m-6 14 3-3 3 3"};
+  "전체 펼치기":"M3 5h8M3 12h8M3 19h8m4-11 3-3 3 3m-6 8 3 3 3-3","Magnet":"m6 15-4-4 6.75-6.77a7.79 7.79 0 0 1 11 11L13 22l-4-4 6.39-6.36a2.14 2.14 0 0 0-3-3L6 15M5 8l4 4M12 15l4 4","Shift":"m16 3 4 4-4 4M20 7H4m4 14-4-4 4-4m-4 4h16","Extend":"M3 12h14m-4-4 4 4-4 4M21 5v14","전체 접기":"M3 5h8M3 12h8M3 19h8m4-14 3 3 3-3m-6 14 3-3 3 3"};
 const ctxIc=n=>`<svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${CI[n]||""}"/></svg>`;
 function closeCtx(){const m=$("ctxm");if(m)m.remove()}
 function openCtx(e,cell){const key=vsKey(cell);if(!key)return;

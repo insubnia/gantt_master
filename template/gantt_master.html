@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Gantt Master Pro</title>
-<meta name="template-version" content="0.48.1">
+<meta name="template-version" content="0.49.0">
 <meta name="google-client-id" content="">
 <meta name="theme-default" content="system">
 <link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAB9klEQVR4nMSXu0prQRSG/zWZEBDO4aQ4QjyFcPpzsBRsBVGfQBRv+AI+gJUPYGshiLdarLTwASwsRLAVGxUvYFAJBrOznLVhZBuT7JmJ2f5NLjNrfV9mD2FGI5GHdfyq5PQiCINgDICoF18R5lvT88T0POqJaivFOZTtENk319u50YhpjUB96GIYfJUjXihNRfvvAlebeoSJDpBhFNXHRILKOyg+1/WZ+eUlZBhZCS7U/ulKlJ8hQqZwiTxq9ZKf1gyz4QLz4/9S/Pp0uoyQCFvHOz4QbgWCJUgEgH54phHewUr0a8+CT/Dk9yESXgKt4MlxXwlngTR4cp6PhJOAKzw531UiVcAXnqxzkdDdgCfr0yS0D7xevUPlfAf8+ti0hvI/0fN3Eqrw+0OfdhLaFS65PxxF7eEU7VI530bv+PGnfq0k/P4HopevmZMmYE0bV6E4tIHq9SG4Xm1WBlIFFErDTfu1egR0uZVntEinmzANLtFpxVakG/BUAdskRMIF7iRgm/lIuMKdBWxTFwkfuJeAbd5OwhfuLWAhzSRC4BJlTmY38EwjLBQubG1OhifmbDYCzzQKBMWwdXxlgr9AR2Abw1ZK11aZuYyMI0xhq9IELpTieWQcYp6N2fKhbyralbuaXJfQ5QhDWH9mor1YJDn4HdfzNwAAAP//DpwwtgAAAAZJREFUAwAS7/8VEDV6fgAAAABJRU5ErkJggg==">
@@ -346,6 +346,19 @@ svg.dep path.halo.dind{stroke:var(--g);stroke-opacity:calc(.45*var(--lv))}
 #ctxm .ic{flex:none;color:var(--mut)}
 #ctxm button:hover:not(:disabled) .ic,#ctxm button:focus-visible .ic{color:var(--fg)}
 #ctxm .k{margin-left:auto;color:var(--mut);font-size:11px}
+#ctxm .cxr{display:flex;align-items:center;gap:8px;padding:6px 8px 6px 9px;border-radius:6px;white-space:nowrap}#ctxm .cxr.off{opacity:.4}
+#ctxm .cxr>span:not(.mu){min-width:52px}
+#ctxm .stp{margin-left:auto;display:inline-flex;align-items:stretch;height:26px;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--bg)}
+#ctxm .stp:focus-within{border-color:var(--plan);box-shadow:0 0 0 2px color-mix(in srgb,var(--plan) 22%,transparent)}
+#ctxm .stp input{width:46px;box-sizing:border-box;padding:0 6px;border:0;outline:0;font:inherit;font-size:12.5px;font-variant-numeric:tabular-nums;text-align:right;color:var(--fg);background:transparent}
+#ctxm .stp .sv{display:flex;flex-direction:column;border-left:1px solid var(--line)}
+#ctxm .stp .sv button{all:unset;box-sizing:border-box;display:flex;align-items:center;justify-content:center;width:20px;flex:1;color:var(--mut);cursor:pointer}
+#ctxm .stp .sv button+button{border-top:1px solid var(--line)}
+#ctxm .stp .sv button:hover:not(:disabled){background:color-mix(in srgb,var(--plan) 16%,var(--bg));color:var(--fg)}
+#ctxm .cxr .mu{margin:0 4px 0 -2px;color:var(--mut);font-size:12px;font-weight:600}
+#ctxm .cxr .go{all:unset;box-sizing:border-box;height:26px;padding:0 11px;display:inline-flex;align-items:center;border:1px solid color-mix(in srgb,var(--plan) 55%,var(--line));border-radius:6px;font-size:11.5px;font-weight:600;color:var(--plan);cursor:pointer}
+#ctxm .cxr .go:hover:not(:disabled),#ctxm .cxr .go:focus-visible{background:var(--plan);color:var(--bg)}
+#ctxm .cxr :disabled{cursor:default} /* 객체 메뉴(편집): Shift/Extend 숫자 입력 줄 — [입력칸 ▲▼] M [적용]. 숫자는 고정폭 숫자, ▲▼ 는 0.5 씩 소수 첫째 자리까지 */
 #vband{position:fixed;z-index:21;pointer-events:none;border:1px solid #e8a317;background:rgb(232 163 23/.14)}
 #chart:not(.edit) .c[data-lv]{cursor:pointer;user-select:none}
 #rband{position:fixed;z-index:21;pointer-events:none;border:1px solid #1d7a46;background:rgb(29 122 70/.14)}
@@ -582,8 +595,9 @@ document.addEventListener("keydown",e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.rep
 document.addEventListener("keyup",e=>{if(keyOf(e)==="f"&&FOCT){FOCT=false;applyFocus()}});window.addEventListener("blur",()=>{if(FOCT){FOCT=false;applyFocus()}});
 // 차트 단축키 목록. 새 단축키는 여기에 추가하면 ? 도움말에 자동으로 표시된다. [키 표시, 설명]
 const KEYS=[
-  ["끌기","[Edit] 기간 이동·조절 (기본 일 단위, Alt/⌥: 초일·중간일·말일 자석)"],
-  ["← →","[Edit] 고른 객체를 하루씩 이동 (Alt/⌥: 초일·중간일·말일 자석)"],
+  ["끌기","[Edit] 기간 이동·조절 (기본 일 단위, Alt/⌥: 이동은 0.5M 단위(1일·15일·말일, 1일 계열 1→15→1 / 말일 계열 말일→15→말일), 끝 조절은 1일·15일·말일 자석)"],
+  ["우클릭","[Edit] 고른 객체: Magnet(1일·15일·말일 정렬) · Shift ±N M(정렬 후 이동) · Extend ±N M(막대 종료일 연장)"],
+  ["← →","[Edit] 고른 객체를 하루씩 이동 (Alt/⌥: 0.5M씩, 1일·15일·말일)"],
   ["Alt/⌥ + 휠","Zoom (마우스 위치 기준)"],
   ["+ / -","Zoom (화면 중앙 기준)"],
   ["칸 더블클릭","[View] 왼쪽 패널 그룹 접기 / 펼치기 (Edit 모드에서는 이름 바꾸기)"],
@@ -762,6 +776,23 @@ const dur=(s,e)=>{const d=e-s+1,mm=mpos(e+1)-mpos(s),r=Math.round(mm*2)/2,f=x=>(
 const ptD=i=>{const mi=Math.floor(i/3),k=i-mi*3,y=Math.floor(mi/12),m=mi-y*12;return (k===0?Date.UTC(y,m,1):k===1?Date.UTC(y,m,15):Date.UTC(y,m+1,0))/D};
 const ptN=d=>{const t=new Date(d*D),b=(t.getUTCFullYear()*12+t.getUTCMonth())*3;let best=b,bd=1e9;for(let i=b-1;i<=b+3;i++){const x=Math.abs(ptD(i)-d);if(x<bd){bd=x;best=i}}return best};
 const onPt=d=>ptD(ptN(d))===d;
+// 자석 이동(Option/Alt + 끌기·←/→, 객체 메뉴 Shift·Extend): 일수가 아니라 개월 단위(0.5M)로 옮긴다. 지점 = 매달 1일·15일·말일.
+//  먼저 가장 가까운 지점에 붙이고(Magnet), 날짜의 '출발 계열'을 따라 반달씩 옮긴다:
+//   1일 계열: 1 → 15 → 다음 달 1 → …   (1/1 → 1/15 → 2/1 → 2/15)
+//   말일 계열: 말일 → 다음 달 15 → 말일 → … (1/31 → 2/15 → 2/28 → 3/15)
+//  1일이면 1일 계열, 말일이면 말일 계열. 15일은 이 기능으로 옮겨 온 날짜면 출발 계열을 기억해 따르고(FAM), 그 밖에는 1일 계열.
+//  같은 날짜는 같은 규칙으로 움직이므로 종료일=다음 시작일(5/15~5/15) 이음새가 유지된다. 일 단위 조정은 일반 끌기
+const hgD=i=>{const mi=Math.floor(i/2),y=Math.floor(mi/12),m=mi-y*12;return Date.UTC(y,m,i-mi*2?15:1)/D}; // 1일 계열: 번호 = 월*2 + (1일 0, 15일 1)
+const hbD=i=>{const mi=Math.floor(i/2),y=Math.floor(mi/12),m=mi-y*12;return (i-mi*2?Date.UTC(y,m+1,0):Date.UTC(y,m,15))/D}; // 말일 계열: 번호 = 월*2 + (15일 0, 말일 1)
+const FAM=new WeakMap(); // 표의 행(배열) → {s:{d,f}, e:{d,f}}: 자석으로 옮긴 날짜와 그 출발 계열('a' 1일 / 'b' 말일). 다른 편집으로 날짜가 바뀌면 d 가 달라져 무시된다
+const famOf=(x,key,d)=>{const t=new Date(d*D),dy=t.getUTCDate();if(dy===1)return"a";if(dy===new Date(Date.UTC(t.getUTCFullYear(),t.getUTCMonth()+1,0)).getUTCDate())return"b";
+  const r=(FAM.get(ROWS[x.i+1])||{})[key];return r&&r.d===d?r.f:"a"}; // 15일: 기억한 출발 계열, 없으면 1일 계열
+const mStep=(x,key,d,k)=>{const p=ptD(ptN(d)),f=famOf(x,key,p),t=new Date(p*D),mi=(t.getUTCFullYear()*12+t.getUTCMonth())*2,dy=t.getUTCDate();
+  return f==="a"?{d:hgD(mi+(dy===1?0:1)+k),f}:{d:hbD(mi+(dy===15?0:1)+k),f}}; // 지점에 붙인 뒤 계열을 따라 k 반달
+const ptMv=(x,k,days)=>{if(k==null)return x.ms?{s:x.d+days,e:x.d+days}:{s:x.s+days,e:x.e+days}; // k=null: 일 단위(days)
+  if(x.ms){const r=mStep(x,"s",x.d,k);return{s:r.d,e:r.d,fs:r.f,fe:r.f}}const a=mStep(x,"s",x.s,k),b=mStep(x,"e",x.e,k);return{s:a.d,e:Math.max(a.d,b.d),fs:a.f,fe:b.f}};
+const famSave=(x,r)=>{const row=ROWS[x.i+1];if(row)FAM.set(row,{s:{d:r.s,f:r.fs},e:{d:r.e,f:r.fe}})}; // 반영할 때 출발 계열을 기억
+const mvCh=(x,r)=>{famSave(x,r);return datesCh(x,r.s,r.e)};
 const span=(s,e)=>`<b>${dur(s,e)}</b> (${fmd(s)} ~ ${fmd(e)})`;
 const spanDr=(s,e)=>`<b>${dur(s,e)}</b><span class="rg">(${fmd(s)}~${fmd(e)})</span>`; // 막대 아래 라벨: 기간은 그대로, 괄호 날짜만 11px→10px, 공백 없이 붙임
 const drW=(s,e)=>textW(dur(s,e),11,700)+textW(`(${fmd(s)}~${fmd(e)})`,10,400);
@@ -1317,7 +1348,7 @@ const CI={
   "하위 모두 펼치기":"m7 15 5 5 5-5M7 9l5-5 5 5","하위 모두 접기":"m7 20 5-5 5 5M7 4l5 5 5-5",
   "같은 레벨 모두 펼치기":"M12 22v-6M12 8V2M4 12H2M10 12H8M16 12h-2M22 12h-2m-7 7-3 3-3-3m6-14-3-3-3 3",
   "같은 레벨 모두 접기":"M12 22v-6M12 8V2M4 12H2M10 12H8M16 12h-2M22 12h-2m-7 7-3-3-3 3m6-14-3 3-3-3",
-  "전체 펼치기":"M3 5h8M3 12h8M3 19h8m4-11 3-3 3 3m-6 8 3 3 3-3","전체 접기":"M3 5h8M3 12h8M3 19h8m4-14 3 3 3-3m-6 14 3-3 3 3"};
+  "전체 펼치기":"M3 5h8M3 12h8M3 19h8m4-11 3-3 3 3m-6 8 3 3 3-3","Magnet":"m6 15-4-4 6.75-6.77a7.79 7.79 0 0 1 11 11L13 22l-4-4 6.39-6.36a2.14 2.14 0 0 0-3-3L6 15M5 8l4 4M12 15l4 4","Shift":"m16 3 4 4-4 4M20 7H4m4 14-4-4 4-4m-4 4h16","Extend":"M3 12h14m-4-4 4 4-4 4M21 5v14","전체 접기":"M3 5h8M3 12h8M3 19h8m4-14 3 3 3-3m-6 14 3-3 3 3"};
 const ctxIc=n=>`<svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${CI[n]||""}"/></svg>`;
 function closeCtx(){const m=$("ctxm");if(m)m.remove()}
 function openCtx(e,cell){const key=vsKey(cell);if(!key)return;
@@ -2716,39 +2747,66 @@ $("chart").addEventListener("pointerdown",e=>{if(!EDIT||e.button!==0)return;cons
   const o=M[+el.dataset.i];if(!o||o.vl)return;closeEd();
   const kind=o.ms||el.classList.contains("ln")?"move":edge(el,e);
   const multi=kind==="move"&&OSEL.has(o.i)&&OSEL.size>1?[...OSEL].map(i=>M[i]).filter(x=>x&&!x.vl):[o]; // 여러 개를 골랐으면 함께 이동
-  ed={o,kind,multi,x0:e.clientX,on:false,days:0,els:multi.flatMap(m=>[...$("chart").querySelectorAll(`[data-i="${m.i}"]`)]).filter(x=>x.matches(".pl,.ms,.mn,.bl,.dt")).map(x=>({x,l:x.style.left,w:x.style.width,l0:parseFloat(x.style.left)||0,w0:parseFloat(x.style.width)||0,pl:x.classList.contains("pl")}))};
+  ed={o,kind,multi,x0:e.clientX,on:false,days:0,els:multi.flatMap(m=>[...$("chart").querySelectorAll(`[data-i="${m.i}"]`)].filter(x=>x.matches(".pl,.ms,.mn,.bl,.dt")).map(x=>({m,x,l:x.style.left,w:x.style.width,l0:parseFloat(x.style.left)||0,w0:parseFloat(x.style.width)||0,pl:x.classList.contains("pl")})))};
   e.preventDefault()});
 window.addEventListener("pointermove",e=>{if(!ed)return;const dx=e.clientX-ed.x0;if(!ed.on){if(Math.abs(dx)<4)return;ed.on=true;$("chart").classList.add(ed.kind==="move"||ed.o.ms?"mv":"rs");hideCard()}
-  const o=ed.o,pp=view.ppd;let days=Math.round(dx/pp),s=o.s,en=o.e;
+  const o=ed.o,pp=view.ppd,mv=ed.kind==="move"||o.ms;let days=Math.round(dx/pp),s=o.s,en=o.e,k=null;
   const fine=!e.altKey; // 기본: 일 단위 세부 이동. Alt/Option: 초일/중간일/말일 자석(coarse)
-  if(!fine&&days){
-    if(o.ms)days=ptD(ptN(o.d+days))-o.d;
-    else if(ed.kind==="move"){if(onPt(o.s)&&onPt(o.e)){const k=ptN(o.s+days)-ptN(o.s);s=ptD(ptN(o.s)+k);en=ptD(ptN(o.e)+k);days=s-o.s}else days=ptD(ptN(o.s+days))-o.s}
-    else if(ed.kind==="l")days=ptD(ptN(o.s+days))-o.s;else days=ptD(ptN(o.e+days))-o.e}
-  if(o.ms){s=en=o.d+days}else if(ed.kind==="move"){s=o.s+days;en=o.e+days}
-  else if(ed.kind==="l"){s=Math.min(o.s+days,o.e);days=s-o.s}else{en=Math.max(o.e+days,o.s);days=en-o.e}
-  ed.days=days;ed.s=s;ed.e=en;
-  ed.els.forEach(q=>{if(ed.kind==="move"||o.ms)q.x.style.translate=`${days*pp}px 0`;
+  if(mv){ // 이동: 기준(잡은) 객체로 k·days 를 정하고 고른 객체 모두에 ptMv 규칙 적용
+    if(!fine&&days){const b=o.ms?o.d:o.s;k=Math.round((mpos(b+days)-mpos(b))*2);if(!k){k=null;days=0}} // 마우스가 움직인 거리를 반달 칸 수로 (0 칸이면 그대로)
+    const r=ptMv(o,k,days);s=r.s;en=r.e}
+  else{ // 끝 조절(단일): 옮긴 끝을 가까운 지점에 붙인다
+    if(!fine&&days)days=ed.kind==="l"?ptD(ptN(o.s+days))-o.s:ptD(ptN(o.e+days))-o.e;
+    if(ed.kind==="l"){s=Math.min(o.s+days,o.e);days=s-o.s}else{en=Math.max(o.e+days,o.s);days=en-o.e}}
+  ed.days=days;ed.k=k;ed.s=s;ed.e=en;
+  ed.els.forEach(q=>{if(mv){const m=q.m,r=ptMv(m,k,days);q.x.style.translate=`${(r.s-(m.ms?m.d:m.s))*pp}px 0`;if(q.pl&&!m.ms)q.x.style.width=Math.max(2,q.w0+((r.e-r.s)-(m.e-m.s))*pp)+"px"} // 미리보기도 결과와 같은 위치·폭
     else if(q.pl){if(ed.kind==="l"){q.x.style.left=q.l0+days*pp+"px";q.x.style.width=Math.max(2,q.w0-days*pp)+"px"}else q.x.style.width=Math.max(2,q.w0+days*pp)+"px"}});
-  tipEl.textContent=ed.multi.length>1?`${ed.multi.length}개 · ${days>0?"+":""}${days}일`:o.ms?isoD(s):`${isoD(s)} ~ ${isoD(en)} · ${dur(s,en)}`;tipEl.hidden=false;tipEl.style.left=e.clientX+14+"px";tipEl.style.top=e.clientY+16+"px"});
+  tipEl.textContent=ed.multi.length>1?`${ed.multi.length}개 · ${k!=null?`${k>0?"+":""}${k/2}M`:`${days>0?"+":""}${days}일`}`:o.ms?isoD(s):`${isoD(s)} ~ ${isoD(en)} · ${dur(s,en)}`;tipEl.hidden=false;tipEl.style.left=e.clientX+14+"px";tipEl.style.top=e.clientY+16+"px"});
 function endEd(cancel){if(!ed)return;const q=ed;ed=null;tipEl.hidden=true;$("chart").classList.remove("mv","rs");
   q.els.forEach(x=>{x.x.style.translate="";x.x.style.left=x.l;x.x.style.width=x.w});
   if(!q.on)return;dragged=true;setTimeout(()=>{dragged=false},0);
-  if(!cancel&&q.days)commit(q.multi.length>1?q.multi.flatMap(x=>x.ms?datesCh(x,x.d+q.days,x.d+q.days):datesCh(x,x.s+q.days,x.e+q.days)):datesCh(q.o,q.s,q.e))}
+  if(!cancel&&(q.days||q.k))commit(q.kind==="move"||q.o.ms?q.multi.flatMap(x=>{const r=ptMv(x,q.k,q.days);return q.k!=null?mvCh(x,r):datesCh(x,r.s,r.e)}):datesCh(q.o,q.s,q.e))}
 window.addEventListener("pointerup",()=>endEd(false));window.addEventListener("pointercancel",()=>endEd(true));
-// 편집 모드: 고른 객체가 있으면 ←/→ 로 하루씩 이동한다. Alt/Option 을 누르면 초일·중간일·말일 자석(끌기와 같은 규칙). 여러 개면 함께 같은 일수만큼 움직인다.
+// 편집 모드: 고른 객체가 있으면 ←/→ 로 하루씩 이동한다. Alt/Option 을 누르면 0.5M 씩(끌기와 같은 규칙). 여러 개면 함께 같은 일수만큼 움직인다.
 document.addEventListener("keydown",e=>{
   if(!EDIT||ed||e.ctrlKey||e.metaKey||e.shiftKey||(e.key!=="ArrowLeft"&&e.key!=="ArrowRight")||!OSEL.size)return;
   const t=e.target;if(t&&t.closest&&t.closest('input,textarea,select,[contenteditable]'))return;
   const list=[...OSEL].map(i=>M[i]).filter(x=>x&&!x.vl&&(x.ms?x.d!=null:x.s!=null&&x.e!=null));if(!list.length)return;
   e.preventDefault();e.stopImmediatePropagation();
-  const dir=e.key==="ArrowLeft"?-1:1,o=list[0];let days=dir;
-  if(e.altKey){ // 자석: 기준 객체가 다음(이전) 지점으로 가는 일수를 모두에게 적용
-    const nx=d=>{let i=ptN(d);if(dir>0){while(ptD(i)<=d)i++}else{while(ptD(i)>=d)i--}return ptD(i)};
-    if(o.ms)days=nx(o.d)-o.d;
-    else if(onPt(o.s)&&onPt(o.e))days=ptD(ptN(o.s)+dir)-o.s;
-    else days=nx(o.s)-o.s}
-  commit(list.flatMap(x=>x.ms?datesCh(x,x.d+days,x.d+days):datesCh(x,x.s+days,x.e+days)))},true);
+  const dir=e.key==="ArrowLeft"?-1:1,o=list[0];let days=dir,k=null;
+  if(e.altKey)k=dir; // 자석: 고른 객체의 모든 날짜를 0.5M(격자 한 칸)씩 (ptMv)
+  commit(list.flatMap(x=>{const r=ptMv(x,k,days);return k!=null?mvCh(x,r):datesCh(x,r.s,r.e)}))},true);
+// ---- 객체 우클릭 메뉴(편집): 고른 객체(우클릭한 객체가 선택 밖이면 그것 하나)에 개월 단위 정렬·이동·연장 ----
+//  Magnet: 모든 날짜를 가장 가까운 1일·15일·말일에 맞춘다 (3/14 → 3/15, 3/30 → 3/31).  Shift ±N M: 지점에 맞춘 뒤 출발 계열을 따라 N개월(0.5 단위) 이동 (mStep).
+//  Extend ±N M: 기간(막대)만 — 종료일을 지점에 맞춘 뒤 N개월 연장(음수면 단축, 시작일보다 앞으로는 가지 않음). 모두 한 번의 Undo 로 되돌린다
+function openObjCtx(e,list){
+  const isBar=x=>!x.ms&&x.s!=null&&x.e!=null,bars=list.length&&list.every(isBar);
+  closeCtx();const m=document.createElement("div");m.id="ctxm";m.setAttribute("role","menu");
+  const chev=d=>`<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`,dis=off=>off?" disabled":"";
+  const row=(a,lab,tip,off)=>`<div class="cxr${off?" off":""}" data-a="${a}" title="${tip}">${ctxIc(lab)}<span>${lab}</span><span class="stp"><input type="text" value="0.5" inputmode="decimal" autocomplete="off" aria-label="${lab} 개월"${dis(off)}><span class="sv"><button type="button" class="up" tabindex="-1" aria-label="0.5 증가"${dis(off)}>${chev("m18 15-6-6-6 6")}</button><button type="button" class="dn" tabindex="-1" aria-label="0.5 감소"${dis(off)}>${chev("m6 9 6 6 6-6")}</button></span></span><span class="mu">M</span><button type="button" class="go"${dis(off)}>적용</button></div>`;
+  m.innerHTML=`<h6>${list.length>1?`선택한 ${list.length}개 객체`:esc(list[0].text||"객체")}</h6>`+
+    `<button type="button" role="menuitem" data-a="mag" title="모든 날짜를 가장 가까운 1일·15일·말일에 맞춤">${ctxIc("Magnet")}<span>Magnet</span><span class="k">1일·15일·말일 정렬</span></button><hr>`+
+    row("sh","Shift","1일·15일·말일에 맞춘 뒤 입력한 개월 수(0.5 단위)만큼 이동. 음수면 앞으로",false)+
+    row("ex","Extend",bars?"종료일을 1일·15일·말일에 맞춘 뒤 입력한 개월 수만큼 연장. 음수면 단축":"기간(막대)만 고른 경우에 사용할 수 있습니다",!bars);
+  document.body.appendChild(m);
+  m.style.left=Math.max(8,Math.min(innerWidth-m.offsetWidth-8,e.clientX))+"px";m.style.top=Math.max(8,Math.min(innerHeight-m.offsetHeight-8,e.clientY))+"px";
+  const val=inp=>{const v=Math.round(parseFloat(inp.value)*2)/2;return isFinite(v)?v:NaN};
+  const run=(a,v)=>{let ch,skip=0;
+    if(a==="mag")ch=list.flatMap(x=>mvCh(x,ptMv(x,0,0))); // 0 칸 이동 = 가장 가까운 1일·15일·말일에 붙이기
+    else if(a==="sh")ch=list.flatMap(x=>mvCh(x,ptMv(x,v*2,0)));
+    else ch=list.flatMap(x=>{const b=mStep(x,"e",x.e,v*2),a0=mStep(x,"s",x.s,0);if(b.d<=x.s){skip++;return[]}famSave(x,{s:x.s,e:b.d,fs:a0.f,fe:b.f});return datesCh(x,x.s,b.d)}); // 시작일 이하로 줄어들면(막대가 마일스톤이 됨) 그 항목은 건너뛴다
+    closeCtx();commit(ch);const n=list.length-skip;fst(a==="mag"?`Magnet: ${n}개 정렬`:`${a==="sh"?"Shift":"Extend"} ${v>0?"+":""}${v}M: ${n}개`+(skip?` · ${skip}개는 종료일이 시작일 이전이 되어 건너뜀`:""))};
+  m.querySelector('[data-a="mag"]').onclick=()=>run("mag");
+  m.querySelectorAll(".cxr").forEach(r=>{const inp=r.querySelector("input"),go=()=>{const v=val(inp);if(!v){inp.focus();inp.select();fst("0.5 단위의 0 이 아닌 개월 수를 입력하세요");return}run(r.dataset.a,v)};
+    const stp=d=>{const v=Math.round((parseFloat(inp.value)||0)*2)/2+d;inp.value=v.toFixed(1);inp.focus()}; // ▲▼·화살표키: 0.5 씩, 소수 첫째 자리로 표시(2.0 → 2.5 → 3.0). 직접 입력한 값(정수 등)은 그대로 둔다
+    r.querySelector(".up").onclick=()=>stp(.5);r.querySelector(".dn").onclick=()=>stp(-.5);r.querySelector(".go").onclick=go;
+    inp.addEventListener("keydown",k=>{if(k.key==="Enter"){k.preventDefault();go()}else if(k.key==="ArrowUp"||k.key==="ArrowDown"){k.preventDefault();stp(k.key==="ArrowUp"?.5:-.5)}})});
+  const fs=[...m.querySelectorAll("button:not(:disabled),input:not(:disabled)")];m.querySelector('[data-a="mag"]').focus({preventScroll:true});
+  m.addEventListener("keydown",k=>{if(k.key==="Escape"){closeCtx();k.stopPropagation()}
+    else if((k.key==="ArrowDown"||k.key==="ArrowUp")&&k.target.tagName!=="INPUT"){k.preventDefault();const i=fs.indexOf(document.activeElement);fs[(i+(k.key==="ArrowDown"?1:-1)+fs.length)%fs.length].focus()}})}
+$("chart").addEventListener("contextmenu",e=>{if(!EDIT)return;const el=e.target.closest&&e.target.closest(LSEL);if(!el)return;const o=M[+el.dataset.i];if(!o||o.vl)return;
+  e.preventDefault();e.stopPropagation();if(!OSEL.has(o.i)){OSEL.clear();OSEL.add(o.i);CSEL=null;selDraw()}
+  const list=[...OSEL].map(i=>M[i]).filter(x=>x&&!x.vl&&(x.ms?x.d!=null:x.s!=null&&x.e!=null));if(list.length)openObjCtx(e,list)});
 // ---- 의존성 연결 ----
 // 연결: 막대·마일스톤에 마우스를 올리면 오른쪽에 점(#dport)이 뜨고, 그것을 다른 항목으로 끌어 놓는다. 선행의 종료 → 놓은 항목의 '시작'(Predecessors). 선행·후행 항목에 ID 가 없으면 자동으로 매기고, 열이 없으면 만든다. 순환 연결은 막는다.
 // 삭제: Edit 모드에서 화살표 선을 클릭해 고르고(주황색으로 표시) Delete 키로 지운다. 일반 객체와 같은 방식이며 Undo(Ctrl/⌘+Z)로 되돌릴 수 있다.
