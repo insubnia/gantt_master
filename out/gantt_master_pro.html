@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Gantt Master Pro</title>
-<meta name="template-version" content="0.49.0">
+<meta name="template-version" content="0.50.0">
 <meta name="google-client-id" content="">
 <meta name="theme-default" content="system">
 <link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAB9klEQVR4nMSXu0prQRSG/zWZEBDO4aQ4QjyFcPpzsBRsBVGfQBRv+AI+gJUPYGshiLdarLTwASwsRLAVGxUvYFAJBrOznLVhZBuT7JmJ2f5NLjNrfV9mD2FGI5GHdfyq5PQiCINgDICoF18R5lvT88T0POqJaivFOZTtENk319u50YhpjUB96GIYfJUjXihNRfvvAlebeoSJDpBhFNXHRILKOyg+1/WZ+eUlZBhZCS7U/ulKlJ8hQqZwiTxq9ZKf1gyz4QLz4/9S/Pp0uoyQCFvHOz4QbgWCJUgEgH54phHewUr0a8+CT/Dk9yESXgKt4MlxXwlngTR4cp6PhJOAKzw531UiVcAXnqxzkdDdgCfr0yS0D7xevUPlfAf8+ti0hvI/0fN3Eqrw+0OfdhLaFS65PxxF7eEU7VI530bv+PGnfq0k/P4HopevmZMmYE0bV6E4tIHq9SG4Xm1WBlIFFErDTfu1egR0uZVntEinmzANLtFpxVakG/BUAdskRMIF7iRgm/lIuMKdBWxTFwkfuJeAbd5OwhfuLWAhzSRC4BJlTmY38EwjLBQubG1OhifmbDYCzzQKBMWwdXxlgr9AR2Abw1ZK11aZuYyMI0xhq9IELpTieWQcYp6N2fKhbyralbuaXJfQ5QhDWH9mor1YJDn4HdfzNwAAAP//DpwwtgAAAAZJREFUAwAS7/8VEDV6fgAAAABJRU5ErkJggg==">
@@ -14,8 +14,8 @@
 *{box-sizing:border-box}
 :root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
 --bg:#fbfbfa;--fg:#1d2430;--mut:#6a7383;--line:#e3e6ea;--grp:#e4e9ee;--plan:#2f6f73;--late:#c2412d;--fc:#7c3aed;--today:#e0245e;--today-fg:#ffffff;--dep-glow:#1fc24b;--dep:#0057ff;--done:#5b8a3c;--prog:#2f6f73;--none:#8a97a6;--ms:#e5a305;--star:#d98e04;--s-ok:#6fb82a;--s-o:#ff6a1f;--s-r:#e5303a;--yr:#4a5565;--bd:#2a3340;--hl:#a21caf;--mline:color-mix(in srgb,var(--mut) 45%,var(--bg));--sat:#2563eb;--sun:#dc2626;--b0:#05785b;--b1:#9f5102;--b2:#0470a5;--b3:#ab413e;--b4:#7354ae;--b5:#267d30;--b6:#3c65b9;--b7:#607200;--b8:#9a4485;--b9:#8c6802;color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--mbp:6%;--bg:#1b1f27;--fg:#d6dbe3;--mut:#8f99a8;--line:#2d343f;--grp:#262c37;--plan:#6aa8aa;--late:#d98473;--fc:#a78bfa;--today:#ff6b9a;--today-fg:#2b0a16;--dep-glow:#86d08c;--dep:#3d9bff;--done:#86ad6a;--prog:#6aa8aa;--none:#7f8b9a;--ms:#e6ba4b;--star:#dcae4e;--s-ok:#9ad04a;--s-o:#ff7d45;--s-r:#ff5c70;--yr:#8f9bab;--bd:#a7b0be;--hl:#c7a9ea;--sat:#7aa6dc;--sun:#df8585;--b0:#5db0a0;--b1:#c8906b;--b2:#72acd5;--b3:#d5908a;--b4:#ad99d2;--b5:#7dad7e;--b6:#8ea3db;--b7:#9fa465;--b8:#cc8fb1;--b9:#b49c5f;color-scheme:dark}}
-:root[data-theme="dark"]{--mbp:6%;--bg:#1b1f27;--fg:#d6dbe3;--mut:#8f99a8;--line:#2d343f;--grp:#262c37;--plan:#6aa8aa;--late:#d98473;--fc:#a78bfa;--today:#ff6b9a;--today-fg:#2b0a16;--dep-glow:#86d08c;--dep:#3d9bff;--done:#86ad6a;--prog:#6aa8aa;--none:#7f8b9a;--ms:#e6ba4b;--star:#dcae4e;--s-ok:#9ad04a;--s-o:#ff7d45;--s-r:#ff5c70;--yr:#8f9bab;--bd:#a7b0be;--hl:#c7a9ea;--sat:#7aa6dc;--sun:#df8585;--b0:#5db0a0;--b1:#c8906b;--b2:#72acd5;--b3:#d5908a;--b4:#ad99d2;--b5:#7dad7e;--b6:#8ea3db;--b7:#9fa465;--b8:#cc8fb1;--b9:#b49c5f;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--mbp:4%;--bg:#24272d;--fg:#cdd2d9;--mut:#878e99;--line:#2f333a;--grp:#2c3037;--plan:#6a9ea0;--late:#c98676;--fc:#9d8bd6;--today:#ef7aa0;--today-fg:#2b0a16;--dep-glow:#7fb38a;--dep:#6f95c8;--done:#7f9f68;--prog:#6a9ea0;--none:#7a8491;--ms:#d2ae5c;--star:#c8a453;--s-ok:#8fbd52;--s-o:#e58556;--s-r:#e56a78;--yr:#7d8592;--bd:#16181c;--hl:#a493c2;--sat:#7896bd;--sun:#c88585;--b0:#5f9b91;--b1:#b48a6e;--b2:#6c99bc;--b3:#bb8884;--b4:#9a8dbd;--b5:#779c78;--b6:#8394c4;--b7:#939866;--b8:#b488a3;--b9:#a5935f;color-scheme:dark}}
+:root[data-theme="dark"]{--mbp:4%;--bg:#24272d;--fg:#cdd2d9;--mut:#878e99;--line:#2f333a;--grp:#2c3037;--plan:#6a9ea0;--late:#c98676;--fc:#9d8bd6;--today:#ef7aa0;--today-fg:#2b0a16;--dep-glow:#7fb38a;--dep:#6f95c8;--done:#7f9f68;--prog:#6a9ea0;--none:#7a8491;--ms:#d2ae5c;--star:#c8a453;--s-ok:#8fbd52;--s-o:#e58556;--s-r:#e56a78;--yr:#7d8592;--bd:#16181c;--hl:#a493c2;--sat:#7896bd;--sun:#c88585;--b0:#5f9b91;--b1:#b48a6e;--b2:#6c99bc;--b3:#bb8884;--b4:#9a8dbd;--b5:#779c78;--b6:#8394c4;--b7:#939866;--b8:#b488a3;--b9:#a5935f;color-scheme:dark}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;padding:16px 16px 0;height:100vh;height:100dvh;box-sizing:border-box;display:flex;flex-direction:column;background:var(--bg);color:var(--fg);font:14px/1.45 "Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
 h1{font-size:20px;margin:0 0 4px}
@@ -116,6 +116,16 @@ body>*{flex:none}
 .we i.hol{background:color-mix(in srgb,var(--sun) 5%,transparent)}
 .we i.sat{background:color-mix(in srgb,var(--sat) 4%,transparent)}
 .we i.sun{background:color-mix(in srgb,var(--sun) 4%,transparent)}
+/* 지난 기간(표시 시작 ~ 오늘 전날): 본문과 헤더(월·주·일 줄)에 음영, 헤더 글자는 흐리게. 막대·마일스톤 색은 건드리지 않는다.
+   Light 는 슬레이트(--yr) 14% 로 홀수 달 음영(3.5%)과 확실히 구분되게, Dark 는 밝히지 않고 검정 30% 로 가라앉힌다. Shift+T 로 끄고 켠다(#chart.nopst) */
+:root{--pst:color-mix(in srgb,var(--yr) 14%,transparent)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--pst:rgb(0 0 0/.3)}}
+:root[data-theme="dark"]{--pst:rgb(0 0 0/.3)}
+.we i.pst,.hd i.psh{background:var(--pst)}
+.hd i.psh{position:absolute;top:22px;pointer-events:none}
+.hd .pa{opacity:.55}
+#chart.nopst .we i.pst,#chart.nopst .hd i.psh{display:none}
+#chart.nopst .hd .pa{opacity:1}
 /* 오늘 표시: 헤더의 배지(Today M/D) + 세로 실선 + 오늘 하루 칸의 옅은 음영. 의존성(빨강)·세로선(보라)과 겹치지 않는 청록 계열 */
 .td{position:absolute;top:3px;transform:translateX(-50%);z-index:3;padding:0 8px;height:17px;line-height:17px;border-radius:9px;background:var(--today);color:var(--today-fg);font-size:11px;font-weight:700;white-space:nowrap;pointer-events:none;box-shadow:0 1px 4px rgb(0 0 0/.3)}
 .td::after{content:"";position:absolute;left:50%;top:100%;transform:translateX(-50%);border:4px solid transparent;border-top-color:var(--today);border-bottom:0}
@@ -240,6 +250,9 @@ svg.dep path.halo.dind{stroke:var(--g);stroke-opacity:calc(.45*var(--lv))}
 .sw svg{flex:none}
 @media (prefers-reduced-motion:reduce){.sw .tr,.sw .tr::after{transition:none}}
 #chart.nodep svg.dep{display:none}
+/* Dark: 의존성 선·세로선을 반투명하게 눌러 화면을 차분하게 (마우스를 올리면 .on 으로 진하게). Light 는 그대로 */
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) svg.dep path:not(.hit):not(.halo){opacity:.6}:root:not([data-theme="light"]) svg.dep path.on,:root:not([data-theme="light"]) svg.dep path.dsel{opacity:1}:root:not([data-theme="light"]) svg.ov line[stroke="var(--hl)"]{opacity:.6}:root:not([data-theme="light"]) .vl{opacity:.85}}
+:root[data-theme="dark"] svg.dep path:not(.hit):not(.halo){opacity:.6}:root[data-theme="dark"] svg.dep path.on,:root[data-theme="dark"] svg.dep path.dsel{opacity:1}:root[data-theme="dark"] svg.ov line[stroke="var(--hl)"]{opacity:.6}:root[data-theme="dark"] .vl{opacity:.85}
 #info{flex:1;min-width:0}
 /* L1 필터 바 (Confluence Table Filter 의 dropdown filter 모양): 깔때기 + "L1 Filter =" + 선택 상자(칩 + 입력) + 초기화 */
 .flt{display:inline-flex;align-items:center;gap:6px;padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--grp);color:var(--mut)}
@@ -603,6 +616,7 @@ const KEYS=[
   ["칸 더블클릭","[View] 왼쪽 패널 그룹 접기 / 펼치기 (Edit 모드에서는 이름 바꾸기)"],
   ["+ / - (칸 선택 후)","[View] 왼쪽 패널 칸 펼치기 / 접기 (Esc 해제)"],
   ["T","오늘로 이동"],
+  ["Shift+T","과거 음영 토글"],
   ["W","주간 단위 Zoom (오늘 중심)"],
   ["D","의존성 표시"],
   ["H","공휴일 표시"],
@@ -803,7 +817,18 @@ const txt=c=>{const m=c.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);if(!m)return"#fff
 const P=o=>o.p;
 // ---- L1 그룹 색: 'L1 Color' 열 (CSS 색 이름 또는 #hex). 레벨이 깊어질수록 배경색과 섞어 연하게, 글자색은 배경 밝기에 따라 자동 ----
 const L1MIX=[1,.6,.4,.27,.15]; // L1~L5 셀에서 그룹 색이 차지하는 비율 (기본 회색 음영 .l0~.l4 와 같은 단계)
-const l1m=i=>L1MIX[i]*(lum(bgRGB())<.2?.72:1); // 어두운 테마에서는 L1 그룹 색을 배경 쪽으로 더 섞어 채도·밝기를 낮춘다 (눈부심 완화)
+const l1m=i=>L1MIX[i]; // Light: L1~L5 셀에서 그룹 색이 차지하는 비율
+// 색의 밝기(L)를 고정하고 채도(S)는 상한까지만 남긴다 (HSL). 남색·빨강·초록처럼 밝기가 제각각인 L1 Color 를 같은 밝기로 맞출 때 쓴다
+const tone=(c,L,S)=>{const [r,g,b]=c.map(v=>v/255),mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;let h=0,s=0;
+  if(d){s=d/(1-Math.abs(mx+mn-1));h=(mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4)*60;if(h<0)h+=360}
+  s=Math.min(s,S);const q=(1-Math.abs(2*L-1))*s,x=q*(1-Math.abs((h/60)%2-1)),m=L-q/2;
+  const t=h<60?[q,x,0]:h<120?[x,q,0]:h<180?[0,q,x]:h<240?[0,x,q]:h<300?[x,0,q]:[q,0,x];return t.map(v=>Math.round((v+m)*255))};
+// 왼쪽 패널 L1 Color 셀 색 {bg, fg}. Light: 그룹 색을 배경과 섞어 단계마다 옅게.
+// Dark: 어두운 색끼리 섞으면 모든 단계가 탁해지므로, 그룹 색을 정해진 밝기로 맞춘 뒤 L1 은 그 색 그대로(밝은 글자), L2~L5 는 배경과 섞어 단계 차이를 크게 둔다(글자는 --fg)
+const L1DK=[.55,.36,.22,.12];
+const l1Cell=(c,lv,bg)=>{if(lum(bg)>=.2){const m=mixRGB(c,bg,l1m(lv));return{bg:m,fg:fgFor(m)}}
+  if(!lv)return{bg:tone(c,.38,.45),fg:"#f1f3f6"};
+  return{bg:mixRGB(tone(c,.45,.4),bg,L1DK[lv-1]),fg:hexOf(rgbOf(getComputedStyle(document.documentElement).getPropertyValue("--fg"))||[205,210,217])}};
 let L1C={}; // L1 값 -> [r,g,b]
 // 받는 형식: CSS 색 이름(Indigo), #hex(#002c5f, #02f), '#' 없는 hex(002c5f), 0x 접두사, 전각 ＃, rgb()/hsl(). 색 이름은 대소문자·공백 무시
 const normColor=s=>{s=(s||"").trim().replace(/^＃/,"#").replace(/^0x/i,"#");
@@ -1140,7 +1165,7 @@ function render(){shiftMode=EDIT;
   const rowCls=i=>i+1<n&&BL[i+1]<=1?` b${BL[i+1]}`:"";
   const cell=(c,i,span,x,w,html,tip,btn="",st="",own=null)=>`<div class="c l${c}${btn?" hb":""}"${typeof c==="number"?` data-lv="${c}" data-r="${i}"`:own!=null?` data-lv="${own}" data-r="${i}"`:""} style="left:${x}px;top:${RY[i]}px;width:${w}px;height:${RY[i+span]-RY[i]}px${st}" title="${esc(tip)}"><span>${html}</span>${btn}</div>`;
   // L1 Color 가 있는 그룹: 레벨별로 배경색과 섞은 색을 칠하고 글자색은 그 밝기에 맞춘다 (테마가 바뀌면 render 가 다시 계산)
-  const bg0=bgRGB(),lvOf=k=>k.text||k.el?k.c:k.ac,lvSt=k=>{const c=L1C[P(out[k.i])[0]];if(!c)return"";const m=mixRGB(c,bg0,l1m(Math.min(lvOf(k),4)));return `;background:${hexOf(m)};color:${fgFor(m)}`};
+  const bg0=bgRGB(),lvOf=k=>k.text||k.el?k.c:k.ac,lvSt=k=>{const c=L1C[P(out[k.i])[0]];if(!c)return"";const t=l1Cell(c,Math.min(lvOf(k),4),bg0);return `;background:${hexOf(t.bg)};color:${t.fg}`};
   let lc="";
   layoutLeft(out,CX).forEach(k=>{const btn=k.btn?`<button class="tg" data-k="${esc(k.key)}" title="${k.sm?"펼치기":"접기"}">${k.sm?"+":"−"}</button>`:"";
     const e=k.i+k.span,bs=e<n&&BL[e]<=1?`;border-bottom:${BND_ST[BL[e]]}`:""; // 이 셀이 끝나는 곳이 L1/L2 경계면 아래 선을 진하게
@@ -1164,15 +1189,15 @@ function render(){shiftMode=EDIT;
     if(jan){flush(s);ys=s;yy=y}
     const odd=m%2===0; // 1·3·5…월(홀수 달)은 본문과 월 헤더에 옅은 음영
     if(odd)mb+=`<i class="mb" style="left:${X(s)}px;width:${(e-s)*ppd}px"></i>`;
-    mo+=`<div class="mo${jan?" jan":""}${odd?" od":""}" style="left:${X(s)}px;width:${(e-s)*ppd}px">${moTxt(m,moL)}</div>`;
+    mo+=`<div class="mo${jan?" jan":""}${odd?" od":""}${e<=today?" pa":""}" style="left:${X(s)}px;width:${(e-s)*ppd}px">${moTxt(m,moL)}</div>`;
     lines+=jan?`<line x1="${X(s)+1}" x2="${X(s)+1}" y1="0" y2="${TH}" stroke="var(--yr)" stroke-width="2"/>`:`<line x1="${X(s)+.5}" x2="${X(s)+.5}" y1="0" y2="${TH}" stroke="var(--mline)"/>`;
     if(++m>11){m=0;y++}}
   flush(mx);
   // 확대 단계에 따라 월 아래에 ISO 주 줄, 그 아래에 요일 줄(토 파랑·일 빨강)을 더하고, 요일 줄이 있으면 본문에도 토·일 옅은 음영을 깐다
   let wk="",dy="",we="";
-  if(wkOn)for(let ws=mn-dowOf(mn);ws<mx;ws+=7){const s0=Math.max(ws,mn),e0=Math.min(ws+7,mx);wk+=`<div class="wk" style="left:${X(s0)}px;width:${(e0-s0)*ppd}px;top:42px">W${isoWeek(ws)}</div>`}
+  if(wkOn)for(let ws=mn-dowOf(mn);ws<mx;ws+=7){const s0=Math.max(ws,mn),e0=Math.min(ws+7,mx);wk+=`<div class="wk${ws+7<=today?" pa":""}" style="left:${X(s0)}px;width:${(e0-s0)*ppd}px;top:42px">W${isoWeek(ws)}</div>`}
   if(dyOn){const fz=Math.round(Math.min(12,(ppd-.4)/1.1)*10)/10,ty=42+HW; // 두 자리 날짜가 한 칸에 들어가는 글자 크기
-    for(let d=mn;d<mx;d++){const w=dowOf(d),hn=HOLON?HOLD.get(d):null,c=w===5?" sat":w===6?" sun":"";dy+=`<div class="dy${c}${hn?" hol":""}${w===0?" mon":""}" style="left:${X(d)}px;width:${ppd}px;top:${ty}px;font-size:${fz}px"${hn?` title="${esc(hn)}"`:""}>${new Date(d*D).getUTCDate()}</div>`;
+    for(let d=mn;d<mx;d++){const w=dowOf(d),hn=HOLON?HOLD.get(d):null,c=w===5?" sat":w===6?" sun":"";dy+=`<div class="dy${c}${hn?" hol":""}${w===0?" mon":""}${d<today?" pa":""}" style="left:${X(d)}px;width:${ppd}px;top:${ty}px;font-size:${fz}px"${hn?` title="${esc(hn)}"`:""}>${new Date(d*D).getUTCDate()}</div>`;
       if(c)we+=`<i class="${c.trim()}" style="left:${X(d)}px;width:${ppd}px"></i>`;
       if(hn)we+=`<i class="hol" style="left:${X(d)}px;width:${ppd}px"></i>`}}
   // Focus 기간: 오늘 -2주 ~ +1주(양 끝 날 포함). 확대 단계와 상관없이 그리고, F 키가 클래스(hl-fc)로 켜고 끈다. 괄호는 일 줄 위(없으면 헤더 맨 아래)에 둔다
@@ -1181,7 +1206,9 @@ function render(){shiftMode=EDIT;
     if(f1>f0){const x0=X(f0),w=(f1-f0)*ppd,r=Math.min(5,w/4);
       we+=`<i class="fc" style="left:${x0}px;width:${w}px"></i>`;
       fcb=`<svg class="fcb" style="left:${x0}px;top:${ft}px;width:${w}px" viewBox="0 0 ${w} 9"><path d="M1 8Q1 4 ${1+r} 4H${w-1-r}Q${w-1} 4 ${w-1} 8"/></svg>`}}
-  const weDiv=`<div class="we" style="top:${HH}px;width:${W}px;height:${TH}px">${mb}${we}</div>`;
+  const pw=today>mn?X(Math.min(today,mx)):0; // 지난 기간 음영 폭 (오늘 칸 앞까지)
+  const pst=pw?`<i class="pst" style="left:0;width:${pw}px"></i>`:"",psh=pw?`<i class="psh" style="left:0;width:${pw}px;height:${HH-22}px"></i>`:"";
+  const weDiv=`<div class="we" style="top:${HH}px;width:${W}px;height:${TH}px">${pst}${mb}${we}</div>`;
   let rows=TP?`<div style="height:${TP}px"></div>`:"";const flat=[];
   const pdMk=(o,top,h)=>{if(o.nst){return `<span class="pdn x" data-t="${o.i}" style="left:${XC(o.e)-7}px;top:${top+h/2-7}px"></span>`}if(o.prog)return `<span class="pdn p${o.rst?" k-"+o.rst:""}" data-t="${o.i}" style="left:${XC(o.e)-7}px;top:${top+h/2-7}px"></span>`;if(!o.pst)return"";const c=o.pst==="r"?" r":"";
     return `<span class="pdn${c}" data-t="${o.i}" style="left:${XC(o.e)-7}px;top:${top+h/2-7}px">✓</span>`+(o.cd!==o.e?`<i class="pcd${c}" data-t="${o.i}" style="left:${XC(o.cd)-1}px;top:${top-3}px;height:${h+6}px"></i>`:"")}; // 기간 완료: 끝에 ✓, 완료일이 종료일과 다르면 그 날짜에 세로 표식
@@ -1239,7 +1266,7 @@ function render(){shiftMode=EDIT;
   const svg=`<svg class="ov" style="top:${HH}px" shape-rendering="crispEdges" width="${W}" height="${TH}"><defs></defs>${ov}</svg>`;
   // 의존성 화살표는 화면의 모든 것(막대·마일스톤·세로선 라벨) 위에 그린다
   const dsvg=nDep?`<svg class="dep" style="top:${HH}px" width="${W}" height="${TH}"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--dep)"/></marker></defs>${dv}</svg>`:"";
-  root.innerHTML=`<div id="inner"><div id="left" style="width:${LW}px"><div class="hd" style="height:${HH}px">${hdr}</div><div class="cs" style="height:${TH}px">${lc}</div>${rzs}</div><div id="right" style="width:${W}px"><div class="hd" style="height:${HH}px">${yr}${mo}${wk}${dy}${fcb}${tdp}</div>${weDiv}${rows}${svg}${vlab}${dsvg}<div class="cur" id="cur" hidden></div><div class="sel" id="sel" hidden><b></b></div></div></div>`;
+  root.innerHTML=`<div id="inner"><div id="left" style="width:${LW}px"><div class="hd" style="height:${HH}px">${hdr}</div><div class="cs" style="height:${TH}px">${lc}</div>${rzs}</div><div id="right" style="width:${W}px"><div class="hd" style="height:${HH}px">${yr}${psh}${mo}${wk}${dy}${fcb}${tdp}</div>${weDiv}${rows}${svg}${vlab}${dsvg}<div class="cur" id="cur" hidden></div><div class="sel" id="sel" hidden><b></b></div></div></div>`;
   applyFocus();
   applyTxt();
   updRisk();
@@ -1464,7 +1491,7 @@ document.addEventListener("keydown",e=>{if(e.ctrlKey||e.metaKey||e.altKey)return
     $("chart").scrollBy(ARW[0]*PAN_X,ARW[1]*PAN_Y);e.preventDefault();return}
   const k=keyOf(e);
   if(e.key==="/"){$("tin").focus();e.preventDefault();return}
-  if(k==="t"){goToday();e.preventDefault()}
+  if(k==="t"){if(e.shiftKey)setPst(!PSTON,true);else goToday();e.preventDefault()}
   else if(k==="w"){if(view){const z=$("zoom");if(+z.value!==11){z.value=11;render()}goToday(false)}e.preventDefault()} // 오늘 + 확대 단계 11
   else if(k==="+"||k==="="){if(!EDIT&&VSEL.size)vsApply(false);else zoomStep(1);e.preventDefault()}
   else if(k==="-"||k==="_"){if(!EDIT&&VSEL.size)vsApply(true);else zoomStep(-1);e.preventDefault()}
@@ -1601,7 +1628,7 @@ function toDrawio(){if(!view)return"";
   const text=(x,y,w,h,v,st)=>rect(x,y,w,h,v,`text;html=0;strokeColor=none;fillColor=none;${st}`);
   const box=`rounded=0;html=0;strokeColor=${K.line};fontColor=${K.fg};`;
   // 왼쪽 레벨 셀
-  const lvFill=k=>{const lv=k.text||k.el?k.c:k.ac,c=L1C[P(out[k.i])[0]];if(!c)return`fillColor=${K.grp[Math.min(lv,4)]};`;const m=mixRGB(c,bgc,l1m(Math.min(lv,4)));return`fillColor=${hexOf(m)};fontColor=${fgFor(m)};`}; // 화면과 같이 배경색과 섞는다
+  const lvFill=k=>{const lv=k.text||k.el?k.c:k.ac,c=L1C[P(out[k.i])[0]];if(!c)return`fillColor=${K.grp[Math.min(lv,4)]};`;const t=l1Cell(c,Math.min(lv,4),bgc);return`fillColor=${hexOf(t.bg)};fontColor=${t.fg};`}; // 화면과 같은 규칙(l1Cell)
   layoutLeft(out,CX).forEach(k=>rect(k.x,HH+RY[k.i],k.w,RY[k.i+k.span]-RY[k.i],k.text,box+lvFill(k)+`align=left;spacingLeft=6;verticalAlign=middle;fontStyle=${k.c==0?1:0};`+(k.el?`fontColor=${K.mut};align=center;spacingLeft=0;`:"")));
   rect(0,0,LW,HH,"",box+`fillColor=${K.bg};`);
   // 시간축 헤더(연/월) + 세로 구분선
@@ -1618,6 +1645,7 @@ function toDrawio(){if(!view)return"";
   flush(mx);
   if(ppd>=DY_PPD-1e-6){for(let ws=mn-dowOf(mn);ws<mx;ws+=7){const s0=Math.max(ws,mn),e0=Math.min(ws+7,mx);rect(LW+X(s0),44,(e0-s0)*ppd,HW,"W"+isoWeek(ws),box+`fillColor=${K.bg};fontColor=${K.mut};fontSize=9;`)} // 화면과 같은 ISO 주 줄
     for(let d=mn;d<mx;d++){const w0=dowOf(d),w=HOLON&&HOLD.has(d)?6:w0;rect(LW+X(d),44+HW,ppd,HW,String(new Date(d*D).getUTCDate()),box+`fillColor=${w===5?"#dbeafe":w===6?"#fee2e2":K.bg};fontColor=${w===5?"#2563eb":w===6?"#dc2626":K.mut};fontSize=${Math.max(5,Math.round((ppd-.4)/1.1*.75))};spacing=0;`)}} // 날짜 줄 (토 파랑·일 빨강)
+  if(today>mn&&!$("chart").classList.contains("nopst")){const pw=X(Math.min(today,mx));const dk=bgc[0]+bgc[1]+bgc[2]<384;rect(LW,22,pw,H-22,"",`html=0;strokeColor=none;fillColor=${dk?"#000000":K.yr};opacity=${dk?30:14};`)} // 지난 기간 음영 (화면과 같이 헤더 월 줄부터 본문까지. Light 슬레이트 14%, Dark 검정 30%). Shift+T 로 끈 상태면 넣지 않는다
   for(let i=0;i<=n;i++){const lv=i>0&&i<n?bndLvl(out[i-1],out[i]):9; // L1/L2 경계는 왼쪽 패널까지 이어서 굵고 진하게 (L1: 전체 폭, L2: L2 열부터)
     if(lv===0)line(0,HH+RY[i],LW+W,HH+RY[i],`strokeColor=${K.yr};strokeWidth=2;`);
     else if(lv===1)line(CX[1]??LW,HH+RY[i],LW+W,HH+RY[i],`strokeColor=${K.mut};`);
@@ -1908,7 +1936,7 @@ function staticHtml(){
   walk(ss.cssRules,css);
   const rs=getComputedStyle(document.documentElement),vv=vars.map(n=>`${n}:${rs.getPropertyValue(n).trim()}`).join(";");
   const ch=$("chart").cloneNode(true);ch.classList.remove("edit","mv");ch.querySelectorAll(".xsel,.xcp,.xband,.pgh").forEach(e=>e.remove());ch.querySelectorAll(".osel").forEach(e=>e.classList.remove("osel"));
-  ch.querySelectorAll(".td").forEach(e=>e.remove());ch.querySelectorAll('svg.ov [fill="var(--today)"],svg.ov [stroke="var(--today)"],svg.ov .tdh').forEach(e=>e.remove()); // 정적 HTML 에는 차트 안 Today 표시(헤더 배지·세로선·음영)를 넣지 않는다. 기준 날짜는 제목 옆에만
+  ch.querySelectorAll(".td,.we i.pst,.hd i.psh").forEach(e=>e.remove());ch.querySelectorAll(".hd .pa").forEach(e=>e.classList.remove("pa"));ch.querySelectorAll('svg.ov [fill="var(--today)"],svg.ov [stroke="var(--today)"],svg.ov .tdh').forEach(e=>e.remove()); // 정적 HTML 에는 차트 안 Today 표시(헤더 배지·세로선·음영)를 넣지 않는다. 기준 날짜는 제목 옆에만
   ch.querySelectorAll("button,.rz,input").forEach(e=>e.remove()); // 접기 버튼·열 너비 조절 막대(동작하지 않음)
   ch.querySelectorAll("[data-i]").forEach(e=>{const o=M[+e.dataset.i];if(o&&!e.getAttribute("title"))e.setAttribute("title",plainTip(o))}); // 마우스 올림 설명은 기본 툴팁(title)으로
   [ch,...ch.querySelectorAll("*")].forEach(e=>{[...e.attributes].forEach(a=>{if(/^(data-|tabindex|aria-label|on)/.test(a.name))e.removeAttribute(a.name)})});
@@ -2991,6 +3019,10 @@ const DEP_KEY="gantt-dep";
 function setDep(on,save){$("dep").checked=on;$("chart").classList.toggle("nodep",!on);if(save)try{localStorage.setItem(DEP_KEY,on?"1":"0")}catch(e){}}
 {let on=true;try{on=localStorage.getItem(DEP_KEY)!=="0"}catch(e){}if(VS&&VS.dep!=null)on=!!VS.dep;setDep(on)}
 $("dep").addEventListener("change",e=>setDep(e.target.checked,true));
+// 과거 음영(오늘 이전 구간) 표시: Shift+T 로 끄고 켠다. 선택은 이 브라우저에 기억(localStorage), 끄면 draw.io 내보내기에서도 빠진다
+const PST_KEY="gantt-pst";let PSTON=true;
+function setPst(on,save){PSTON=on;$("chart").classList.toggle("nopst",!on);if(save)try{localStorage.setItem(PST_KEY,on?"1":"0")}catch(e){}}
+{let on=true;try{on=localStorage.getItem(PST_KEY)!=="0"}catch(e){}setPst(on)}
 const THEME_KEY="gantt-theme",THEMES=["system","light","dark"];
 function applyTheme(t,save){if(!THEMES.includes(t))t="system";
   if(t==="system")delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t;
