@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Gantt Master</title>
-<meta name="template-version" content="0.50.0">
+<meta name="template-version" content="0.51.0">
 <meta name="google-client-id" content="">
 <meta name="theme-default" content="system">
 <meta name="gantt-edit" content="off">
@@ -118,6 +118,17 @@ body>*{flex:none}
 .we i.hol{background:color-mix(in srgb,var(--sun) 5%,transparent)}
 .we i.sat{background:color-mix(in srgb,var(--sat) 4%,transparent)}
 .we i.sun{background:color-mix(in srgb,var(--sun) 4%,transparent)}
+/* 이후 작업 칩(Remaining tasks): 요일 줄이 보이는 확대 단계에서, 화면 오른쪽 밖에서 시작하는 기간(막대) 수를 lane 마다 오른쪽 끝에 표시. 마일스톤·세로선·이름 없는 선·완료된 기간은 세지 않는다 */
+:root{--rmn:#3a76c4;--rmn-fg:#1d4f8f}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--rmn:#d39150;--rmn-fg:#e9b27c}}
+:root[data-theme="dark"]{--rmn:#d39150;--rmn-fg:#e9b27c}
+.rmn{position:absolute;z-index:3;min-width:20px;height:18px;padding:0 6px;border-radius:9px;text-align:center;font-size:11px;font-weight:700;line-height:16px;white-space:nowrap;cursor:pointer;user-select:none;color:var(--rmn-fg);background:color-mix(in srgb,var(--rmn) 16%,var(--bg));border:1px solid color-mix(in srgb,var(--rmn) 60%,var(--bg));box-shadow:0 1px 4px rgb(0 0 0/.14)}
+.rmn:hover{background:color-mix(in srgb,var(--rmn) 28%,var(--bg));border-color:var(--rmn)}
+.rtp{position:fixed;z-index:22;min-width:230px;max-width:340px;padding:8px 10px;border-radius:8px;background:var(--bg);border:1px solid var(--line);border-top:2px solid var(--rmn);box-shadow:0 6px 20px rgb(0 0 0/.2);font-size:12px;line-height:1.6;color:var(--fg);pointer-events:none}
+.rtp h6{margin:0 0 3px;font-size:11px;font-weight:700;color:var(--rmn-fg)}
+.rtp div{display:flex;justify-content:space-between;gap:12px}
+.rtp div b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rtp span{color:var(--mut);white-space:nowrap}
 /* 지난 기간(표시 시작 ~ 오늘 전날): 본문과 헤더(월·주·일 줄)에 음영, 헤더 글자는 흐리게. 막대·마일스톤 색은 건드리지 않는다.
    Light 는 슬레이트(--yr) 14% 로 홀수 달 음영(3.5%)과 확실히 구분되게, Dark 는 밝히지 않고 검정 30% 로 가라앉힌다. Shift+T 로 끄고 켠다(#chart.nopst) */
 :root{--pst:color-mix(in srgb,var(--yr) 14%,transparent)}
@@ -135,7 +146,19 @@ body>*{flex:none}
 .row.sumr .sm{top:10px}.row.sumr .dr{top:9px}.row.sumr .ms.sm2{top:10px} /* 접힌(요약) 행은 높이 32px: 내용을 그 가운데(16px)로 */
 /* 계층 경계 구분선: L1(그룹 사이)은 굵고 진하게, L2 는 일반 선보다 진하게. 왼쪽 패널 셀도 같은 규칙(렌더 때 인라인 지정) */
 .row.b0{border-bottom:2px solid var(--yr)}
-.row.b1{border-bottom:1px solid var(--mut)} /* 높이는 트랙 수에 따라 렌더 때 지정 */
+.row.b1{border-bottom:1px solid color-mix(in srgb,var(--fg) 50%,transparent)}
+#right .row:not(.b0):not(.b1){border-bottom-color:color-mix(in srgb,var(--fg) 22%,transparent)} /* lane 경계: 글자색을 섞어 과거·홀수 달 음영, 주말 띠 위에서도 또렷하게 (배경이 바뀌어도 대비 일정) */
+/* 마우스를 올린 lane: 오른쪽 차트에 띠, 왼쪽 패널은 그 lane 의 칸에만 테두리(.lhc). 막대·마일스톤 아래(.we 바로 뒤, 행보다 앞), 헤더 아래 */
+:root{--lhv:#f0a020;--lhvp:11%;--lhve:color-mix(in srgb,var(--lhv) 45%,transparent)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--lhv:#e3a548;--lhvp:13%}}
+:root[data-theme="dark"]{--lhv:#e3a548;--lhvp:13%}
+/* 왼쪽 패널: 마우스를 올린 lane 을 대표하는 칸(그 행을 덮는 가장 깊은 레벨 칸 + 그 오른쪽 이어짐 칸)을 옅게 덧칠하고, 합친 모양(L 자 포함)의 바깥 윤곽만 앰버 선(.lhs)으로. 패널 오른쪽 끝 변은 그리지 않아 차트 띠와 끊김 없이 이어진다.
+   인라인 background(L1 색)는 그대로 두고 그 위에 그라디언트로만 덧칠한다 */
+.cs>.lhs{position:absolute;left:0;top:0;width:0;height:0;z-index:2;pointer-events:none}
+.lhs>i{position:absolute;background:var(--lhve)}
+#left .c.lhc{background-image:linear-gradient(color-mix(in srgb,var(--lhv) var(--lhvp),transparent),color-mix(in srgb,var(--lhv) var(--lhvp),transparent))!important} /* 오른쪽 차트 띠와 같은 세기 */
+.lhv{position:absolute;left:0;right:0;box-sizing:border-box;pointer-events:none;background:color-mix(in srgb,var(--lhv) var(--lhvp),transparent);border-top:1px solid var(--lhve);border-bottom:1px solid var(--lhve)} /* 회색 대신 옅은 앰버 + 위아래 가는 선. 왼쪽 패널 윤곽(.lhs i)과 같은 방식(레이아웃 상자)으로 그려 픽셀이 맞는다 */
+.lhv[hidden]{display:none} /* 높이는 트랙 수에 따라 렌더 때 지정 */
 .tk{position:absolute;left:0;right:0;height:48px} /* lane 안의 트랙 한 줄 */
 .pl{position:absolute;border-radius:3px;border:1px solid var(--bd);background:var(--b0);z-index:1;color:var(--bg);font-weight:600;padding:0 6px;overflow:clip;white-space:nowrap;text-overflow:ellipsis}
 .pl .pt{position:sticky;display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:top} /* 막대 글자: 확대해서 막대 시작이 화면 왼쪽 밖으로 나가면 왼쪽 패널 옆에 붙어 따라온다 (막대 오른쪽 끝에서 멈춤). overflow:clip 이라야 sticky 가 막대가 아니라 차트 스크롤을 기준으로 동작한다 */
@@ -267,6 +290,20 @@ svg.dep path.halo.dind{stroke:var(--g);stroke-opacity:calc(.45*var(--lv))}
 .chip button{all:unset;cursor:pointer;color:var(--mut);font-size:14px;line-height:1;padding:0 3px;border-radius:3px}
 .chip button:hover{color:var(--late);background:var(--bg)}
 #tbox{min-width:160px;max-width:260px}
+/* Text 검색 이동(브라우저·VS Code 찾기 막대 방식): 입력 칸 옆에 "현재/전체" + 이전·다음. 현재 결과는 다른 일치 항목(형광 초록)과 구분되게 주황 고리 */
+:root{--tcur:#ff8a00}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--tcur:#f0a45a}}
+:root[data-theme="dark"]{--tcur:#f0a45a}
+.tnav{display:inline-flex;align-items:center;gap:0}
+.tnav[hidden]{display:none}
+#tcnt{min-width:42px;padding:0 4px;text-align:center;font-size:12px;font-variant-numeric:tabular-nums;color:var(--mut);white-space:nowrap}
+#tcnt.none{color:var(--s-r)}
+.tnav .rst:disabled{opacity:.35;cursor:default}
+#chart .pl.tcur{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--tcur),0 0 10px 2px var(--tcur)!important}
+#chart .ms.tcur{filter:drop-shadow(0 0 2px var(--tcur)) drop-shadow(0 0 5px var(--tcur)) drop-shadow(0 0 2px var(--tcur))!important}
+#chart .tcur.tpulse{animation:tpulse .9s ease-out 2}
+@keyframes tpulse{50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){#chart .tcur.tpulse{animation:none}}
 #chart.txt-on .tdim{opacity:.16}
 #chart .pl.thit{box-shadow:0 0 0 2px var(--dep-glow),0 0 8px 1px var(--dep-glow)}
 #chart .ms.thit{filter:drop-shadow(0 0 1.5px var(--dep-glow)) drop-shadow(0 0 4px var(--dep-glow))} /* Text 필터에 일치한 막대·마일스톤: 의존성 강조와 같은 형광 테두리 */
@@ -471,6 +508,7 @@ svg.dep path.halo.dind{stroke:var(--g);stroke-opacity:calc(.45*var(--lv))}
     <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 10l4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
     <span class="flt-l">Text =</span>
     <div class="msel" id="tbox"><input id="tin" placeholder="Type to highlight..." autocomplete="off" aria-label="텍스트 필터 (일치하지 않는 항목은 흐리게)" title="이름·설명·L1~L5 에 들어 있는 글자 (공백으로 나누면 모두 포함). 일치하지 않는 항목은 흐리게 (/ : 입력 칸으로, Esc: 지움)"></div>
+    <span class="tnav" id="tnav" hidden><span id="tcnt" aria-live="polite"></span><button class="rst" id="tprev" title="이전 결과 (Shift+Enter)" aria-label="이전 결과"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 10l4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="rst" id="tnext" title="다음 결과 (Enter)" aria-label="다음 결과"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></span>
     <button class="rst" id="trst" title="텍스트 필터 지우기" aria-label="텍스트 필터 지우기"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8a5 5 0 1 0 1.5-3.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4 1v4h4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
   </div>
   <span class="mut" id="info"></span>
@@ -547,10 +585,40 @@ function applyTxt(){const ch=$("chart"),inp=$("tin");if(!ch||!inp)return;
   if(on)M.forEach(o=>{const t=[o.text,o.name,o.desc,...o.p].join("\n").toLowerCase();if(terms.every(w=>t.includes(w))){hit.add(o.i);if(o.id)ids.add(o.id)}});
   ch.classList.toggle("txt-on",on);
   ch.querySelectorAll("#right [data-i],#right [data-t]").forEach(el=>{const h=hit.has(+(el.dataset.i??el.dataset.t));el.classList.toggle("tdim",on&&!h);el.classList.toggle("thit",on&&h&&el.matches(".pl,.ms"))});
-  ch.querySelectorAll("#right svg.dep path[data-a]").forEach(el=>el.classList.toggle("tdim",on&&!(ids.has(el.dataset.a)&&ids.has(el.dataset.b))))} // 의존성 선: 양쪽이 모두 일치할 때만 또렷하게
+  ch.querySelectorAll("#right svg.dep path[data-a]").forEach(el=>el.classList.toggle("tdim",on&&!(ids.has(el.dataset.a)&&ids.has(el.dataset.b)))); // 의존성 선: 양쪽이 모두 일치할 때만 또렷하게
+  txList(hit,inp.value.trim())}
+// ---- Text 검색 이동: 일치 항목을 위→아래(lane 순서)·왼→오른(날짜) 순으로 돌아가며 가리킨다 ----
+// Enter/↓: 다음, Shift+Enter/↑: 이전 (F3 / Shift+F3, Ctrl/⌘+G / Shift+Ctrl/⌘+G 도 같음). 끝에서 처음으로 돌아간다.
+// 옮겨 간 항목이 접힌 그룹 안에 있으면 그 그룹을 펼치고, 화면 밖이면 가운데로 스크롤한다. 입력만 할 때는 화면을 움직이지 않는다(누를 때만 이동).
+let TXL=[],TXC=-1,TXQ="";
+function txList(hit,q){const L1=l1Sel(),ord=new Map();M.forEach(o=>{const k=o.p.join("\u0001");if(!ord.has(k))ord.set(k,ord.size)});
+  const cur=TXL[TXC];
+  TXL=M.filter(o=>hit.has(o.i)&&(o.s!=null||o.e!=null)&&(!L1.size||L1.has(o.l1))).sort((a,b)=>ord.get(a.p.join("\u0001"))-ord.get(b.p.join("\u0001"))||(a.s??a.e)-(b.s??b.e)||a.i-b.i);
+  if(q!==TXQ){TXQ=q;TXC=-1}else TXC=cur?TXL.indexOf(cur):-1;
+  txMark()}
+function txMark(){const nav=$("tnav"),cnt=$("tcnt"),n=TXL.length,on=!!TXQ;if(!nav)return;nav.hidden=!on;
+  cnt.textContent=!n?"0/0":(TXC<0?"–":TXC+1)+"/"+n;cnt.classList.toggle("none",on&&!n);cnt.title=!n?"일치하는 항목 없음":`${n}개 일치 (Enter: 다음, Shift+Enter: 이전)`;
+  $("tprev").disabled=$("tnext").disabled=!n;
+  const ch=$("chart");ch.querySelectorAll("#right .tcur").forEach(e=>e.classList.remove("tcur","tpulse"));
+  const o=TXL[TXC];if(o)ch.querySelectorAll(`#right .pl[data-i="${o.i}"],#right .ms[data-i="${o.i}"]`).forEach(e=>e.classList.add("tcur"))}
+function txGo(d){const n=TXL.length;if(!n)return;TXC=TXC<0?(d>0?0:n-1):(TXC+d+n)%n;const o=TXL[TXC];
+  let opened=false;for(let c=0;c<o.p.length;c++){const k=gk(c,o.p);if(o.p[c]&&collapsed.delete(k))opened=true} // 이 항목을 품은 접힌 그룹은 모두 펼친다
+  if(opened){const c=$("chart"),x=c.scrollLeft,y=c.scrollTop;render();c.scrollLeft=x;c.scrollTop=y}else txMark();
+  const ch=$("chart"),el=ch.querySelector(`#right .pl[data-i="${o.i}"]`)||ch.querySelector(`#right .ms[data-i="${o.i}"]`);if(!el||!view)return;
+  const cr=ch.getBoundingClientRect(),r=el.getBoundingClientRect(),x0=cr.left+ch.clientLeft+view.LW,x1=cr.left+ch.clientLeft+ch.clientWidth,y0=cr.top+ch.clientTop+HH,y1=cr.top+ch.clientTop+ch.clientHeight;
+  const P=40,fx=r.left>=x0+P/2&&Math.min(r.right,r.left+200)<=x1-P/2,fy=r.top>=y0+P&&r.bottom<=y1-P; // 가장자리에 붙어 있으면 보이는 것으로 치지 않는다(P 여백) // 긴 막대는 앞부분(200px)만 보이면 된다
+  const sm=matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth";
+  ch.scrollTo({left:fx?ch.scrollLeft:ch.scrollLeft+(r.left-x0)-Math.max(40,(x1-x0-Math.min(r.width,x1-x0))/2),top:fy?ch.scrollTop:ch.scrollTop+(r.top+r.height/2)-(y0+y1)/2,behavior:sm});
+  const cb=ch.getBoundingClientRect();if(cb.top<0||cb.top>innerHeight-120)ch.scrollIntoView({block:"start",behavior:sm}); // 차트가 페이지 밖이면 차트부터
+  el.classList.remove("tpulse");void el.offsetWidth;el.classList.add("tpulse")}
+$("tprev").onclick=()=>txGo(-1);$("tnext").onclick=()=>txGo(1);
+document.addEventListener("keydown",e=>{if(!TXQ)return;const g=(e.ctrlKey||e.metaKey)&&!e.altKey&&(e.key==="g"||e.key==="G"||e.code==="KeyG");
+  if(e.key==="F3"||g){e.preventDefault();txGo(e.shiftKey?-1:1)}});
 $("tin").addEventListener("input",applyTxt);
 document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&!e.altKey&&!e.shiftKey&&(e.key==="f"||e.key==="F"||e.code==="KeyF")){e.preventDefault();$("tin").focus();$("tin").select()}}); // Ctrl/Cmd+F: 브라우저 찾기 대신 Text 필터로
-$("tin").addEventListener("keydown",e=>{if(e.key==="Escape"){e.target.value="";applyTxt();e.target.blur()}});
+$("tin").addEventListener("keydown",e=>{if(e.key==="Escape"){e.target.value="";applyTxt();e.target.blur()}
+  else if(e.key==="Enter"&&!e.isComposing){e.preventDefault();txGo(e.shiftKey?-1:1)}
+  else if((e.key==="ArrowDown"||e.key==="ArrowUp")&&TXL.length){e.preventDefault();txGo(e.key==="ArrowDown"?1:-1)}});
 $("trst").onclick=()=>{$("tin").value="";applyTxt()};
 function applyRisk(){const on=(RISK||RISKT)&&!EDIT;$("chart").classList.toggle("hl-risk",on);$("rkbtn").setAttribute("aria-pressed",RISK&&!EDIT?"true":"false")}
 function updRisk(){const b=$("rkbtn");if(!b)return;const c=riskCnt(),n=c.r+c.o;
@@ -594,6 +662,7 @@ const KEYS=[
   ["+ / - (칸 선택 후)","[View] 왼쪽 패널 칸 펼치기 / 접기 (Esc 해제)"],
   ["T","오늘로 이동"],
   ["Shift+T","과거 음영 토글"],
+  ["오른쪽 끝 칩","[확대] lane 의 이후 남은 작업(기간) 수 (마우스: 목록, 클릭: 다음 작업으로 이동)"],
   ["W","주간 단위 Zoom (오늘 중심)"],
   ["D","의존성 표시"],
   ["H","공휴일 표시"],
@@ -606,6 +675,7 @@ const KEYS=[
   ["Delete","[Edit] 삭제"],
   ["항목 더블클릭","[View] 링크(Links)가 있으면 첫 번째 링크를 새 탭으로 열기"],
   ["/ · Ctrl/⌘ + F","Text 필터 입력 칸으로 (Esc: 지움)"],
+  ["Enter / Shift+Enter","Text 검색 결과 다음 / 이전 (입력 칸에서 ↓ / ↑, 어디서나 F3 · Ctrl/⌘+G, Shift 는 이전). 접힌 그룹은 펼쳐서 보여 줌"],
   ["Space","즐겨찾기·최근 DB 목록"],
   ["?","도움말"],
 ];
@@ -939,7 +1009,7 @@ function vlineSpans(out,vls){return vls.map(o=>{let k=-1;o.p.forEach((v,j)=>{if(
 const PPD_MIN=1,PPD_MAX=40,PPD=lvl=>{const z=$("zoom"),lo=+z.min,hi=+z.max;return Math.round(PPD_MIN*Math.pow(PPD_MAX/PPD_MIN,(lvl-lo)/(hi-lo))*100)/100}; // 단계 수(슬라이더 min~max)는 그대로, 하루당 px 를 PPD_MIN~PPD_MAX 사이 등비로 나눈다 (단계마다 약 ×1.4)
 // 하루당 DY_PPD px 이상으로 확대하면 월 아래에 ISO 주(W23) 줄과 그 아래 날짜(일) 줄이 더해진다. 토요일은 파랑, 일요일은 빨강 음영.
 // 월 칸이 충분히 넓으면(가장 짧은 달 기준) 월 번호 뒤에 영문 약자를 붙인다: 1 (Jan), 2 (Feb) …
-const FC_BEFORE=14,FC_AFTER=7,DY_PPD=14,HW=18,MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const FC_BEFORE=14,FC_AFTER=7,DY_PPD=10,HW=18,MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const monLong=ppd=>28*ppd>=Math.max(...MON.map((n,i)=>textW(`${i+1} (${n})`,12,400)))+10;
 const moTxt=(m,long)=>long?`${m+1} (${MON[m]})`:String(m+1);
 const dowOf=d=>(d+3)%7; // 0=월 … 6=일 (1970-01-01 은 목요일)
@@ -1248,12 +1318,64 @@ function render(){shiftMode=EDIT;
   applyTxt();
   updRisk();
   $("depsw").hidden=!nDep; // 의존 관계가 없으면 스위치도 숨김
-  drawSel();if(window.__selDraw)window.__selDraw();if(window.__vsDraw)window.__vsDraw();stickVl();
+  drawSel();if(window.__selDraw)window.__selDraw();if(window.__vsDraw)window.__vsDraw();stickVl();rmnUpd();
 }
 // 세로선 라벨: 아래로 스크롤해도 선이 이어지는 동안은 헤더 바로 아래에 붙어 계속 보인다 (선 끝에 닿으면 함께 밀려 올라감)
 function stickVl(){const c=$("chart");if(!c||!view)return;const st=c.scrollTop;
   c.querySelectorAll(".vl[data-y0]").forEach(el=>{const y0=+el.dataset.y0,y1=+el.dataset.y1-el.offsetHeight;el.style.top=Math.max(y0,Math.min(y1,st+HH+2))+"px"})}
 $("chart").addEventListener("scroll",stickVl,{passive:true});
+// 이후 작업 칩: 요일 줄이 보이는 확대 단계(DY_PPD)에서만. 기준은 오늘이 아니라 화면 오른쪽 끝 — 스크롤하면 숫자가 줄어든다.
+// 화면에 일부라도 보이는 막대는 세지 않는다. 접힌 그룹(요약 행)은 안에 숨은 기간까지 합친다. 클릭하면 다음 작업이 보이도록 이동
+const rmnOf=o=>!o.ms&&!o.vl&&!o.line&&o.s!=null&&o.e!=null&&o.cd==null;
+let RMN=null,rmnRaf=0;
+function rmnUpd(){const c=$("chart"),R=$("right");if(!c||!R||!view)return;R.querySelectorAll(".rmn").forEach(e=>e.remove());rtpOff();RMN=null;
+  const {mn,ppd,LW,out,RY,trk}=view;if(ppd<DY_PPD-1e-6)return;
+  const sL=c.scrollLeft,vw=c.clientWidth-LW,edge=sL+vw,X=d=>(d-mn)*ppd;RMN=[];let h="";
+  out.forEach((row,i)=>{const its=(row.its||[]).filter(o=>rmnOf(o)&&X(o.s)>=edge).sort((a,b)=>a.s-b.s||a.e-b.e);if(!its.length)return;
+    const y=HH+RY[i]+3;RMN.push(its); // lane 오른쪽 위 모서리. z-index 3: 헤더(z4)·왼쪽 패널(z6) 아래로 지나가야 한다
+    h+=`<div class="rmn" data-r="${RMN.length-1}" style="top:${y}px;right:${R.offsetWidth-edge+3}px">${its.length}</div>`});
+  if(h)R.insertAdjacentHTML("beforeend",h)}
+const rmnSched=()=>{if(!rmnRaf)rmnRaf=requestAnimationFrame(()=>{rmnRaf=0;rmnUpd()})};
+$("chart").addEventListener("scroll",rmnSched,{passive:true});window.addEventListener("resize",rmnSched);
+$("chart").addEventListener("pointerdown",e=>{if(e.target.closest(".rmn"))e.stopPropagation()},true);
+$("chart").addEventListener("mousedown",e=>{if(e.target.closest(".rmn"))e.stopPropagation()},true);
+$("chart").addEventListener("click",e=>{const el=e.target.closest(".rmn");if(!el||!RMN||!view)return;e.stopPropagation();
+  const o=RMN[+el.dataset.r][0],c=$("chart"),vw=c.clientWidth-view.LW;c.scrollTo({left:Math.max(0,(o.s-view.mn)*view.ppd-vw*.15),behavior:"smooth"})},true);
+function rtpOff(){document.querySelector("body>.rtp")?.remove()}
+$("chart").addEventListener("mouseover",e=>{const el=e.target.closest?.(".rmn");if(!el||!RMN)return;rtpOff();
+  const its=RMN[+el.dataset.r],N=8,tp=document.createElement("div");tp.className="rtp";
+  tp.innerHTML=`<h6>Remaining tasks · ${its.length}</h6>`+its.slice(0,N).map(o=>`<div><b>${esc(o.text||"(no name)")}</b><span>${fmd(o.s)} – ${fmd(o.e)}</span></div>`).join("")+(its.length>N?`<span>+${its.length-N} more</span>`:"");
+  document.body.appendChild(tp);const r=el.getBoundingClientRect(),th=tp.offsetHeight; // 화면 기준(fixed): 차트 스크롤 영역에 잘리지 않게. 아래 공간이 모자라면 칩 위에
+  tp.style.left=Math.max(4,r.right-tp.offsetWidth)+"px";tp.style.top=(r.bottom+4+th>innerHeight-4?r.top-th-4:r.bottom+4)+"px"});
+$("chart").addEventListener("mouseout",e=>{const el=e.target.closest?.(".rmn");if(el&&!el.contains(e.relatedTarget))rtpOff()});
+// 마우스를 올린 lane 강조: 오른쪽 차트에 띠 + 왼쪽 패널에서 그 lane 을 대표하는 칸(행을 덮는 가장 깊은 레벨 칸)에 테두리. render 가 내용을 새로 만들면 다시 생긴다
+let LHI=-2;
+function lhcSet(i){document.querySelectorAll("#left .c.lhc").forEach(e=>e.classList.remove("lhc"));document.querySelector("#left .cs>.lhs")?.remove();if(i==null||i<0||!view)return;
+  const t=view.RY[i],b=view.RY[i+1];let best=null,bl=-1;
+  const cov=[...document.querySelectorAll("#left .cs>.c")].filter(e=>{const y=parseFloat(e.style.top),hh=parseFloat(e.style.height);return y<=t+.5&&y+hh>=b-.5});
+  cov.forEach(e=>{if(e.dataset.lv!=null&&+e.dataset.lv>bl){bl=+e.dataset.lv;best=e}});if(!best)return;best.classList.add("lhc");
+  const bx=parseFloat(best.style.left),ext=cov.filter(e=>e!==best&&parseFloat(e.style.left)>=bx+.5);ext.forEach(e=>e.classList.add("lhc")); // 그 오른쪽에서 같은 행을 덮는 칸(가로 병합 이어짐·빈 하위 레벨·…)도 같은 lane
+  // 바깥 윤곽: 대표 칸 사각형 + (오른쪽 이어짐이 있으면) 그 행 높이의 띠를 합친 다각형(시계 방향). 변마다 1px 상자를 안쪽에 붙여 그린다(차트 띠의 테두리와 같은 픽셀 맞춤).
+  // 패널 오른쪽 끝에 닿는 세로 변은 그리지 않는다 — 차트 띠로 이어지는 쪽
+  const x0=bx,y0=parseFloat(best.style.top),x1=bx+parseFloat(best.style.width),y1=y0+parseFloat(best.style.height);
+  let pts;if(!ext.length)pts=[[x0,y0],[x1,y0],[x1,y1],[x0,y1]];
+  else{const x2=Math.max(...ext.map(e=>parseFloat(e.style.left)+parseFloat(e.style.width))),t=Math.max(y0,t0(ext)),bb=Math.min(y1,b0(ext));
+    pts=[[x0,y0]];if(t<=y0+.5)pts.push([x2,y0]);else pts.push([x1,y0],[x1,t],[x2,t]);pts.push([x2,bb]);if(bb>=y1-.5)pts.push([x0,y1]);else pts.push([x1,bb],[x1,y1],[x0,y1])}
+  const C=document.querySelector("#left .cs"),PR=Math.max(...[...C.querySelectorAll(":scope>.c")].map(e=>parseFloat(e.style.left)+parseFloat(e.style.width)));let s="";
+  pts.forEach((p,k)=>{const q=pts[(k+1)%pts.length];
+    if(p[1]===q[1]){const l=Math.min(p[0],q[0]),w=Math.abs(q[0]-p[0]);s+=`<i style="left:${l}px;top:${q[0]>p[0]?p[1]:p[1]-1}px;width:${w}px;height:1px"></i>`}
+    else{if(Math.abs(p[0]-PR)<1)return;const tp=Math.min(p[1],q[1]),hh=Math.abs(q[1]-p[1]);s+=`<i style="left:${q[1]>p[1]?p[0]-1:p[0]}px;top:${tp}px;width:1px;height:${hh}px"></i>`}});
+  C.insertAdjacentHTML("beforeend",`<div class="lhs">${s}</div>`)}
+const t0=a=>Math.min(...a.map(e=>parseFloat(e.style.top))),b0=a=>Math.max(...a.map(e=>parseFloat(e.style.top)+parseFloat(e.style.height)));
+function lhvSet(i){const R=$("right");if(!R||!view)return;let a=R.querySelector(":scope>.lhv");
+  const same=i===LHI&&a&&document.querySelector("#left .c.lhc");LHI=i;if(!same)lhcSet(i);
+  if(i==null||i<0||i>=view.out.length){if(a)a.hidden=true;return}
+  if(!a){a=document.createElement("div");a.className="lhv";const we=R.querySelector(":scope>.we");we?we.after(a):R.prepend(a)}
+  const t=view.RY[i];a.hidden=false;a.style.top=(HH+t)+"px";a.style.height=(view.RY[i+1]-t)+"px"}
+$("chart").addEventListener("mousemove",e=>{if(!view)return;const R=$("right");if(!R)return;const ch=$("chart"),cr=ch.getBoundingClientRect();
+  if(e.clientY<cr.top+ch.clientTop+HH)return lhvSet(null); // 헤더 위
+  const y=e.clientY-R.getBoundingClientRect().top-HH;let i=-1;if(y>=0&&y<view.RY[view.out.length]){i=0;while(i+1<view.out.length&&view.RY[i+1]<=y)i++}lhvSet(i)},{passive:true});
+$("chart").addEventListener("mouseleave",()=>lhvSet(null));
 
 // Sourced DB 표 보기(읽기용): 머리글 고정, 줄 번호, 줄무늬, 날짜는 고정폭, 긴 칸은 … 로 줄이고 마우스를 올리면 전체
 function renderTbl(){const el=$("tbl");if(!el||!ROWS.length)return;
@@ -1913,7 +2035,7 @@ function staticHtml(){
   walk(ss.cssRules,css);
   const rs=getComputedStyle(document.documentElement),vv=vars.map(n=>`${n}:${rs.getPropertyValue(n).trim()}`).join(";");
   const ch=$("chart").cloneNode(true);ch.classList.remove("edit","mv");ch.querySelectorAll(".xsel,.xcp,.xband,.pgh").forEach(e=>e.remove());ch.querySelectorAll(".osel").forEach(e=>e.classList.remove("osel"));
-  ch.querySelectorAll(".td,.we i.pst,.hd i.psh").forEach(e=>e.remove());ch.querySelectorAll(".hd .pa").forEach(e=>e.classList.remove("pa"));ch.querySelectorAll('svg.ov [fill="var(--today)"],svg.ov [stroke="var(--today)"],svg.ov .tdh').forEach(e=>e.remove()); // 정적 HTML 에는 차트 안 Today 표시(헤더 배지·세로선·음영)를 넣지 않는다. 기준 날짜는 제목 옆에만
+  ch.querySelectorAll(".td,.we i.pst,.hd i.psh,.rmn,.rtp,.lhv,.lhs").forEach(e=>e.remove());ch.querySelectorAll(".lhc").forEach(e=>e.classList.remove("lhc"));ch.querySelectorAll(".hd .pa").forEach(e=>e.classList.remove("pa"));ch.querySelectorAll('svg.ov [fill="var(--today)"],svg.ov [stroke="var(--today)"],svg.ov .tdh').forEach(e=>e.remove()); // 정적 HTML 에는 차트 안 Today 표시(헤더 배지·세로선·음영)를 넣지 않는다. 기준 날짜는 제목 옆에만
   ch.querySelectorAll("button,.rz,input").forEach(e=>e.remove()); // 접기 버튼·열 너비 조절 막대(동작하지 않음)
   ch.querySelectorAll("[data-i]").forEach(e=>{const o=M[+e.dataset.i];if(o&&!e.getAttribute("title"))e.setAttribute("title",plainTip(o))}); // 마우스 올림 설명은 기본 툴팁(title)으로
   [ch,...ch.querySelectorAll("*")].forEach(e=>{[...e.attributes].forEach(a=>{if(/^(data-|tabindex|aria-label|on)/.test(a.name))e.removeAttribute(a.name)})});
