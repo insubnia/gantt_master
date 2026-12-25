@@ -5,9 +5,11 @@
 표준 라이브러리만 쓴다.
 """
 import html
+import ipaddress
 import json
 import os
 import re
+import socket
 import ssl
 import sys
 import urllib.error
@@ -21,6 +23,7 @@ STATE_DIR = HERE / ".state"
 BROWSER_UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) "
               "Chrome/124.0.0.0 Safari/537.36")  # 회사 보안 장비가 브라우저가 아닌 클라이언트를 막는 경우를 위해 기본값을 브라우저와 같게 한다
 EXAMPLE_MARK = re.compile(r"<[^>]*>")  # 예시 값(<...>)이 그대로 남아 있는지 검사
+MIN_ROWS = 1  # Apps Script 가 준 행이 이보다 적으면(=빈 데이터) 올리지 않는다: 오류·빈 응답으로 기존 첨부를 덮어쓰지 않기 위한 안전장치. 설정으로 바꾸지 않는다(--force 로만 무시)
 
 
 class ConfigError(Exception):
@@ -71,9 +74,14 @@ def _proxy_ok(v, where):
         raise ConfigError(f"{where} 'proxy' 는 http://호스트:포트 형식이어야 합니다")
 
 
+def _warn(msg):
+    print(f"[경고] {msg}", file=sys.stderr)
+
+
 def _targets(raw, s):
     """올릴 Confluence 대상 목록. 'confluence_targets' 배열이 있으면 그것을, 없으면 예전 형식(confluence_page_url·confluence_token 한 쌍)을 쓴다.
-    대상마다 page_url 과 token 이 한 쌍이다. 선택: name(표시 이름), apps_script_url·apps_script_token(그 대상이 받을 데이터의 출처. 없으면 공통 값), page_id, context_path, proxy(그 도메인으로 나갈 때 쓸 프록시. 없으면 직접 접속), ca_bundle."""
+    대상마다 page_url 과 token 이 한 쌍이다. 선택: name(표시 이름), apps_script_url·apps_script_token(그 대상이 받을 데이터의 출처. 없으면 공통 값), page_id, context_path, ca_bundle.
+    proxy 는 공통 값 하나만 쓴다(대상 안의 proxy 는 예전 형식: 공통 proxy 가 비어 있을 때만 그 값을 공통으로 옮겨 쓰고 경고)."""
     items = raw.get("confluence_targets")
     if items is None:
         items = [{"page_url": s("confluence_page_url"), "token": s("confluence_token"),
@@ -97,6 +105,8 @@ def _targets(raw, s):
             ctx = _str(it, "context_path").rstrip("/")
         px = _str(it, "proxy")
         _proxy_ok(px, where)
+        if px:
+            _warn(f"{where} 의 'proxy' 는 더 이상 대상별로 쓰지 않습니다. 맨 위 공통 'proxy' 로 옮겨 주세요")
         su, st = _str(it, "apps_script_url"), _str(it, "apps_script_token")
         for k, v in (("apps_script_url", su), ("apps_script_token", st)):
             if v and EXAMPLE_MARK.search(v):
@@ -108,7 +118,7 @@ def _targets(raw, s):
             raise ConfigError(f"{where} 가 앞의 대상과 같은 페이지입니다")
         seen.add(key)
         t = {"label": _str(it, "name") or f"대상 {n}", "origin": origin, "ctx": ctx, "page_id": pid, "base": origin + ctx,
-             "conf_token": tok, "conf_proxy": px, "ca_bundle": _str(it, "ca_bundle")}
+             "conf_token": tok, "old_proxy": px, "ca_bundle": _str(it, "ca_bundle")}
         if su:
             t["script_url"] = su
         if st:
@@ -169,13 +179,23 @@ def load_config(need=("script", "confluence")):
                     raise ConfigError(f"[{t['label']}] '{name}' 이 없습니다 (공통 값이나 대상 항목 안에 넣어 주세요)")
     for k, d in (("data_name", "schedule.json"), ("viewer_name", "gantt_master_confluence.html")):
         c[k] = _fname(s(k, d) or d, k)
-    m = raw.get("min_rows", 1)
-    c["min_rows"] = int(m) if isinstance(m, (int, float)) and m >= 0 else 1
     c["ca_bundle"] = s("ca_bundle")
     c["user_agent"] = s("user_agent") or BROWSER_UA
+    # 프록시: 공통 값 하나. 요청마다 주소로 내부망/외부망을 판별해 외부망일 때만 쓰고, 실패하면 반대로 한 번 더 시도한다(request 참고)
     c["proxy"] = s("proxy")
-    if c["proxy"] and not re.match(r"https?://[^\s/]+", c["proxy"]):
-        raise ConfigError("'proxy' 는 http://호스트:포트 형식이어야 합니다")
+    _proxy_ok(c["proxy"], "공통")
+    if not c["proxy"]:  # 예전 형식(대상 안의 proxy)만 있으면 첫 값을 공통으로 쓴다
+        c["proxy"] = next((t["old_proxy"] for t in c.get("targets") or [] if t.get("old_proxy")), "")
+    for t in c.get("targets") or []:
+        t.pop("old_proxy", None)
+    doms = raw.get("internal_domains", [])
+    if isinstance(doms, str):
+        doms = [doms]
+    if not isinstance(doms, list) or not all(isinstance(d, str) for d in doms):
+        raise ConfigError("'internal_domains' 는 도메인 문자열의 배열이어야 합니다 (예: [\"corp.example.com\"])")
+    c["internal_domains"] = [d.strip().lower().lstrip(".").rstrip(".") for d in doms if d.strip() and not EXAMPLE_MARK.search(d)]
+    fb = raw.get("proxy_fallback", True)
+    c["proxy_fallback"] = fb if isinstance(fb, bool) else True
     return c
 
 
@@ -208,30 +228,93 @@ def _why(e):
 
 
 LAST = {}  # 마지막 응답의 상태·형식·최종 호스트 (오류 진단용)
+ROUTE = {}  # 호스트별 경로 {"guess": 판별 결과(True=프록시), "used": 실제로 성공한 경로} — 이번 실행 동안 기억해 같은 호스트는 성공한 경로부터 시도한다
+FALLBACK_HTTP = {407, 502, 503, 504}  # 프록시 인증 실패·게이트웨이 오류: 경로 문제일 수 있어 반대 경로로 다시 시도한다
 
 
-def request(url, c, method="GET", headers=None, body=None, timeout=60, step=""):
-    """요청 한 번. 실패 메시지에는 주소·토큰을 넣지 않는다."""
+def proxy_url(c):
+    """쓸 프록시 주소: 공통 'proxy', 없으면 환경변수(HTTPS_PROXY/HTTP_PROXY). 없으면 ''."""
+    env = urllib.request.getproxies()
+    return c.get("proxy") or env.get("https") or env.get("http") or ""
+
+
+def is_internal(host, c):
+    """주소로 내부망인지 판별한다. internal_domains(접미사)에 맞으면 내부망. 아니면 DNS 로 얻은 IP 가 모두 사설·루프백·링크로컬이면 내부망.
+    이름을 풀지 못하면 외부망으로 본다(외부 이름은 프록시가 대신 푼다)."""
+    host = (host or "").lower().rstrip(".")
+    if any(host == d or host.endswith("." + d) for d in c.get("internal_domains") or []):
+        return True
+    try:
+        ips = [ipaddress.ip_address(host)]
+    except ValueError:
+        try:
+            ips = [ipaddress.ip_address(a[4][0].split("%")[0]) for a in socket.getaddrinfo(host, None)]
+        except (OSError, ValueError):
+            return False
+    return bool(ips) and all(i.is_private or i.is_loopback or i.is_link_local for i in ips)
+
+
+def _plan(host, c, prefer=None):
+    """시도할 경로 목록(True=프록시 경유, False=직접). 프록시가 없으면 직접 한 번뿐."""
+    if not proxy_url(c):
+        return [False]
+    r = ROUTE.setdefault(host, {})
+    if "guess" not in r:
+        r["guess"] = not is_internal(host, c)
+    first = prefer if prefer is not None else r.get("used", r["guess"])
+    return [first, not first] if c.get("proxy_fallback", True) and prefer is None else [first]
+
+
+def _how(up):
+    return "프록시 경유" if up else "직접 접속"
+
+
+def request(url, c, method="GET", headers=None, body=None, timeout=60, step="", prefer=None):
+    """요청 한 번(경로 fallback 포함). 주소로 내부망/외부망을 판별해 외부망이면 공통 프록시를, 내부망이면 직접 접속을 먼저 쓰고,
+    접속 실패(연결 거부·이름 풀이 실패·시간 초과)나 407/502/503/504 면 반대 경로로 한 번 더 시도한다. 실패 메시지에는 주소·토큰을 넣지 않는다."""
     h = {"User-Agent": c.get("user_agent") or BROWSER_UA}
     h.update(headers or {})
-    req = urllib.request.Request(url, data=body, method=method, headers=h)
-    hs = [urllib.request.HTTPSHandler(context=_ctx(c))]
-    inner = bool(c.get("base")) and urllib.parse.urlsplit(url).hostname == urllib.parse.urlsplit(c["base"]).hostname
-    if inner:  # Confluence 로 가는 요청: 그 대상에 proxy 가 지정되어 있으면 그것을, 없으면 브라우저(PAC)처럼 직접 접속
-        px = c.get("conf_proxy")
-        hs.append(urllib.request.ProxyHandler({"http": px, "https": px} if px else {}))
-    elif c.get("proxy"):  # 공통 proxy 는 바깥(Apps Script)으로 나갈 때만 쓴다
-        hs.append(urllib.request.ProxyHandler({"http": c["proxy"], "https": c["proxy"]}))
-    try:
-        with urllib.request.build_opener(*hs).open(req, timeout=timeout) as r:
-            LAST.update(status=r.status, ctype=r.headers.get("Content-Type", ""), host=urllib.parse.urlsplit(r.url).hostname or "")  # 진단용(주소 전체·토큰 제외)
-            return r.status, r.read()
-    except urllib.error.HTTPError as e:
-        raise HttpError(f"{step + ': ' if step else ''}HTTP {e.code} {e.reason}{_why(e)}")
-    except urllib.error.URLError as e:
-        raise HttpError(f"{step + ': ' if step else ''}접속 실패: {e.reason}")
-    except TimeoutError:
-        raise HttpError("시간 초과")
+    host = urllib.parse.urlsplit(url).hostname or ""
+    plan, errs = _plan(host, c, prefer), []
+    pre = step + ": " if step else ""
+    for n, up in enumerate(plan):
+        last = n == len(plan) - 1
+        px = proxy_url(c) if up else ""
+        opener = urllib.request.build_opener(urllib.request.HTTPSHandler(context=_ctx(c)),
+                                             urllib.request.ProxyHandler({"http": px, "https": px} if px else {}))  # 직접 접속이면 환경변수 프록시도 쓰지 않는다
+        req = urllib.request.Request(url, data=body, method=method, headers=h)
+        try:
+            with opener.open(req, timeout=timeout) as r:
+                ROUTE.setdefault(host, {})["used"] = up
+                LAST.update(status=r.status, ctype=r.headers.get("Content-Type", ""), host=urllib.parse.urlsplit(r.url).hostname or "",
+                            route=_how(up), fallback=n > 0)  # 진단용(주소 전체·토큰 제외)
+                return r.status, r.read()
+        except urllib.error.HTTPError as e:
+            if e.code in FALLBACK_HTTP and not last:
+                errs.append(f"{_how(up)} HTTP {e.code}")
+                continue
+            raise HttpError(f"{pre}HTTP {e.code} {e.reason}{_why(e)}" + (f" ({_how(up)}, 앞서 {', '.join(errs)})" if errs else ""))
+        except urllib.error.URLError as e:
+            errs.append(f"{_how(up)} {e.reason}")
+        except (TimeoutError, socket.timeout):
+            if method != "GET" and not last:  # 올리기는 시간 초과 때 서버가 이미 받았을 수 있어 반대 경로로 다시 보내지 않는다
+                raise HttpError(f"{pre}시간 초과 ({_how(up)})")
+            errs.append(f"{_how(up)} 시간 초과")
+        if last:
+            raise HttpError(f"{pre}접속 실패: " + " → ".join(errs))
+    raise HttpError(f"{pre}접속 실패")
+
+
+def route_note(url, c):
+    """연결 확인용: 그 주소에 어떤 경로를 썼는지(판별 결과와 실제 경로). 주소는 넣지 않는다."""
+    host = urllib.parse.urlsplit(url).hostname or ""
+    if not proxy_url(c):
+        return "직접 접속(프록시 설정 없음)"
+    r = ROUTE.get(host) or {}
+    g = "외부망" if r.get("guess", not is_internal(host, c)) else "내부망"
+    if "used" not in r:
+        return f"{g} 판별"
+    return f"{g} 판별 → {_how(r['used'])}" + (" (판별과 반대 경로로 성공: fallback)" if r["used"] != r.get("guess") else "")
 
 
 # ---- Apps Script ----
@@ -242,6 +325,17 @@ def fetch_script(c):
     try:
         j = json.loads(body.decode("utf-8"))
     except ValueError:
+        j = None
+    host = urllib.parse.urlsplit(url).hostname or ""
+    if j is None and proxy_url(c) and c.get("proxy_fallback", True):  # JSON 이 아니면(보안 장비의 차단·로그인 페이지 등) 반대 경로로 한 번 더
+        flip = not ROUTE.get(host, {}).get("used", False)
+        try:
+            _, b2 = request(url, c, prefer=flip)
+            j, body = json.loads(b2.decode("utf-8")), b2
+            ROUTE[host]["used"] = flip
+        except (HttpError, ValueError, UnicodeDecodeError):
+            pass
+    if j is None:
         try:
             text = body.decode("utf-8")
         except UnicodeDecodeError:
@@ -305,10 +399,14 @@ def upload_attachment(c, name, data, ctype, comment):
 
 
 def proxy_note(c):
-    """연결 확인용: 어떤 프록시를 쓰는지(사용자 정보·비밀번호 제외)."""
-    px = c.get("proxy") or urllib.request.getproxies().get("https") or urllib.request.getproxies().get("http") or ""
+    """연결 확인용: 어떤 프록시를 쓰는지(사용자 정보·비밀번호 제외)와 적용 방식."""
+    px = proxy_url(c)
     h = urllib.parse.urlsplit(px if "//" in px else "//" + px).hostname if px else ""
-    return f"프록시 {h}" if h else "프록시 없음(직접 연결)"
+    if not h:
+        return "프록시 없음(모두 직접 접속)"
+    src = "설정" if c.get("proxy") else "환경변수"
+    return (f"프록시 {h}({src}) · 외부망 주소만 프록시, 내부망은 직접"
+            + (" · 실패하면 반대 경로로 한 번 더" if c.get("proxy_fallback", True) else " · fallback 끔"))
 
 
 def embed_viewer(c):

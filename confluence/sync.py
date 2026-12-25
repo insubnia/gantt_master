@@ -85,8 +85,8 @@ def main():
             if key not in srcs:
                 try:
                     body, rows = C.fetch_script(d)
-                    if len(rows) < c["min_rows"] and not a.force:
-                        raise C.HttpError(f"행이 {len(rows)}개뿐이라 올리지 않습니다 (min_rows={c['min_rows']}; --force 로 무시)")
+                    if len(rows) < C.MIN_ROWS and not a.force:
+                        raise C.HttpError(f"행이 {len(rows)}개뿐이라 올리지 않습니다 (빈 데이터로 기존 첨부를 덮어쓰지 않음; --force 로 무시)")
                     # 'updated'(요청 시각)는 매번 달라지므로 비교에서 뺀다: 행 내용이 같으면 올리지 않는다
                     srcs[key] = (body, len(rows), sha(json.dumps(rows, sort_keys=True, ensure_ascii=False).encode("utf-8")))
                 except (C.ConfigError, C.HttpError) as e:
@@ -106,6 +106,7 @@ def main():
                     emb = C.embed_viewer(d)
                     log(f"[{lab}] Confluence 정상: 페이지 '{C.page_info(d)}' (ID {d['page_id']}), 첨부 파일 이름 {d['data_name']} · {d['viewer_name']}"
                         + (f" · 페이지 임베드 코드의 뷰어 이름 {emb}" + ("" if emb == d["viewer_name"] else " (다름: 뷰어 생략)") if emb else " · 임베드 코드 못 찾음(뷰어 올림)"))
+                    log(f"[{lab}] 경로: Apps Script {C.route_note(d['script_url'], d)} · Confluence {C.route_note(d['base'], d)}")
                     continue
                 ts = st.setdefault("targets", {}).setdefault(tkey(t), {})
                 todo = []
