@@ -10,7 +10,7 @@
     {
       "name": "회사A",
       "page_url": "https://<컨플루언스 주소>/pages/viewpage.action?pageId=<숫자>",
-      "token": "<Confluence 개인 액세스 토큰 (Profile > Personal Access Tokens). 위 페이지에 첨부를 올릴 권한이 있는 계정>",
+      "token": "<Confluence 개인 액세스 토큰 (Profile > Personal Access Tokens). 위 페이지에 첨부를 올릴 권한이 있는 계정>"
     },
     {
       "name": "회사B",
