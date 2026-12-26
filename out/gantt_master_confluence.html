@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Gantt Master</title>
-<meta name="template-version" content="0.51.0">
+<meta name="template-version" content="0.51.1">
 <meta name="google-client-id" content="">
 <meta name="theme-default" content="system">
 <meta name="gantt-edit" content="off">
@@ -16,8 +16,8 @@
 *{box-sizing:border-box}
 :root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
 --bg:#fbfbfa;--fg:#1d2430;--mut:#6a7383;--line:#e3e6ea;--grp:#e4e9ee;--plan:#2f6f73;--late:#c2412d;--fc:#7c3aed;--today:#e0245e;--today-fg:#ffffff;--dep-glow:#1fc24b;--dep:#0057ff;--done:#5b8a3c;--prog:#2f6f73;--none:#8a97a6;--ms:#e5a305;--star:#d98e04;--s-ok:#6fb82a;--s-o:#ff6a1f;--s-r:#e5303a;--yr:#4a5565;--bd:#2a3340;--hl:#a21caf;--mline:color-mix(in srgb,var(--mut) 45%,var(--bg));--sat:#2563eb;--sun:#dc2626;--b0:#05785b;--b1:#9f5102;--b2:#0470a5;--b3:#ab413e;--b4:#7354ae;--b5:#267d30;--b6:#3c65b9;--b7:#607200;--b8:#9a4485;--b9:#8c6802;color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--mbp:4%;--bg:#24272d;--fg:#cdd2d9;--mut:#878e99;--line:#2f333a;--grp:#2c3037;--plan:#6a9ea0;--late:#c98676;--fc:#9d8bd6;--today:#ef7aa0;--today-fg:#2b0a16;--dep-glow:#7fb38a;--dep:#6f95c8;--done:#7f9f68;--prog:#6a9ea0;--none:#7a8491;--ms:#d2ae5c;--star:#c8a453;--s-ok:#8fbd52;--s-o:#e58556;--s-r:#e56a78;--yr:#7d8592;--bd:#16181c;--hl:#a493c2;--sat:#7896bd;--sun:#c88585;--b0:#5f9b91;--b1:#b48a6e;--b2:#6c99bc;--b3:#bb8884;--b4:#9a8dbd;--b5:#779c78;--b6:#8394c4;--b7:#939866;--b8:#b488a3;--b9:#a5935f;color-scheme:dark}}
-:root[data-theme="dark"]{--mbp:4%;--bg:#24272d;--fg:#cdd2d9;--mut:#878e99;--line:#2f333a;--grp:#2c3037;--plan:#6a9ea0;--late:#c98676;--fc:#9d8bd6;--today:#ef7aa0;--today-fg:#2b0a16;--dep-glow:#7fb38a;--dep:#6f95c8;--done:#7f9f68;--prog:#6a9ea0;--none:#7a8491;--ms:#d2ae5c;--star:#c8a453;--s-ok:#8fbd52;--s-o:#e58556;--s-r:#e56a78;--yr:#7d8592;--bd:#16181c;--hl:#a493c2;--sat:#7896bd;--sun:#c88585;--b0:#5f9b91;--b1:#b48a6e;--b2:#6c99bc;--b3:#bb8884;--b4:#9a8dbd;--b5:#779c78;--b6:#8394c4;--b7:#939866;--b8:#b488a3;--b9:#a5935f;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#24272d;--fg:#cdd2d9;--mut:#878e99;--line:#2f333a;--grp:#2c3037;--plan:#6a9ea0;--late:#c98676;--fc:#9d8bd6;--today:#ef7aa0;--today-fg:#2b0a16;--dep-glow:#7fb38a;--dep:#6f95c8;--done:#7f9f68;--prog:#6a9ea0;--none:#7a8491;--ms:#d2ae5c;--star:#c8a453;--s-ok:#8fbd52;--s-o:#e58556;--s-r:#e56a78;--yr:#7d8592;--bd:#16181c;--hl:#a493c2;--sat:#7896bd;--sun:#c88585;--b0:#5f9b91;--b1:#b48a6e;--b2:#6c99bc;--b3:#bb8884;--b4:#9a8dbd;--b5:#779c78;--b6:#8394c4;--b7:#939866;--b8:#b488a3;--b9:#a5935f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#24272d;--fg:#cdd2d9;--mut:#878e99;--line:#2f333a;--grp:#2c3037;--plan:#6a9ea0;--late:#c98676;--fc:#9d8bd6;--today:#ef7aa0;--today-fg:#2b0a16;--dep-glow:#7fb38a;--dep:#6f95c8;--done:#7f9f68;--prog:#6a9ea0;--none:#7a8491;--ms:#d2ae5c;--star:#c8a453;--s-ok:#8fbd52;--s-o:#e58556;--s-r:#e56a78;--yr:#7d8592;--bd:#16181c;--hl:#a493c2;--sat:#7896bd;--sun:#c88585;--b0:#5f9b91;--b1:#b48a6e;--b2:#6c99bc;--b3:#bb8884;--b4:#9a8dbd;--b5:#779c78;--b6:#8394c4;--b7:#939866;--b8:#b488a3;--b9:#a5935f;color-scheme:dark}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;padding:16px 16px 0;height:100vh;height:100dvh;box-sizing:border-box;display:flex;flex-direction:column;background:var(--bg);color:var(--fg);font:14px/1.45 "Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
 h1{font-size:20px;margin:0 0 4px}
@@ -108,8 +108,8 @@ body>*{flex:none}
 .dy.sun,.dy.hol{color:var(--sun);background:color-mix(in srgb,var(--sun) 18%,transparent)}
 .we{position:absolute;left:0;pointer-events:none}
 .we i{position:absolute;top:0;bottom:0}
-.we i.mb{background:color-mix(in srgb,var(--fg) var(--mbp,3.5%),transparent)}
-.mo.od{background:color-mix(in srgb,var(--fg) var(--mbp,3.5%),transparent)}
+.we i.mb{background:color-mix(in srgb,var(--plan) 4.5%,transparent)} /* 홀수 달: 연도 행과 같은 청록(--plan) 계열. 본문은 옅게, 월 머리글은 진하게(연도 행과 이어지는 띠) */
+.mo.od{background:color-mix(in srgb,var(--plan) 14%,transparent)}
 .we i.fc{background:color-mix(in srgb,var(--fc) 11%,transparent);border-left:1px solid color-mix(in srgb,var(--fc) 45%,transparent);border-right:1px solid color-mix(in srgb,var(--fc) 45%,transparent);box-sizing:border-box;display:none}
 #chart.hl-fc .we i.fc{display:block}
 .fcb{position:absolute;top:55px;height:9px;overflow:visible;z-index:3;pointer-events:none;display:none}
@@ -378,8 +378,8 @@ svg.dep path.halo.dind{stroke:var(--g);stroke-opacity:calc(.45*var(--lv))}
 .xcp{border-style:dashed}
 .c input.ren{position:absolute;inset:0;width:100%;height:100%;box-sizing:border-box;border:2px solid #1d7a46;background:var(--bg);color:var(--fg);font:inherit;padding:0 6px;z-index:8;border-radius:0}
 .xband{position:absolute;pointer-events:none;left:0;background:rgb(29 122 70/.09)}
-.pgh{position:absolute;pointer-events:none;z-index:8;box-sizing:border-box}
-.pgb{left:0;background:rgb(232 163 23/.12);border-top:1px dashed #e8a317;border-bottom:1px dashed #e8a317}
+.pgh{position:absolute;pointer-events:none;z-index:3;box-sizing:border-box} /* z 3: 헤더(z4)·왼쪽 패널(z6) 아래. 실제 막대(z1)·마일스톤(z3)보다는 DOM 순서가 뒤라 위 */
+.pgb{left:0;background:color-mix(in srgb,var(--lhv) var(--lhvp),transparent);border-top:1px solid var(--lhve);border-bottom:1px solid var(--lhve)} /* 붙여넣을 lane: 마우스를 올린 lane 강조(.lhv)와 같은 모양, 왼쪽 패널은 lhcSet 으로 같은 칸 강조 */
 .pgbar{height:24px;border-radius:4px;background:var(--plan);opacity:.55;outline:2px dashed #e8a317;outline-offset:-2px;color:#fff;font:600 12px/24px system-ui,sans-serif;overflow:hidden;white-space:nowrap;padding:0 6px}
 .pgw{opacity:.55}
 .pgband{border-radius:3px}
@@ -703,10 +703,10 @@ const SAMPLE=(()=>{const t0=todayDay(),d=n=>n==null?"":new Date((t0+n)*D).toISOS
   const row=(l1,l2,l3,l4,name,s,e,shape,o={})=>R.push([o.id||"",l1,l2,l3,l4,name,o.desc||"",d(s),d(e),o.cds!=null?o.cds:d(o.cdone!=null?o.cdone:o.done),shape||"",o.status||"",o.color||"",o.l1c||"",o.fig||"",o.pre||"",o.owner||"",o.links||""]);
   const A="Program Alpha",B="Platform SW",C="Validation";
   // 기간 막대: 완료(초록)/진행/지연(빨강), 설명, 의존성, 서로 겹치는 막대(트랙 분리)
-  row(A,"Design","","","Concept",-150,-85,"",{id:"A01",cdone:-92,l1c:"#002c5f",desc:"Completed Date 가 종료일보다 이르면 초록 ✓ 와 완료일 세로 표식이 붙고 막대는 연해집니다"});
+  row(A,"Design","","","Concept",-150,-85,"",{id:"A01",cdone:-92,l1c:"#002c5f",desc:"Completed Date 가 종료일보다 이르면 초록 ✓ 와 완료일 세로 표식이 붙고 막대는 연해집니다. 오늘 이전 구간은 과거 음영으로 칠해집니다 (Shift+T 로 켜고 끄기, t 는 오늘로 이동)"});
   row(A,"Design","","","Detailed Design",-84,20,"",{id:"A02",pre:"A01",cds:"~",owner:"Alex Kim",links:"https://example.com/design-spec, https://example.com/design-review",desc:"Completed Date 가 ~ 이면 정상 진행 중: 사선 무늬와 파란 ▶ 배지. 마우스를 올리면 담당·링크가 보이고, 더블클릭하면 첫 링크가 새 탭으로 열립니다"});
   row(A,"Development","Platform","","Core Module A",36,110,"",{id:"B01",pre:"A03",status:"지연"});
-  row(A,"Development","Platform","","Core Module B",40,140,"",{id:"B02",pre:"A03",color:"#e07b00",desc:"Color 열에 색을 적으면 이 막대만 그 색으로 칠합니다"});
+  row(A,"Development","Platform","","Core Module B",40,140,"",{id:"B02",pre:"A03",color:"#e07b00",desc:"Color 열에 색을 적으면 이 막대만 그 색으로 칠합니다. 편집 모드에서 Option/Alt + 끌기·←/→ 는 0.5개월씩(1일·15일·말일 자석), 우클릭하면 Magnet / Shift ±N M / Extend ±N M 메뉴가 나옵니다"});
   row(A,"Development","Platform","","Integration",141,200,"",{id:"B03",pre:"B01, B02"});
   row(A,"Development","Application","","UI v1",36,85,"",{id:"C01",pre:"A03"});
   row(A,"Development","Application","","UI v2",86,150,"",{id:"C02",pre:"C01"});
@@ -724,13 +724,15 @@ const SAMPLE=(()=>{const t0=todayDay(),d=n=>n==null?"":new Date((t0+n)*D).toISOS
   row(A,"Milestones","","","Release",null,260,"*",{desc:"별은 강조용이라 더 크게 그려집니다"});
   row(A,"Milestones","","","Code Freeze",null,230,"|",{desc:"Shape 가 | 이면 그룹 전체에 걸친 세로선입니다"});
   row(B,"Kernel","","","Boot",-60,-10,"",{id:"D01",cdone:-10,l1c:"#00796b",owner:"Jamie Lee",desc:"종료일 당일에 완료하면 초록 ✓ (표식 없음)"});
-  row(B,"Kernel","","","Scheduler",-9,70,"",{id:"D02",pre:"D01",cds:"~",owner:"Jamie Lee",desc:"위의 Text 필터에 Jamie 를 입력하면 일치하지 않는 항목이 흐려집니다 (/ 또는 Ctrl/⌘+F 로 입력 칸 이동)"});
+  row(B,"Kernel","","","Scheduler",-9,70,"",{id:"D02",pre:"D01",cds:"~",owner:"Jamie Lee",desc:"위의 Text 필터에 Review 를 입력하면 일치하지 않는 항목이 흐려지고 입력 칸 옆에 현재/전체 개수가 나옵니다. Enter·↓ 로 다음, Shift+Enter·↑ 로 이전 결과로 이동하며(F3, Ctrl/⌘+G 도 같음) 접힌 그룹 안의 결과(Shader Review)는 자동으로 펼쳐집니다. / 또는 Ctrl/⌘+F 로 입력 칸 이동"});
   row(B,"Kernel","","","Memory",20,110,"",{id:"D03",pre:"D01"});
   row(B,"Kernel","","","Power",71,150,"",{id:"D04",pre:"D02"});
   row(B,"Drivers","","","Firmware Update",-70,-20,"",{cdone:-5,owner:"Sam Park",links:"https://example.com/fw-notes",desc:"종료일보다 늦게 완료하면 빨강 ✓ 와 완료일 세로 표식 (지연)"});
   row(B,"Drivers","","","Display",0,60);
-  row(B,"Drivers","","","Camera",40,130);
-  row(B,"Drivers","","","Sensor Fusion",90,180,"",{desc:"같은 기간이 겹치면 막대가 위아래 줄로 갈라집니다"});
+  row(B,"Drivers","","","Camera",40,130,"",{desc:"요일이 보이는 확대 단계(Zoom 7 이상)에서는 lane 오른쪽 위에 화면 오른쪽 밖에 남은 기간(막대) 수가 칩으로 나옵니다. 칩에 마우스를 올리면 목록, 누르면 다음 작업으로 이동합니다 (마일스톤·완료 막대는 세지 않음)"});
+  row(B,"Drivers","","","Audio",135,175);
+  row(B,"Drivers","","","Diagnostics",185,230);
+  row(B,"Drivers","","","Sensor Fusion",90,180,"",{desc:"같은 기간이 겹치면 막대가 위아래 줄로 갈라집니다. 마우스를 올린 lane 은 차트에 옅은 앰버 띠, 왼쪽 패널 칸에 같은 색 윤곽으로 강조됩니다"});
   row(B,"Release","","","Driver Freeze",null,120,"[]");
   row(B,"Release","","","RC1",null,160,"^");
   row(B,"Release","","","RC2",null,190,"v");
@@ -749,6 +751,7 @@ const SAMPLE=(()=>{const t0=todayDay(),d=n=>n==null?"":new Date((t0+n)*D).toISOS
   row(H,"Graphics","Engine","","Render Core",10,120,"",{id:"H04",pre:"H02"});
   row(H,"Graphics","Engine","Shader","Shader Pack",30,90,"",{id:"H05",pre:"H02",desc:"L4 이름이 있으면 접힌 상태로 시작합니다 (+ 로 펼치기). 펼치면 그 아래 L5 는 접히지 않고 바로 보입니다"});
   row(H,"Graphics","Engine","Shader","Post FX",91,140,"",{id:"H06",pre:"H05"});
+  row(H,"Graphics","Engine","Shader","Shader Review",null,95,"<>",{desc:"접힌 그룹 안의 항목입니다. Text 필터 Review 로 찾아 이동하면 그룹이 자동으로 펼쳐집니다"});
   row(H,"Graphics","Assets","","Icons & Fonts",20,85,"",{id:"H07"});
   row(H,"Integration","","","HMI Integration",121,190,"",{id:"H08",pre:"H04, H07"});
   row(H,"Integration","","","Usability Test",191,230,"",{id:"H09",pre:"H08"});
@@ -1350,7 +1353,10 @@ $("chart").addEventListener("mouseover",e=>{const el=e.target.closest?.(".rmn");
 $("chart").addEventListener("mouseout",e=>{const el=e.target.closest?.(".rmn");if(el&&!el.contains(e.relatedTarget))rtpOff()});
 // 마우스를 올린 lane 강조: 오른쪽 차트에 띠 + 왼쪽 패널에서 그 lane 을 대표하는 칸(행을 덮는 가장 깊은 레벨 칸)에 테두리. render 가 내용을 새로 만들면 다시 생긴다
 let LHI=-2;
-function lhcSet(i){document.querySelectorAll("#left .c.lhc").forEach(e=>e.classList.remove("lhc"));document.querySelector("#left .cs>.lhs")?.remove();if(i==null||i<0||!view)return;
+// i: lane 번호 또는 번호 배열(붙여넣기 미리보기처럼 여러 lane). null 이면 지움
+function lhcSet(i){document.querySelectorAll("#left .c.lhc").forEach(e=>e.classList.remove("lhc"));document.querySelectorAll("#left .cs>.lhs").forEach(e=>e.remove());if(!view)return;
+  (Array.isArray(i)?i:[i]).forEach(lhcOne)}
+function lhcOne(i){if(i==null||i<0||i>=view.out.length)return;
   const t=view.RY[i],b=view.RY[i+1];let best=null,bl=-1;
   const cov=[...document.querySelectorAll("#left .cs>.c")].filter(e=>{const y=parseFloat(e.style.top),hh=parseFloat(e.style.height);return y<=t+.5&&y+hh>=b-.5});
   cov.forEach(e=>{if(e.dataset.lv!=null&&+e.dataset.lv>bl){bl=+e.dataset.lv;best=e}});if(!best)return;best.classList.add("lhc");
@@ -1368,7 +1374,7 @@ function lhcSet(i){document.querySelectorAll("#left .c.lhc").forEach(e=>e.classL
   C.insertAdjacentHTML("beforeend",`<div class="lhs">${s}</div>`)}
 const t0=a=>Math.min(...a.map(e=>parseFloat(e.style.top))),b0=a=>Math.max(...a.map(e=>parseFloat(e.style.top)+parseFloat(e.style.height)));
 function lhvSet(i){const R=$("right");if(!R||!view)return;let a=R.querySelector(":scope>.lhv");
-  const same=i===LHI&&a&&document.querySelector("#left .c.lhc");LHI=i;if(!same)lhcSet(i);
+  const same=i===LHI&&a&&document.querySelector("#left .c.lhc");LHI=i;if(!same&&!(typeof PG!=="undefined"&&PG))lhcSet(i); // 붙여넣기 미리보기 중에는 왼쪽 칸 강조를 pgUpdate 가 맡는다
   if(i==null||i<0||i>=view.out.length){if(a)a.hidden=true;return}
   if(!a){a=document.createElement("div");a.className="lhv";const we=R.querySelector(":scope>.we");we?we.after(a):R.prepend(a)}
   const t=view.RY[i];a.hidden=false;a.style.top=(HH+t)+"px";a.style.height=(view.RY[i+1]-t)+"px"}
@@ -1736,9 +1742,9 @@ function toDrawio(){if(!view)return"";
   const flush=end=>{if(ys!=null)rect(LW+X(ys),0,X(end)-X(ys),22,String(yy),box+`fillColor=${hexOf(mixRGB(tok("--plan",bgc),bgc,.2))};align=left;spacingLeft=6;fontStyle=1;strokeColor=${K.yr};`)};
   for(;;){const s=Math.floor(Date.UTC(y,m,1)/D);if(s>=mx)break;const e=Math.floor(Date.UTC(y,m+1,1)/D),jan=m==0||ys==null;
     if(jan){flush(s);ys=s;yy=y}
-    if(m%2===0){const odd=hexOf(mixRGB(tok("--fg",[128,128,128]),bgc,.035)); // 홀수 달(1·3·5…월): 화면과 같은 옅은 음영 (헤더 칸과 본문 열)
+    if(m%2===0){const odd=hexOf(mixRGB(tok("--plan",bgc),bgc,.045)); // 홀수 달(1·3·5…월): 화면과 같은 청록 음영 (본문 4.5%, 월 헤더 14%)
       rect(LW+X(s),HH,(e-s)*ppd,TH,"",`html=0;strokeColor=none;fillColor=${odd};`)}
-    rect(LW+X(s),22,(e-s)*ppd,22,moTxt(m,moL),box+`fillColor=${m%2===0?hexOf(mixRGB(tok("--fg",[128,128,128]),bgc,.035)):K.bg};fontColor=${K.mut};fontSize=11;`);
+    rect(LW+X(s),22,(e-s)*ppd,22,moTxt(m,moL),box+`fillColor=${m%2===0?hexOf(mixRGB(tok("--plan",bgc),bgc,.14)):K.bg};fontColor=${K.mut};fontSize=11;`);
     line(LW+X(s),HH,LW+X(s),H,`strokeColor=${jan?K.yr:K.mline};strokeWidth=${jan?2:1};`);
     if(++m>11){m=0;y++}}
   flush(mx);
